@@ -736,7 +736,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendCategory(category);
     }
 
-    private void enableChildMode(boolean enable) {
+    public void enableChildMode(boolean enable) {
         mGeneralData.setChildModeEnabled(enable);
 
         int topButtons = MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS;

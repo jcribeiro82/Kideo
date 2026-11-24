@@ -21,6 +21,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.BootDialogPr
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsContentFilter;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.GDriveBackupWorker;
 import com.liskovsoft.smartyoutubetv2.common.misc.LocalDriveBackupWorker;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
@@ -91,6 +93,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
             sRunOnce = true;
             RxHelper.setupGlobalErrorHandler();
             initGlobalPrefs();
+            KidsManager.init(getContext()); // SmartTubeKids: defaults and forced locale (before any request)
             initProxy();
             initVideoStateService();
             initStreamReminderService();
@@ -212,6 +215,10 @@ public class SplashPresenter extends BasePresenter<SplashView> {
             String searchText = IntentExtractor.extractSearchText(intent);
 
             if (searchText != null || IntentExtractor.isStartVoiceCommand(intent)) {
+                if (!KidsContentFilter.isSearchAllowed()) { // SmartTubeKids: search is disabled
+                    getViewManager().startView(BrowseView.class);
+                    return true;
+                }
                 SearchPresenter searchPresenter = SearchPresenter.instance(getContext());
                 if (IntentExtractor.isInstantPlayCommand(intent)) {
                     searchPresenter.startPlay(searchText);
