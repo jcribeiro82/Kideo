@@ -155,11 +155,27 @@ public class AllowedChannelData {
      * @return number of new channels
      */
     public int importFromText(String text) {
-        if (text == null) {
-            return 0;
+        int added = 0;
+
+        for (Pair<String, String> channel : parseText(text)) {
+            if (addChannel(channel.first, channel.second)) {
+                added++;
+            }
         }
 
-        int added = 0;
+        return added;
+    }
+
+    /**
+     * Parses the allow-list text format (see {@link #importFromText(String)}).
+     * @return list of channelId -> channel name (the name may be null)
+     */
+    public static List<Pair<String, String>> parseText(String text) {
+        List<Pair<String, String>> result = new ArrayList<>();
+
+        if (text == null) {
+            return result;
+        }
 
         for (String rawLine : text.split("[\\r\\n]+")) {
             String line = rawLine.trim();
@@ -192,12 +208,10 @@ public class AllowedChannelData {
                 continue;
             }
 
-            if (addChannel(id, name)) {
-                added++;
-            }
+            result.add(new Pair<>(id, name));
         }
 
-        return added;
+        return result;
     }
 
     public synchronized String exportToText() {

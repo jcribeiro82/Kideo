@@ -10,12 +10,23 @@ UCF8C_W8v0_n6VdCLjmHsOSA | Xana Toc Toc | música infantil
 UCJZX1clkdpgEeweNmfvfvcQ | Sónia Araújo (VEVO) | música infantil
 UCpv3czzaPFWvBQZ372mlMOw | Disney Junior PT | Bluey, Mickey, Princesa Sofia
 UCyQhjTzMhbQRDNna6TSD19g | Patrulha Pata | dobragem PT
+UCuTOl07Hvw-wBpsHMidv1Rw | Prof. Idalécio | música infantil, inclui canções de Natal ("Sou o Pai Natal")
+UCpO-76XGcWsDD1HsOfh_Y-A | Noddy em Português | dobragem PT ("tarte", "Senhor Lei"), canal não oficial
+UCGap-fnZ9Nm9yRaRVQFM09g | Iplay Portugal | Avô Cantigas, Ana Malhoa, Carochinha, canções de Natal
+UCgWjTlFuOvvDeG_vf88tBvw | Histórias do Salta Letrinhas | histórias e cantigas (Magusto, São Martinho)
+UCMxhec20urvL0QunvO7jRSQ | As Canções da Maria | Maria de Vasconcelos, canções e Natal
+UC-iwuPfB8boTPZb_oaYsO9A | Bolinha de Música | histórias cantadas, Natal, Outono
+UC8ieEH3F6TR2DrJXa00_V_A | Simão Super Coelho | dobragem PT ("Apanha-me Se Conseguires", "macaquinho do chinês")
+UCDRuuoE6g0MYYxI0WqCACpA | Disney Music PT (VEVO) | canções Disney em PT-PT (Vaiana 2, Mufasa)
 
-# Prováveis PT-PT (a confirmar pelos pais; descomentar para ativar)
-# UCpO-76XGcWsDD1HsOfh_Y-A | Noddy em Português | títulos PT ("tarte"), canal não oficial
-# UCOB6YjhFTMboBkyxy_23B8w | Pocoyo 🇵🇹 Português | marcado PT mas alguns títulos soam a PT-BR
-# UCGap-fnZ9Nm9yRaRVQFM09g | Iplay Portugal | canções infantis
-# UCgWjTlFuOvvDeG_vf88tBvw | Histórias do Salta Letrinhas | histórias e cantigas
+# PT-PT mas para crianças mais velhas (7+); descomentar para ativar
+# UCC6wGz6GgAPuEs8vO_dRwVA | Cartoon Network Portugal | Gumball, Teen Titans Go!, Hora de Aventuras, Regular Show
+# UC-9l7xPrNNdFsZ4I2LlehKw | Disney Channel PT | Miraculous Ladybug, Phineas e Ferb, ZOMBIES
+
+# Excluídos após revisão: Pocoyo 🇵🇹 (títulos PT-BR: "brincar de esconde-esconde", "em sua caixa")
+# Excluídos (PT-BR): Nickelodeon em Português, Nick Jr. em Português (Patrulha Canina), PJ Masks em Português
+# ("Gostosuras"), Smile and Learn - Português ("Polônia"), Canções dos Pequeninos (LooLoo Kids),
+# Grandes Pequeninos, Era Uma Vez Um Podcast. paisrealproducoes: tem Avô Cantigas mas mistura música adulta.
 
 # Excluídos (PT-BR apesar do nome): Ruca - WildBrain (ônibus, mamãe), Abelha Maia - Canal Oficial,
 # José Totoy em Português (PT) (café da manhã), Portuguese Fairy Tales, JunyTony, Leo em Português
