@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartTubeKids strings -->
+<resources>
+    <string name="kids_settings_title">SmartTube Kids (parents)</string>
+    <string name="kids_create_pin">Create a parent PIN (at least 4 digits)</string>
+    <string name="kids_enter_pin">Parent PIN</string>
+    <string name="kids_video_not_allowed">This video isn\'t allowed</string>
+    <string name="kids_channel_not_allowed">This channel isn\'t allowed</string>
+    <string name="kids_allow_channel">Allow this channel (parents)</string>
+    <string name="kids_disallow_channel">Remove channel from allowed (parents)</string>
+    <string name="kids_channel_added">Channel allowed</string>
+    <string name="kids_channel_removed">Channel removed from allowed</string>
+    <string name="kids_mode">Filter mode</string>
+    <string name="kids_mode_strict">Strict: allowed channels only</string>
+    <string name="kids_mode_balanced">Balanced: allowed channels + suggestions</string>
+    <string name="kids_mode_off">Off (no filter)</string>
+    <string name="kids_languages">Allowed languages</string>
+    <string name="kids_unknown">Videos from other channels (Balanced mode)</string>
+    <string name="kids_unknown_block">Block</string>
+    <string name="kids_unknown_allow">Allow if the language looks allowed (best-effort)</string>
+    <string name="kids_other">Other</string>
+    <string name="kids_force_locale">Force Portuguese (Portugal): hl=pt-PT, gl=PT</string>
+    <string name="kids_search">Search</string>
+    <string name="kids_search_hidden">Hidden</string>
+    <string name="kids_search_filtered">Visible, results filtered</string>
+    <string name="kids_allowed_channels">Allowed channels (%d)</string>
+    <string name="kids_add_channel">Add channel (ID or URL)</string>
+    <string name="kids_invalid_channel">Invalid channel ID or URL (use the UC… id or youtube.com/channel/UC…)</string>
+    <string name="kids_import">Import list from file (%s)</string>
+    <string name="kids_import_result">Channels imported: %d</string>
+    <string name="kids_import_not_found">File not found: %s</string>
+    <string name="kids_export">Export list to file</string>
+    <string name="kids_export_result">Saved: %s</string>
+    <string name="kids_export_error">Couldn\'t save the file</string>
+    <string name="kids_suggestions">Suggested channels (%d)</string>
+    <string name="kids_clear_suggestions">Clear suggestions</string>
+    <string name="kids_pause_filter">Pause filter for 30 minutes</string>
+    <string name="kids_resume_filter">Resume filter now</string>
+    <string name="kids_filter_paused">Filter paused</string>
+    <string name="kids_restart_needed">Restart the app to apply the changes</string>
+    <string name="kids_remove">Remove</string>
+</resources>

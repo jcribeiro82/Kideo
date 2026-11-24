@@ -1,0 +1,21 @@
+# SmartTube Kids - canais aprovados (português de Portugal)
+# Formato: ID do canal | nome | notas
+# Verificado a 2026-11-24 pelos títulos dos vídeos recentes.
+
+# Confirmados PT-PT
+UCdFnXETzOn-BQT_ZtQE1nTw | RTP zigzag | RTP, conteúdo infantil público
+UC8FVkqHpH3z7aDMgfE78sNw | Canal Panda Portugal | inclui promoções do canal
+UCrRCYfAdzBO3ViaOseB9dJw | Panda e os Caricas | música infantil
+UCF8C_W8v0_n6VdCLjmHsOSA | Xana Toc Toc | música infantil
+UCJZX1clkdpgEeweNmfvfvcQ | Sónia Araújo (VEVO) | música infantil
+UCpv3czzaPFWvBQZ372mlMOw | Disney Junior PT | Bluey, Mickey, Princesa Sofia
+UCyQhjTzMhbQRDNna6TSD19g | Patrulha Pata | dobragem PT
+
+# Prováveis PT-PT (a confirmar pelos pais; descomentar para ativar)
+# UCpO-76XGcWsDD1HsOfh_Y-A | Noddy em Português | títulos PT ("tarte"), canal não oficial
+# UCOB6YjhFTMboBkyxy_23B8w | Pocoyo 🇵🇹 Português | marcado PT mas alguns títulos soam a PT-BR
+# UCGap-fnZ9Nm9yRaRVQFM09g | Iplay Portugal | canções infantis
+# UCgWjTlFuOvvDeG_vf88tBvw | Histórias do Salta Letrinhas | histórias e cantigas
+
+# Excluídos (PT-BR apesar do nome): Ruca - WildBrain (ônibus, mamãe), Abelha Maia - Canal Oficial,
+# José Totoy em Português (PT) (café da manhã), Portuguese Fairy Tales, JunyTony, Leo em Português

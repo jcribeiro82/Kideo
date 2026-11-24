@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartTubeKids -->
+<resources>
+    <string name="kids_settings_title">SmartTube Kids (pais)</string>
+    <string name="kids_create_pin">Criar PIN dos pais (mínimo 4 dígitos)</string>
+    <string name="kids_enter_pin">PIN dos pais</string>
+    <string name="kids_video_not_allowed">Este vídeo não é permitido</string>
+    <string name="kids_channel_not_allowed">Este canal não é permitido</string>
+    <string name="kids_allow_channel">Permitir este canal (pais)</string>
+    <string name="kids_disallow_channel">Retirar canal dos permitidos (pais)</string>
+    <string name="kids_channel_added">Canal permitido</string>
+    <string name="kids_channel_removed">Canal retirado dos permitidos</string>
+    <string name="kids_mode">Modo do filtro</string>
+    <string name="kids_mode_strict">Estrito: só canais permitidos</string>
+    <string name="kids_mode_balanced">Equilibrado: canais permitidos + sugestões</string>
+    <string name="kids_mode_off">Desligado (sem filtro)</string>
+    <string name="kids_languages">Idiomas permitidos</string>
+    <string name="kids_unknown">Vídeos de outros canais (modo Equilibrado)</string>
+    <string name="kids_unknown_block">Bloquear</string>
+    <string name="kids_unknown_allow">Permitir se o idioma parecer permitido (aproximado)</string>
+    <string name="kids_other">Outros</string>
+    <string name="kids_force_locale">Forçar português de Portugal: hl=pt-PT, gl=PT</string>
+    <string name="kids_search">Pesquisa</string>
+    <string name="kids_search_hidden">Escondida</string>
+    <string name="kids_search_filtered">Visível, resultados filtrados</string>
+    <string name="kids_allowed_channels">Canais permitidos (%d)</string>
+    <string name="kids_add_channel">Adicionar canal (ID ou URL)</string>
+    <string name="kids_invalid_channel">ID ou URL inválido (use o ID UC… ou youtube.com/channel/UC…)</string>
+    <string name="kids_import">Importar lista de ficheiro (%s)</string>
+    <string name="kids_import_result">Canais importados: %d</string>
+    <string name="kids_import_not_found">Ficheiro não encontrado: %s</string>
+    <string name="kids_export">Exportar lista para ficheiro</string>
+    <string name="kids_export_result">Guardado: %s</string>
+    <string name="kids_export_error">Não foi possível guardar o ficheiro</string>
+    <string name="kids_suggestions">Canais sugeridos (%d)</string>
+    <string name="kids_clear_suggestions">Limpar sugestões</string>
+    <string name="kids_pause_filter">Pausar filtro durante 30 minutos</string>
+    <string name="kids_resume_filter">Retomar filtro agora</string>
+    <string name="kids_filter_paused">Filtro em pausa</string>
+    <string name="kids_restart_needed">Reinicie a aplicação para aplicar as alterações</string>
+    <string name="kids_remove">Remover</string>
+</resources>

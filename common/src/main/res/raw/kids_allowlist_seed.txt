@@ -1,0 +1,1 @@
+# SmartTubeKids: default allow-list seed (empty). The stkids flavor overrides this file.
