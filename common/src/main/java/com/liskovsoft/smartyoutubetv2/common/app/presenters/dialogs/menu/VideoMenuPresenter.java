@@ -27,8 +27,11 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.provide
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelUploadsView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsData;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.StreamReminderService;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AllowedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
@@ -190,6 +193,8 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             }
         }
 
+        appendKidsAllowChannelButton();
+
         if (!mDialogPresenter.isEmpty()) {
             String title = mVideo != null ? mVideo.getTitle() : null;
             // No need to add author because: 1) This could be a channel card. 2) This info isn't so important.
@@ -210,6 +215,8 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                 menuAction.run();
             }
         }
+
+        appendKidsAllowChannelButton();
 
         if (!mDialogPresenter.isEmpty()) {
             String title = mVideo != null ? mVideo.getTitle() : null;
@@ -479,6 +486,46 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                     }
                     mDialogPresenter.closeDialog();
                     showHideBlockedChannelsSection(blockedChannelData);
+                }));
+    }
+
+    /**
+     * SmartTubeKids: add/remove the channel to/from the allow-list (parent PIN required)
+     */
+    private void appendKidsAllowChannelButton() {
+        if (mVideo == null || mVideo.isChapter || !KidsData.instance(getContext()).isKidsBuild()) {
+            return;
+        }
+
+        Video video = mVideo;
+        String channelName = video.getAuthor();
+        AllowedChannelData allowedChannelData = AllowedChannelData.instance(getContext());
+        boolean isAllowed = allowedChannelData.containsChannel(video.channelId, channelName);
+
+        if (video.channelId == null && channelName == null && !video.hasVideo()) {
+            return;
+        }
+
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(isAllowed ? R.string.kids_disallow_channel : R.string.kids_allow_channel), optionItem -> {
+                    mDialogPresenter.closeDialog();
+                    KidsManager.checkParentPin(getContext(), () -> {
+                        if (isAllowed) {
+                            allowedChannelData.removeChannel(video.channelId, channelName);
+                            MessageHelpers.showMessage(getContext(), R.string.kids_channel_removed);
+                        } else if (video.channelId != null) {
+                            allowedChannelData.addChannel(video.channelId, channelName);
+                            MessageHelpers.showMessage(getContext(), R.string.kids_channel_added);
+                        } else {
+                            // Some items don't have the channel id
+                            mServiceManager.loadMetadata(video, metadata -> {
+                                if (metadata.getChannelId() != null) {
+                                    allowedChannelData.addChannel(metadata.getChannelId(), metadata.getAuthor());
+                                    MessageHelpers.showMessage(getContext(), R.string.kids_channel_added);
+                                }
+                            });
+                        }
+                    });
                 }));
     }
 
