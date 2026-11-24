@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SmartTubeKids: enables the kids filter, kids mode defaults and the parent settings -->
+    <bool name="kids_build">true</bool>
+    <!-- No built-in updater (would offer to "update" to the regular SmartTube) -->
+    <string-array name="update_urls" />
+</resources>

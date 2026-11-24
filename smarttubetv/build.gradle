@@ -167,6 +167,14 @@ android {
             applicationId "org.smarttube.stable"
             targetSdkVersion project.properties.compileSdkVersion
         }
+        // SmartTubeKids: child-safe build (allow-list filter, kids mode on by default).
+        // No Google services/Crashlytics, no built-in updater (falls back to the fdroid variant of the libraries).
+        stkids {
+            applicationId "org.smarttube.kids"
+            minSdkVersion 21
+            targetSdkVersion project.properties.compileSdkVersion
+            matchingFallbacks = ['stfdroid', 'ststable']
+        }
         stfdroid {
             applicationId "app.smarttube.fdroid"
             minSdkVersion 21

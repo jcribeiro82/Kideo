@@ -51,6 +51,14 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
     public void start(boolean forceCheck) {
         mIsForceCheck = forceCheck;
 
+        // No update sources (e.g. SmartTubeKids build): updater disabled
+        if (mUpdateManifestUrls == null || mUpdateManifestUrls.length == 0) {
+            if (forceCheck) {
+                MessageHelpers.showMessage(getContext(), R.string.update_not_found);
+            }
+            return;
+        }
+
         if (forceCheck) {
             LoadingManager.showLoading(getContext(), true);
             mUpdateChecker.forceCheckForUpdates(mUpdateManifestUrls);
