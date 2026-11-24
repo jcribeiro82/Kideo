@@ -421,6 +421,27 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 "App.Theme.Leanback.Blue.OLED.Browse",
                 "App.Theme.Leanback.Blue.Preferences",
                 mContext));
+        if (mContext.getResources().getBoolean(R.bool.kids_build)) { // SmartTubeKids: styles defined in the stkids flavor
+            mColorSchemes.add(new ColorScheme(
+                    R.string.kids_color_scheme,
+                    "App.Theme.Kids.Player",
+                    "App.Theme.Kids.Browse",
+                    "App.Theme.Kids.Preferences",
+                    mContext));
+        }
+    }
+
+    /**
+     * SmartTubeKids color scheme or null
+     */
+    public ColorScheme getKidsColorScheme() {
+        for (ColorScheme scheme : mColorSchemes) {
+            if (scheme.nameResId == R.string.kids_color_scheme) {
+                return scheme;
+            }
+        }
+
+        return null;
     }
 
     private void restoreState() {
