@@ -39,4 +39,13 @@
     <string name="kids_filter_paused">Filter paused</string>
     <string name="kids_restart_needed">Restart the app to apply the changes</string>
     <string name="kids_remove">Remove</string>
+    <string name="kids_lock_on_start">Lock in the app on start</string>
+    <string name="kids_lock_desc_pinning">Screen pinning: Android asks to confirm. To unpin hold Back + Overview (Android asks for the device PIN only if that option is on in the system settings). Off by default: with it on, the child can\'t open other apps (e.g. games).</string>
+    <string name="kids_lock_desc_owner">The app is device owner: locks without confirmation and can\'t be unpinned with system buttons. Leave with \'Exit locked mode\'.</string>
+    <string name="kids_lock_unavailable">Not available in this build: needs the single task build (-PkidsSingleTask) or, on Android 6+, device owner. See README_KIDS.md.</string>
+    <string name="kids_lock_now">Lock in the app now</string>
+    <string name="kids_unlock">Exit locked mode</string>
+    <string name="kids_clear_device_owner">Remove device owner (allows uninstalling)</string>
+    <string name="kids_device_owner_cleared">Device owner removed</string>
+    <string name="kids_device_owner_clear_error">Couldn\'t remove the device owner</string>
 </resources>

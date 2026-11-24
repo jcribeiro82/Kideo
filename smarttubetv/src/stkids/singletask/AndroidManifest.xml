@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SmartTubeKids flavor manifest, single task variant (build with -PkidsSingleTask).
+    Lock task / screen pinning keeps the user inside ONE task (Android 5.x always, newer versions without device owner).
+    Upstream uses singleInstance activities (one task per activity), so here they run in one task instead.
+    NOTE: changes the navigation internals (activities above the started one are cleared). Test on the device.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          xmlns:tools="http://schemas.android.com/tools"
+          package="com.liskovsoft.smartyoutubetv2.tv">
+
+    <application>
+        <!-- Optional device owner for the locked mode (lock task whitelist). See README_KIDS.md -->
+        <receiver
+            android:name="com.liskovsoft.smartyoutubetv2.common.kids.KidsDeviceAdminReceiver"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/kids_device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.channeluploads.ChannelUploadsActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivityOpaque" android:launchMode="singleTask" tools:replace="android:launchMode" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.signin.SignInActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.adddevice.AddDeviceActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.webbrowser.WebBrowserActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
+    </application>
+</manifest>

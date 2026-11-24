@@ -12,8 +12,10 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsCandidateData;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsCandidateData.Candidate;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsData;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsLockManager;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AllowedChannelData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 
 import java.io.File;
@@ -40,10 +42,15 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * Asks for the parent PIN (or to create one) before showing the settings
+     * Opened from the Settings section, which already asks for the PIN (settings password) when it's set.
+     * When there's no PIN yet, ask to create one first.
      */
     public void show() {
-        KidsManager.checkParentPin(getContext(), this::showInt);
+        if (GeneralData.instance(getContext()).getSettingsPassword() == null) {
+            KidsManager.checkParentPin(getContext(), this::showInt);
+        } else {
+            showInt();
+        }
     }
 
     private void showInt() {
@@ -56,6 +63,7 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
         appendUnknownCategory(settingsPresenter);
         appendSearchCategory(settingsPresenter);
         appendMiscCategory(settingsPresenter);
+        appendLockCategory(settingsPresenter);
 
         settingsPresenter.showDialog(getContext().getString(R.string.kids_settings_title), () -> {
             if (mRestartApp) {
@@ -251,5 +259,54 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
                 mKidsData.isPaused()));
 
         settingsPresenter.appendCheckedCategory(getContext().getString(R.string.kids_other), options);
+    }
+
+    /**
+     * Locked mode: lock task / screen pinning (Android 5.0+)
+     */
+    private void appendLockCategory(AppDialogPresenter settingsPresenter) {
+        if (!KidsLockManager.isSupported()) {
+            return;
+        }
+
+        boolean isDeviceOwner = KidsLockManager.isDeviceOwner(getContext());
+
+        if (!KidsLockManager.isAvailable(getContext())) {
+            settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_lock_on_start),
+                    getContext().getString(R.string.kids_lock_unavailable),
+                    option -> MessageHelpers.showLongMessage(getContext(), R.string.kids_lock_unavailable)));
+            return;
+        }
+
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.kids_lock_on_start),
+                getContext().getString(isDeviceOwner ? R.string.kids_lock_desc_owner : R.string.kids_lock_desc_pinning),
+                option -> {
+                    mKidsData.setLockOnStartEnabled(option.isSelected());
+                    if (option.isSelected()) {
+                        KidsLockManager.lockNow();
+                    }
+                },
+                mKidsData.isLockOnStartEnabled()));
+
+        if (KidsLockManager.isLocked(getContext())) {
+            settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_unlock), option -> {
+                settingsPresenter.closeDialog();
+                KidsLockManager.unlock();
+            }));
+        } else {
+            settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_lock_now), option -> {
+                settingsPresenter.closeDialog();
+                KidsLockManager.lockNow();
+            }));
+        }
+
+        if (isDeviceOwner) {
+            settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_clear_device_owner), option -> {
+                settingsPresenter.closeDialog();
+                boolean cleared = KidsLockManager.clearDeviceOwner(getContext());
+                MessageHelpers.showLongMessage(getContext(),
+                        cleared ? R.string.kids_device_owner_cleared : R.string.kids_device_owner_clear_error);
+            }));
+        }
     }
 }

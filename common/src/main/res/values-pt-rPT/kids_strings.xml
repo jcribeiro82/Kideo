@@ -39,4 +39,13 @@
     <string name="kids_filter_paused">Filtro em pausa</string>
     <string name="kids_restart_needed">Reinicie a aplicação para aplicar as alterações</string>
     <string name="kids_remove">Remover</string>
+    <string name="kids_lock_on_start">Bloquear na app ao abrir</string>
+    <string name="kids_lock_desc_pinning">Afixação de ecrã: o Android pede confirmação. Para desafixar, manter premidos Voltar + Vista geral (o Android só pede o PIN do dispositivo se essa opção estiver ligada nas definições do sistema). Desligado por omissão: com isto ligado a criança não consegue abrir outras apps (por exemplo, jogos).</string>
+    <string name="kids_lock_desc_owner">A app é proprietária do dispositivo (device owner): bloqueia sem confirmação e não se desafixa com os botões do sistema. Para sair use \'Sair do modo bloqueado\'.</string>
+    <string name="kids_lock_unavailable">Não disponível nesta versão: precisa da compilação de tarefa única (-PkidsSingleTask) ou, no Android 6+, de device owner. Ver README_KIDS.md.</string>
+    <string name="kids_lock_now">Bloquear na app agora</string>
+    <string name="kids_unlock">Sair do modo bloqueado</string>
+    <string name="kids_clear_device_owner">Remover device owner (permite desinstalar)</string>
+    <string name="kids_device_owner_cleared">Device owner removido</string>
+    <string name="kids_device_owner_clear_error">Não foi possível remover o device owner</string>
 </resources>

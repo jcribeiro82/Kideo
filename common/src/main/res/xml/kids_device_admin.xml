@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartTubeKids: device admin used only for the optional device owner (lock task whitelist). No policies needed. -->
+<device-admin>
+    <uses-policies />
+</device-admin>

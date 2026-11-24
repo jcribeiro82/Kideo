@@ -155,6 +155,11 @@ android {
 
     // gradle 4.6 migration: disable dimensions mechanism
     // more: https://proandroiddev.com/advanced-android-flavors-part-4-a-new-version-fc2ad80c01bb
+    // SmartTubeKids: single task variant of the flavor manifest (see src/stkids/singletask/AndroidManifest.xml)
+    if (project.hasProperty('kidsSingleTask')) {
+        sourceSets.maybeCreate('stkids').manifest.srcFile 'src/stkids/singletask/AndroidManifest.xml'
+    }
+
     flavorDimensions "default"
 
     // NOTE: The main goal of prefixing a flavor is to group flavors' folders together
@@ -174,6 +179,8 @@ android {
             minSdkVersion 21
             targetSdkVersion project.properties.compileSdkVersion
             matchingFallbacks = ['stfdroid', 'ststable']
+            // Locked mode (lock task) needs all activities in one task (Android 5.x). Opt-in: -PkidsSingleTask
+            resValue "bool", "kids_single_task", project.hasProperty('kidsSingleTask') ? "true" : "false"
         }
         stfdroid {
             applicationId "app.smarttube.fdroid"

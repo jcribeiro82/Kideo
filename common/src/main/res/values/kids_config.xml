@@ -2,4 +2,6 @@
 <resources>
     <!-- SmartTubeKids: overridden to true by the 'stkids' app flavor -->
     <bool name="kids_build">false</bool>
+    <!-- SmartTubeKids: all activities in one task (needed by the locked mode on Android 5.x), set by -PkidsSingleTask -->
+    <bool name="kids_single_task">false</bool>
 </resources>

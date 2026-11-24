@@ -35,6 +35,7 @@ public class KidsData {
     private static final String KEY_FORCE_LOCALE = "kids_force_locale";
     private static final String KEY_SEARCH = "kids_search_mode";
     private static final String KEY_INITIALIZED = "kids_initialized";
+    private static final String KEY_LOCK_ON_START = "kids_lock_on_start";
     @SuppressLint("StaticFieldLeak")
     private static KidsData sInstance;
     private final AppPrefs mPrefs;
@@ -122,6 +123,17 @@ public class KidsData {
     public void setSearchMode(int mode) {
         mSearchMode = mode;
         mPrefs.putInt(KEY_SEARCH, mode);
+    }
+
+    /**
+     * Locked mode (lock task / screen pinning) when the app starts
+     */
+    public boolean isLockOnStartEnabled() {
+        return mPrefs.getBoolean(KEY_LOCK_ON_START, false);
+    }
+
+    public void setLockOnStartEnabled(boolean enabled) {
+        mPrefs.putBoolean(KEY_LOCK_ON_START, enabled);
     }
 
     public boolean isInitialized() {
