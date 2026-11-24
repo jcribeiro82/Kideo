@@ -48,4 +48,6 @@
     <string name="kids_clear_device_owner">Remove device owner (allows uninstalling)</string>
     <string name="kids_device_owner_cleared">Device owner removed</string>
     <string name="kids_device_owner_clear_error">Couldn\'t remove the device owner</string>
+    <string name="kids_color_scheme">SmartTube Kids</string>
+    <string name="kids_parent_settings_hint">Parents: long-press the logo to open the settings</string>
 </resources>

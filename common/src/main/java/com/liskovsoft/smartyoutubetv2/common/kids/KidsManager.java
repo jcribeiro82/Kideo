@@ -2,6 +2,8 @@ package com.liskovsoft.smartyoutubetv2.common.kids;
 
 import android.content.Context;
 import android.os.Environment;
+import android.text.TextUtils;
+import android.util.Pair;
 
 import androidx.annotation.Nullable;
 
@@ -11,12 +13,19 @@ import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.locale.LocaleUpdater;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.GeneralSettingsPresenter;
+import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AllowedChannelData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
@@ -31,6 +40,11 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 import io.reactivex.Observable;
 
@@ -43,6 +57,8 @@ public final class KidsManager {
     public static final String KIDS_COUNTRY = "PT";
     public static final String ALLOW_LIST_FILE_NAME = "smarttubekids_canais.txt";
     public static final long PAUSE_DURATION_MS = 30 * 60 * 1_000;
+    private static final String KEY_KIDS_UI_V1 = "kids_ui_v1";
+    private static final String KEY_SEED_SEEN = "kids_seed_seen";
 
     private KidsManager() {
     }
@@ -60,6 +76,15 @@ public final class KidsManager {
         if (!data.isInitialized()) {
             applyFirstRunDefaults(context);
             data.setInitialized();
+        }
+
+        // Bundled allow-list: new seed channels are merged on app updates
+        mergeSeedAllowList(context);
+
+        AppPrefs prefs = AppPrefs.instance(context);
+        if (!prefs.getBoolean(KEY_KIDS_UI_V1, false)) {
+            applyKidsUiDefaults(context);
+            prefs.putBoolean(KEY_KIDS_UI_V1, true);
         }
 
         if (data.isLocaleForced()) {
@@ -82,19 +107,46 @@ public final class KidsManager {
     }
 
     /**
-     * Kids Home: latest uploads (RSS) of the allowed channels. Evaluated on each refresh.
+     * Kids Home: one row per allowed channel (latest uploads from the channel RSS feed, row title = channel name).<br/>
+     * Rows are loaded one by one (less memory/CPU on low-end devices). Evaluated on each refresh.
      */
-    public static Observable<MediaGroup> getHomeFeedObserve(Context context) {
+    public static Observable<List<MediaGroup>> getHomeRowsObserve(Context context) {
         Context appContext = context.getApplicationContext();
         return Observable.defer(() -> {
-            String[] channelIds = AllowedChannelData.instance(appContext).getChannelIds();
+            List<Pair<String, String>> channels = AllowedChannelData.instance(appContext).getChannelIdsWithNames();
 
-            if (channelIds.length == 0) {
+            if (channels.isEmpty()) {
                 return Observable.empty();
             }
 
-            return YouTubeServiceManager.instance().getContentService().getRssFeedObserve(channelIds);
+            return Observable.fromIterable(channels)
+                    .concatMap(channel -> YouTubeServiceManager.instance().getContentService().getRssFeedObserve(channel.first)
+                            .map(group -> Collections.<MediaGroup>singletonList(new KidsChannelGroup(group, channel.second, channel.first)))
+                            .onErrorResumeNext(Observable.empty()));
         });
+    }
+
+    /**
+     * Parent entry when the Settings section is hidden (long-press on the logo): PIN, then the settings list.
+     */
+    public static void openParentSettings(Context context) {
+        checkParentPin(context, () -> {
+            AppDialogPresenter dialog = AppDialogPresenter.instance(context);
+
+            for (SettingsItem item : AppDataSourceManager.instance().getSettingItems(context)) {
+                dialog.appendSingleButton(UiOptionItem.from(item.title, option -> item.onClick.run()));
+            }
+
+            dialog.showDialog(context.getString(R.string.header_settings));
+        });
+    }
+
+    /**
+     * Kids look (bigger cards with title only, simplified top bar). Only in the kids build.
+     */
+    public static boolean isKidsUiEnabled() {
+        Context context = GlobalPreferences.context();
+        return context != null && KidsData.instance(context).isKidsBuild();
     }
 
     /**
@@ -264,17 +316,51 @@ public final class KidsManager {
         remoteControlData.enableDial(false);
         remoteControlData.enableConnectMessages(false);
 
-        importSeedAllowList(context);
+    }
+
+    /**
+     * Kids look: own color scheme, bigger cards, no account button, Settings section hidden
+     * (parents open it with a long-press on the logo).
+     */
+    private static void applyKidsUiDefaults(Context context) {
+        MainUIData mainUIData = MainUIData.instance(context);
+        MainUIData.ColorScheme kidsScheme = mainUIData.getKidsColorScheme();
+        if (kidsScheme != null) {
+            mainUIData.setColorScheme(kidsScheme);
+        }
+        mainUIData.setVideoGridScale(1.35f);
+        mainUIData.setCardMultilineTitleEnabled(true);
+        mainUIData.setTopButtonDisabled(MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS | MainUIData.TOP_BUTTON_CHANGE_LANGUAGE);
+        SidebarService.instance(context).enableSettingsSection(false);
     }
 
     /**
      * Default allow-list bundled with the build (res/raw/kids_allowlist_seed.txt, pt-PT channels in the stkids flavor)
      */
-    private static void importSeedAllowList(Context context) {
+    private static void mergeSeedAllowList(Context context) {
         InputStream is = null;
         try {
             is = context.getResources().openRawResource(R.raw.kids_allowlist_seed);
-            AllowedChannelData.instance(context).importFromText(Helpers.toString(is));
+            List<Pair<String, String>> seed = AllowedChannelData.parseText(Helpers.toString(is));
+
+            // Add only the seed channels never offered before, so a channel removed by the parent isn't added back
+            AppPrefs prefs = AppPrefs.instance(context);
+            String seenData = prefs.getString(KEY_SEED_SEEN, "");
+            Set<String> seen = new HashSet<>(Arrays.asList(seenData.split(",")));
+            AllowedChannelData allowedChannelData = AllowedChannelData.instance(context);
+            boolean changed = false;
+
+            for (Pair<String, String> channel : seed) {
+                if (seen.add(channel.first)) {
+                    allowedChannelData.addChannel(channel.first, channel.second);
+                    changed = true;
+                }
+            }
+
+            if (changed) {
+                seen.remove("");
+                prefs.putString(KEY_SEED_SEEN, TextUtils.join(",", seen));
+            }
         } catch (Exception e) {
             Log.e(TAG, "Seed import error: %s", e.getMessage());
         } finally {

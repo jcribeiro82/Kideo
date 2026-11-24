@@ -211,10 +211,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         if (getSidebarService().isSettingsSectionEnabled()) {
             mSectionsMapping.put(MediaGroup.TYPE_SETTINGS, new BrowseSection(MediaGroup.TYPE_SETTINGS, getContext().getString(R.string.header_settings), BrowseSection.TYPE_SETTINGS_GRID, R.drawable.icon_settings));
         }
-
-        if (KidsManager.isStrictHomeEnabled(getContext())) { // SmartTubeKids: Home = latest videos of the allowed channels
-            mSectionsMapping.put(MediaGroup.TYPE_HOME, new BrowseSection(MediaGroup.TYPE_HOME, getContext().getString(R.string.header_home), BrowseSection.TYPE_GRID, R.drawable.icon_home, false));
-        }
     }
 
     private void initRowAndGridMapping() {
@@ -235,9 +231,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         mGridMapping.put(MediaGroup.TYPE_NOTIFICATIONS, getNotificationsService().getNotificationItemsObserve());
         mGridMapping.put(MediaGroup.TYPE_MY_VIDEOS, getContentService().getMyVideosObserve());
 
-        if (KidsManager.isStrictHomeEnabled(getContext())) { // SmartTubeKids
-            mRowMapping.remove(MediaGroup.TYPE_HOME);
-            mGridMapping.put(MediaGroup.TYPE_HOME, KidsManager.getHomeFeedObserve(getContext()));
+        if (KidsManager.isStrictHomeEnabled(getContext())) { // SmartTubeKids: Home = one row per allowed channel
+            mRowMapping.put(MediaGroup.TYPE_HOME, KidsManager.getHomeRowsObserve(getContext()));
         }
     }
 

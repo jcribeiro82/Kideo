@@ -34,6 +34,18 @@ Foi pensada para equipamentos modestos, como o Alcatel Pixi 3 (10): Android 5.0.
   - Buffer baixo.
   - Sem pré-visualizações animadas, sem reprodução em segundo plano, sem SponsorBlock e sem mensagens de ligação/casting.
 - **Modo bloqueado (opcional, desligado por omissão)**: ver a secção própria mais abaixo.
+- **Aspeto infantil**:
+  - Tema próprio em vermelho e azul, com teias de aranha discretas no fundo.
+  - Ícone, banner e logótipo com um super-herói menino **original** e as palavras **KIDS / PT-PT**.
+  - Cartões maiores, só com miniatura e título.
+  - Início com **uma linha por canal permitido**.
+  - Sem botão de conta nem secção de Definições visível. Os pais entram com um **toque longo no logótipo/título** e o PIN.
+- **Lista inicial de canais**: os canais ativos de `allowlist/pt-PT.txt` vêm incluídos na app. Em cada atualização, só são acrescentados os canais novos da lista; um canal que os pais tenham retirado nunca volta a ser adicionado.
+
+### Tema e ilustrações
+
+Todas as ilustrações (ícone adaptativo e clássico, banner, logótipo e fundo com teias) são **originais**, desenhadas como VectorDrawable. São geradas por `tools/kids_art/gen_kids_art.sh`, que escreve os ficheiros em `smarttubetv/src/stkids/res/`.
+O tema é inspirado no género "super-herói com teias", mas **não é afiliado, patrocinado nem aprovado pela Marvel, pela Disney nem por qualquer outro titular de direitos**. Não usa nomes, logótipos, emblemas, máscaras nem personagens de terceiros. A personagem tem cabelo visível, máscara-faixa azul com olhos redondos, estrela amarela, fato azul e capa vermelha.
 
 ## Lista de canais: formato do ficheiro
 

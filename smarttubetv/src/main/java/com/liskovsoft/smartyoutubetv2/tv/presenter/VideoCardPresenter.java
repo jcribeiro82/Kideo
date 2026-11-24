@@ -21,6 +21,7 @@ import com.bumptech.glide.request.target.Target;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -223,7 +224,7 @@ public class VideoCardPresenter extends LongClickPresenter {
     }
 
     protected boolean isContentEnabled() {
-        return true;
+        return !KidsManager.isKidsUiEnabled(); // SmartTubeKids: thumbnail + title only
     }
 
     protected boolean isTitleEnabled() {

@@ -27,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSett
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.LanguageSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataChange;
@@ -219,6 +220,20 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mGlobalDate = findViewById(R.id.global_date);
         mGlobalDate.showTime(false);
         mGlobalDate.showDate(true);
+
+        if (KidsManager.isKidsUiEnabled()) { // SmartTubeKids: hidden parent entry (long-press on the logo/title)
+            View.OnLongClickListener openParentSettings = v -> {
+                KidsManager.openParentSettings(getContext());
+                return true;
+            };
+            setOnLongClickListener(openParentSettings);
+            for (int id : new int[] {R.id.title_badge, R.id.title_text}) {
+                View view = findViewById(id);
+                if (view != null) {
+                    view.setOnLongClickListener(openParentSettings);
+                }
+            }
+        }
 
         updateButtonsVisibility();
     }
