@@ -511,7 +511,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                     mDialogPresenter.closeDialog();
                     KidsManager.checkParentPin(getContext(), () -> {
                         if (isAllowed) {
-                            allowedChannelData.removeChannel(video.channelId, channelName);
+                            allowedChannelData.setChannelEnabled(video.channelId, channelName, false);
                             MessageHelpers.showMessage(getContext(), R.string.kids_channel_removed);
                         } else if (video.channelId != null) {
                             allowedChannelData.addChannel(video.channelId, channelName);

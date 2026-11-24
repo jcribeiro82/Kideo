@@ -53,6 +53,7 @@ Um canal por linha. As linhas começadas por `#` são comentários.
 
 ```
 UCxxxxxxxxxxxxxxxxxxxxxx | Nome do canal | notas
+- UCxxxxxxxxxxxxxxxxxxxxxx | Canal desativado (aparece por marcar nas definições dos pais)
 UCxxxxxxxxxxxxxxxxxxxxxx # Nome do canal
 https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxxx
 ```

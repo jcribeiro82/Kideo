@@ -19,9 +19,10 @@ UC-iwuPfB8boTPZb_oaYsO9A | Bolinha de Música | histórias cantadas, Natal, Outo
 UC8ieEH3F6TR2DrJXa00_V_A | Simão Super Coelho | dobragem PT ("Apanha-me Se Conseguires", "macaquinho do chinês")
 UCDRuuoE6g0MYYxI0WqCACpA | Disney Music PT (VEVO) | canções Disney em PT-PT (Vaiana 2, Mufasa)
 
-# PT-PT mas para crianças mais velhas (7+); descomentar para ativar
-# UCC6wGz6GgAPuEs8vO_dRwVA | Cartoon Network Portugal | Gumball, Teen Titans Go!, Hora de Aventuras, Regular Show
-# UC-9l7xPrNNdFsZ4I2LlehKw | Disney Channel PT | Miraculous Ladybug, Phineas e Ferb, ZOMBIES
+# PT-PT mas para crianças mais velhas (7+). Linhas começadas por "-" entram na lista
+# da app como DESATIVADAS: aparecem nas definições dos pais, por marcar, prontas a ativar.
+- UCC6wGz6GgAPuEs8vO_dRwVA | Cartoon Network Portugal | 7+: Gumball, Teen Titans Go!, Hora de Aventuras, Regular Show
+- UC-9l7xPrNNdFsZ4I2LlehKw | Disney Channel PT | 7+: Miraculous Ladybug, Phineas e Ferb, ZOMBIES
 
 # Excluídos após revisão: Pocoyo 🇵🇹 (títulos PT-BR: "brincar de esconde-esconde", "em sua caixa")
 # Excluídos (PT-BR): Nickelodeon em Português, Nick Jr. em Português (Patrulha Canina), PJ Masks em Português

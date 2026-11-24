@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.util.Pair;
 
 import androidx.annotation.Nullable;
 
@@ -22,7 +21,8 @@ import java.util.regex.Pattern;
 
 /**
  * SmartTubeKids: the channel allow-list (modelled on {@link BlockedChannelData}).<br/>
- * Channels are keyed by channel id (UC...). The name is used as a fallback when a list item lacks the channel id.
+ * Channels are keyed by channel id (UC...). The name is used as a fallback when a list item lacks the channel id.<br/>
+ * A channel can be kept in the list but disabled (shown unticked in the parent settings).
  */
 public class AllowedChannelData {
     private static final String ALLOWED_CHANNEL_DATA = "kids_allowed_channel_data";
@@ -30,11 +30,23 @@ public class AllowedChannelData {
     @SuppressLint("StaticFieldLeak")
     private static AllowedChannelData sInstance;
     private final AppPrefs mPrefs;
-    // channelId -> channelName (name may be null)
-    private final Map<String, String> mChannels = new LinkedHashMap<>();
-    // normalized name -> channelId
+    // channelId -> entry
+    private final Map<String, Entry> mChannels = new LinkedHashMap<>();
+    // normalized name -> channelId (enabled channels only)
     private final Map<String, String> mNames = new LinkedHashMap<>();
     private final Runnable mPersistStateInt = this::persistStateInt;
+
+    public static class Entry {
+        public final String channelId;
+        public String channelName;
+        public boolean enabled;
+
+        public Entry(String channelId, String channelName, boolean enabled) {
+            this.channelId = channelId;
+            this.channelName = channelName;
+            this.enabled = enabled;
+        }
+    }
 
     private AllowedChannelData(Context context) {
         mPrefs = AppPrefs.instance(context);
@@ -64,37 +76,81 @@ public class AllowedChannelData {
         return matcher.find() ? matcher.group(1) : null;
     }
 
+    /**
+     * Add (or enable) a channel
+     * @return true if the channel is new
+     */
     public synchronized boolean addChannel(String channelId, String channelName) {
         if (channelId == null) {
             return false;
         }
 
-        boolean isNew = !mChannels.containsKey(channelId);
-        String oldName = mChannels.get(channelId);
-        mChannels.put(channelId, channelName != null ? channelName : oldName);
+        Entry entry = mChannels.get(channelId);
+        boolean isNew = entry == null;
+
+        if (isNew) {
+            mChannels.put(channelId, new Entry(channelId, channelName, true));
+        } else {
+            entry.enabled = true;
+            if (channelName != null) {
+                entry.channelName = channelName;
+            }
+        }
+
         updateNames();
         persistState();
 
         return isNew;
     }
 
-    public synchronized void removeChannel(String channelId, String channelName) {
-        if (channelId == null) {
-            String name = normalize(channelName);
-            channelId = name != null ? mNames.get(name) : null;
+    /**
+     * Add a channel only if it isn't in the list yet (never changes the parent's choice)
+     * @return true if the channel was added
+     */
+    public synchronized boolean addChannelIfNew(String channelId, String channelName, boolean enabled) {
+        if (channelId == null || mChannels.containsKey(channelId)) {
+            return false;
         }
 
-        if (channelId == null) {
+        mChannels.put(channelId, new Entry(channelId, channelName, enabled));
+        updateNames();
+        persistState();
+
+        return true;
+    }
+
+    /**
+     * Enable/disable a channel (by id or, as a fallback, by name). Disabled channels stay in the list.
+     */
+    public synchronized void setChannelEnabled(String channelId, String channelName, boolean enabled) {
+        Entry entry = findEntry(channelId, channelName);
+
+        if (entry == null) {
             return;
         }
 
-        mChannels.remove(channelId);
+        entry.enabled = enabled;
         updateNames();
         persistState();
     }
 
     /**
-     * Match by id first. Fallback to the name when the id is missing (e.g. some TV tiles).
+     * Remove a channel from the list completely
+     */
+    public synchronized void removeChannel(String channelId, String channelName) {
+        Entry entry = findEntry(channelId, channelName);
+
+        if (entry == null) {
+            return;
+        }
+
+        mChannels.remove(entry.channelId);
+        updateNames();
+        persistState();
+    }
+
+    /**
+     * Is the channel allowed (enabled)? Match by id first. Fallback to the name when the id is missing (e.g. some TV tiles).
      */
     public synchronized boolean containsChannel(String channelId, String channelName) {
         if (mChannels.isEmpty()) {
@@ -102,7 +158,8 @@ public class AllowedChannelData {
         }
 
         if (channelId != null) {
-            return mChannels.containsKey(channelId);
+            Entry entry = mChannels.get(channelId);
+            return entry != null && entry.enabled;
         }
 
         String name = normalize(channelName);
@@ -111,55 +168,73 @@ public class AllowedChannelData {
     }
 
     /**
-     * Remember the channel name when we see an allowed channel (imported ids don't have names).
+     * Remember the channel name when we see an allowed channel (imported ids may not have names).
      */
     public synchronized void updateNameIfNeeded(String channelId, String channelName) {
-        if (channelId == null || channelName == null || !mChannels.containsKey(channelId) || mChannels.get(channelId) != null) {
+        if (channelId == null || channelName == null) {
             return;
         }
 
-        mChannels.put(channelId, channelName);
+        Entry entry = mChannels.get(channelId);
+
+        if (entry == null || entry.channelName != null) {
+            return;
+        }
+
+        entry.channelName = channelName;
         updateNames();
         persistState();
     }
 
-    public synchronized List<Pair<String, String>> getChannelIdsWithNames() {
-        List<Pair<String, String>> result = new ArrayList<>();
+    /**
+     * All channels (enabled and disabled)
+     */
+    public synchronized List<Entry> getEntries() {
+        return new ArrayList<>(mChannels.values());
+    }
 
-        for (Map.Entry<String, String> entry : mChannels.entrySet()) {
-            result.add(new Pair<>(entry.getKey(), entry.getValue()));
+    /**
+     * Enabled channels only
+     */
+    public synchronized List<Entry> getEnabledEntries() {
+        List<Entry> result = new ArrayList<>();
+
+        for (Entry entry : mChannels.values()) {
+            if (entry.enabled) {
+                result.add(entry);
+            }
         }
 
         return result;
     }
 
-    public synchronized String[] getChannelIds() {
-        return mChannels.keySet().toArray(new String[0]);
-    }
-
     public synchronized int getChannelCount() {
-        return mChannels.size();
+        return getEnabledEntries().size();
     }
 
     public synchronized boolean isEmpty() {
-        return mChannels.isEmpty();
+        return getChannelCount() == 0;
     }
 
     /**
      * Import channels, one per line. Lines starting with '#' are comments (ignored).<br/>
      * Accepted formats:<br/>
      * <code>UCxxxxxxxxxxxxxxxxxxxxxx | Channel name | notes</code><br/>
+     * <code>- UCxxxxxxxxxxxxxxxxxxxxxx | Channel name</code> (added disabled, the parent can tick it later)<br/>
      * <code>UCxxxxxxxxxxxxxxxxxxxxxx # Channel name</code><br/>
      * <code>https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxxx</code><br/>
+     * Channels that are already in the list aren't changed.<br/>
      * NOTE: @handle urls can't be resolved offline and are skipped.
      * @return number of new channels
      */
     public int importFromText(String text) {
         int added = 0;
 
-        for (Pair<String, String> channel : parseText(text)) {
-            if (addChannel(channel.first, channel.second)) {
+        for (Entry entry : parseText(text)) {
+            if (addChannelIfNew(entry.channelId, entry.channelName, entry.enabled)) {
                 added++;
+            } else {
+                updateNameIfNeeded(entry.channelId, entry.channelName);
             }
         }
 
@@ -168,10 +243,9 @@ public class AllowedChannelData {
 
     /**
      * Parses the allow-list text format (see {@link #importFromText(String)}).
-     * @return list of channelId -> channel name (the name may be null)
      */
-    public static List<Pair<String, String>> parseText(String text) {
-        List<Pair<String, String>> result = new ArrayList<>();
+    public static List<Entry> parseText(String text) {
+        List<Entry> result = new ArrayList<>();
 
         if (text == null) {
             return result;
@@ -182,6 +256,13 @@ public class AllowedChannelData {
 
             if (line.isEmpty() || line.startsWith("#")) {
                 continue;
+            }
+
+            boolean enabled = true;
+
+            if (line.startsWith("- ") || line.startsWith("-UC")) { // disabled channel
+                enabled = false;
+                line = line.substring(1).trim();
             }
 
             String name = null;
@@ -208,19 +289,23 @@ public class AllowedChannelData {
                 continue;
             }
 
-            result.add(new Pair<>(id, name));
+            result.add(new Entry(id, name, enabled));
         }
 
         return result;
     }
 
     public synchronized String exportToText() {
-        StringBuilder result = new StringBuilder("# SmartTubeKids - canais permitidos (formato: ID do canal | nome)\n");
+        StringBuilder result = new StringBuilder(
+                "# SmartTubeKids - canais permitidos (formato: ID do canal | nome; '- ' no início = desativado)\n");
 
-        for (Map.Entry<String, String> entry : mChannels.entrySet()) {
-            result.append(entry.getKey());
-            if (entry.getValue() != null) {
-                result.append(" | ").append(entry.getValue());
+        for (Entry entry : mChannels.values()) {
+            if (!entry.enabled) {
+                result.append("- ");
+            }
+            result.append(entry.channelId);
+            if (entry.channelName != null) {
+                result.append(" | ").append(entry.channelName);
             }
             result.append("\n");
         }
@@ -233,16 +318,33 @@ public class AllowedChannelData {
     }
 
     @Nullable
+    private Entry findEntry(String channelId, String channelName) {
+        if (channelId == null) {
+            String name = normalize(channelName);
+            if (name != null) {
+                for (Entry entry : mChannels.values()) {
+                    if (name.equals(normalize(entry.channelName))) {
+                        return entry;
+                    }
+                }
+            }
+            return null;
+        }
+
+        return mChannels.get(channelId);
+    }
+
+    @Nullable
     private static String normalize(String name) {
         return name != null ? name.trim().toLowerCase(Locale.ROOT) : null;
     }
 
     private void updateNames() {
         mNames.clear();
-        for (Map.Entry<String, String> entry : mChannels.entrySet()) {
-            String name = normalize(entry.getValue());
-            if (name != null && !name.isEmpty()) {
-                mNames.put(name, entry.getKey());
+        for (Entry entry : mChannels.values()) {
+            String name = normalize(entry.channelName);
+            if (entry.enabled && name != null && !name.isEmpty()) {
+                mNames.put(name, entry.channelId);
             }
         }
     }
@@ -258,8 +360,9 @@ public class AllowedChannelData {
                     JSONObject item = array.getJSONObject(i);
                     String id = item.optString("id", null);
                     String name = item.has("name") ? item.optString("name", null) : null;
+                    boolean enabled = !item.optBoolean("disabled", false);
                     if (id != null) {
-                        mChannels.put(id, name);
+                        mChannels.put(id, new Entry(id, name, enabled));
                     }
                 }
             } catch (JSONException e) {
@@ -278,11 +381,14 @@ public class AllowedChannelData {
         JSONArray array = new JSONArray();
 
         try {
-            for (Map.Entry<String, String> entry : mChannels.entrySet()) {
+            for (Entry entry : mChannels.values()) {
                 JSONObject item = new JSONObject();
-                item.put("id", entry.getKey());
-                if (entry.getValue() != null) {
-                    item.put("name", entry.getValue());
+                item.put("id", entry.channelId);
+                if (entry.channelName != null) {
+                    item.put("name", entry.channelName);
+                }
+                if (!entry.enabled) {
+                    item.put("disabled", true);
                 }
                 array.put(item);
             }

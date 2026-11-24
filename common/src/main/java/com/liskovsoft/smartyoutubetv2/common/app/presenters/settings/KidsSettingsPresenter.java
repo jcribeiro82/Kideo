@@ -99,25 +99,22 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
             AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
 
             List<OptionItem> channels = new ArrayList<>();
-            for (Pair<String, String> channel : mAllowedChannelData.getChannelIdsWithNames()) {
-                String name = channel.second != null ? channel.second : channel.first;
-                channels.add(UiOptionItem.from(name, channel.second != null ? channel.first : null,
-                        option -> {
-                            if (option.isSelected()) {
-                                mAllowedChannelData.addChannel(channel.first, channel.second);
-                            } else {
-                                mAllowedChannelData.removeChannel(channel.first, channel.second);
-                            }
-                        },
-                        true));
+            for (AllowedChannelData.Entry channel : mAllowedChannelData.getEntries()) {
+                String name = channel.channelName != null ? channel.channelName : channel.channelId;
+                channels.add(UiOptionItem.from(name, channel.channelName != null ? channel.channelId : null,
+                        option -> mAllowedChannelData.setChannelEnabled(channel.channelId, null, option.isSelected()),
+                        channel.enabled));
             }
             dialog.appendCheckedCategory(title, channels);
 
             dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_add_channel), option -> {
                 dialog.closeDialog();
                 SimpleEditDialog.show(getContext(), getContext().getString(R.string.kids_add_channel), null, newValue -> {
-                    int added = mAllowedChannelData.importFromText(newValue);
-                    if (added > 0 || AllowedChannelData.extractChannelId(newValue) != null) {
+                    List<AllowedChannelData.Entry> entries = AllowedChannelData.parseText(newValue);
+                    for (AllowedChannelData.Entry entry : entries) {
+                        mAllowedChannelData.addChannel(entry.channelId, entry.channelName); // add or enable
+                    }
+                    if (!entries.isEmpty()) {
                         MessageHelpers.showMessage(getContext(), R.string.kids_channel_added);
                         return true;
                     }

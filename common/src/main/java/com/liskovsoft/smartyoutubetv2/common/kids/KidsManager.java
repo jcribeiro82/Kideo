@@ -113,15 +113,15 @@ public final class KidsManager {
     public static Observable<List<MediaGroup>> getHomeRowsObserve(Context context) {
         Context appContext = context.getApplicationContext();
         return Observable.defer(() -> {
-            List<Pair<String, String>> channels = AllowedChannelData.instance(appContext).getChannelIdsWithNames();
+            List<AllowedChannelData.Entry> channels = AllowedChannelData.instance(appContext).getEnabledEntries();
 
             if (channels.isEmpty()) {
                 return Observable.empty();
             }
 
             return Observable.fromIterable(channels)
-                    .concatMap(channel -> YouTubeServiceManager.instance().getContentService().getRssFeedObserve(channel.first)
-                            .map(group -> Collections.<MediaGroup>singletonList(new KidsChannelGroup(group, channel.second, channel.first)))
+                    .concatMap(channel -> YouTubeServiceManager.instance().getContentService().getRssFeedObserve(channel.channelId)
+                            .map(group -> Collections.<MediaGroup>singletonList(new KidsChannelGroup(group, channel.channelName, channel.channelId)))
                             .onErrorResumeNext(Observable.empty()));
         });
     }
@@ -341,18 +341,19 @@ public final class KidsManager {
         InputStream is = null;
         try {
             is = context.getResources().openRawResource(R.raw.kids_allowlist_seed);
-            List<Pair<String, String>> seed = AllowedChannelData.parseText(Helpers.toString(is));
+            List<AllowedChannelData.Entry> seed = AllowedChannelData.parseText(Helpers.toString(is));
 
-            // Add only the seed channels never offered before, so a channel removed by the parent isn't added back
+            // Add only the seed channels never offered before (enabled or, for '- ' lines, disabled),
+            // so a channel removed/unticked by the parent is never changed
             AppPrefs prefs = AppPrefs.instance(context);
             String seenData = prefs.getString(KEY_SEED_SEEN, "");
             Set<String> seen = new HashSet<>(Arrays.asList(seenData.split(",")));
             AllowedChannelData allowedChannelData = AllowedChannelData.instance(context);
             boolean changed = false;
 
-            for (Pair<String, String> channel : seed) {
-                if (seen.add(channel.first)) {
-                    allowedChannelData.addChannel(channel.first, channel.second);
+            for (AllowedChannelData.Entry channel : seed) {
+                if (seen.add(channel.channelId)) {
+                    allowedChannelData.addChannelIfNew(channel.channelId, channel.channelName, channel.enabled);
                     changed = true;
                 }
             }
