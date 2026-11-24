@@ -1,0 +1,116 @@
+# SmartTube Kids
+
+Versão do [SmartTube](https://github.com/yuliskov/SmartTube) pensada para uma criança portuguesa. Os vídeos vêm só de canais aprovados pelos pais, e existe um filtro de idioma (pt-PT por omissão).
+Foi pensada para equipamentos modestos, como o Alcatel Pixi 3 (10): Android 5.0.1, armeabi-v7a, 1 GB de RAM e sem Google Play Services.
+
+> Fork não oficial. Todo o código está no ramo `kids`. As alterações são pequenas e marcadas com `SmartTubeKids`, para ser fácil acompanhar o upstream.
+
+## Funcionalidades
+
+- **Identidade própria**:
+  - Flavor `stkids`, com o pacote `org.smarttube.kids` e o nome "SmartTube Kids". Pode ser instalada ao lado do SmartTube normal.
+  - Sem Firebase/Crashlytics e sem Google Play Services.
+  - O atualizador automático está desligado; de outro modo ofereceria a "atualização" para o SmartTube normal.
+- **Lista de canais permitidos**:
+  - Vem com uma semente de canais pt-PT verificados: `allowlist/pt-PT.txt`, só as linhas ativas.
+  - Os pais podem adicionar canais por ID/URL, pelo menu do vídeo ("Permitir este canal (pais)", com PIN), ou importar/exportar um ficheiro de texto.
+- **Filtro** com três modos:
+  - **Estrito** (por omissão): só aparecem e só tocam vídeos dos canais permitidos. É **fiável**, porque a comparação é feita pelo ID do canal.
+  - **Equilibrado**: os canais permitidos mais as **sugestões** para os pais. Os canais vistos são pontuados por heurísticas pt-PT/pt-BR e pelo idioma das legendas automáticas e da faixa de áudio. Estas heurísticas nunca aprovam um canal sozinhas. Opcionalmente (está desligado por omissão), podem mostrar-se vídeos de outros canais se o idioma parecer permitido; isto é *aproximado*.
+  - **Desligado**.
+- **Onde atua o filtro**:
+  - Em todas as listas: Início, Subscrições, Pesquisa, Canal, Sugestões e Histórico.
+  - Numa **porta final antes de reproduzir**, que apanha links, intents, a fila e o autoplay.
+  - No "próximo vídeo" e na abertura de canais.
+- **Modo infantil ligado por omissão**, que estende o "Modo criança" do SmartTube:
+  - Pesquisa escondida. Opcionalmente pode ficar visível, com os resultados filtrados.
+  - Menus reduzidos, sem sugestões no fim do vídeo e reprodução só da lista atual.
+  - Comando remoto e "ver na TV" desligados.
+  - **Início = vídeos recentes dos canais permitidos** (feed RSS, sem conta Google).
+- **Língua**: `hl=pt-PT`, `gl=PT` forçados (pode desligar-se). A interface também fica em pt-PT.
+- **Definições dos pais** em *Definições → SmartTube Kids (pais)*, protegidas por PIN. Se ainda não houver PIN, o primeiro acesso pede para o criar. O PIN é a palavra-passe das definições do SmartTube, por isso passa a proteger todas as definições.
+- **Predefinições para equipamentos fracos**:
+  - Qualidade máxima 480p em AVC/H.264 (descodificação por hardware).
+  - Buffer baixo.
+  - Sem pré-visualizações animadas, sem reprodução em segundo plano, sem SponsorBlock e sem mensagens de ligação/casting.
+- **Modo bloqueado (opcional, desligado por omissão)**: ver a secção própria mais abaixo.
+
+## Lista de canais: formato do ficheiro
+
+Um canal por linha. As linhas começadas por `#` são comentários.
+
+```
+UCxxxxxxxxxxxxxxxxxxxxxx | Nome do canal | notas
+UCxxxxxxxxxxxxxxxxxxxxxx # Nome do canal
+https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxxx
+```
+
+- Importar: copiar o ficheiro para `Download/smarttubekids_canais.txt` no tablet (ou para `Android/data/org.smarttube.kids/files/`) e escolher *Canais permitidos → Importar*.
+- Exportar: grava no mesmo sítio.
+- Os URLs `@handle` ainda **não** são aceites, porque precisam de uma pesquisa online (está em TODO). Use o ID `UC…`, que aparece em *Partilhar → Copiar ligação* na página do canal, ou numa ferramenta de "channel ID".
+
+## Compilar
+
+Requisitos: JDK 17, Android SDK (`platforms;android-34`, `build-tools;30.0.3`). Não é preciso NDK.
+
+```sh
+# Git Bash. O script usa o JDK 17 instalado (ou o portátil em .tools/) e o SDK portátil em .tools/
+.tools/build.sh :smarttubetv:assembleStkidsDebug
+# APK: smarttubetv/build/outputs/apk/stkids/debug/SmartTube_kids_<versão>_armeabi-v7a.apk
+```
+
+Para compilar sem o script: definir `JAVA_HOME` (JDK 17), criar `local.properties` com `sdk.dir=C\:/caminho/para/android-sdk` e correr `gradlew :smarttubetv:assembleStkidsDebug`.
+
+Para a versão release, correr `assembleStkidsRelease`. Fica sem assinatura, a não ser que exista `keystore.properties`.
+
+## Modo bloqueado (fixar a app)
+
+Está **desligado por omissão**: no tablet, a criança também precisa de abrir outras apps, como jogos. Faz mais sentido no telemóvel de um dos pais.
+
+- Liga-se em *SmartTube Kids (pais) → Bloquear na app ao abrir* (ou *Bloquear na app agora*). Sai-se com *Sair do modo bloqueado*.
+- **Sem device owner** (o caso normal), usa-se a afixação de ecrã do Android: o sistema pede confirmação. Para desafixar, mantêm-se premidos *Voltar + Vista geral*. O Android só pede o PIN do dispositivo se essa opção estiver ligada em *Definições → Segurança → Afixação de ecrã*.
+- **Limitação técnica**: o lock task prende o utilizador numa só *task*, mas o SmartTube abre cada ecrã na sua própria task (`singleInstance`). Por isso a opção só fica disponível:
+  - na compilação de **tarefa única**: `.tools/build.sh :smarttubetv:assembleStkidsDebug -PkidsSingleTask`. Esta compilação muda o `launchMode` das atividades para `singleTask` (ver `smarttubetv/src/stkids/singletask/AndroidManifest.xml`). Altera a navegação interna e **tem de ser testada no aparelho**;
+  - ou, no Android 6+, quando a app é *device owner*.
+- **Device owner (opcional, só para quem quer um quiosque a sério)**:
+
+  ```sh
+  adb shell dpm set-device-owner org.smarttube.kids/com.liskovsoft.smartyoutubetv2.common.kids.KidsDeviceAdminReceiver
+  ```
+
+  - Só funciona se o aparelho **não tiver contas** configuradas (Google ou outras) e não houver outro device owner. Normalmente isto exige remover as contas antes, ou fazer uma reposição de fábrica.
+  - Com device owner, a app fica autorizada (`setLockTaskPackages`): bloqueia sem pedir confirmação e os botões do sistema não a desafixam.
+  - Enquanto for device owner, a app **não pode ser desinstalada**. Para a retirar: *SmartTube Kids (pais) → Remover device owner*, que chama `clearDeviceOwnerApp()`, e depois desinstalar normalmente.
+  - Nada na app exige device owner.
+
+## Arranque lento dos vídeos (40–60 s no Pixi 3)
+
+Causas prováveis encontradas no código (`MediaServiceCore/youtubeapi`):
+
+1. **Desafios JavaScript do YouTube (nsig/assinatura)**. O `base.js` do leitor tem vários MB e é descarregado e executado no **J2V8** (`libj2v8.so`, ~24 MB), em `app/nsigsolver/*`. Num CPU Cortex-A7 de 32 bits isto pode levar dezenas de segundos na primeira vez.
+2. **PoToken (BotGuard)**, em `app/PoTokenGate.kt` e `app/potokennp2/*`. É gerado por WebView ou V8. A WebView do Android 5 é antiga e lenta.
+3. **Troca sucessiva de clientes**, em `service/internal/FormatInfoWrapper.kt` (`CLIENT_LIST`): se um cliente falhar, tenta o seguinte (TV, TV_SAMSUNG, WEB, …). Cada falha soma tempo.
+4. **Formato por omissão pesado**: em API ≤ 23 com suporte VP9, o SmartTube escolhe **VP9 1080p60** (`PlayerData.getDefaultVideoFormat`). A versão Kids passa para 480p AVC.
+
+O que pode ajudar:
+- Os 480p AVC e o buffer baixo já são o padrão da versão Kids.
+- *Definições → Leitor → "Forçar codecs antigos"* usa formatos progressivos (360p) e evita parte do processamento DASH.
+- Depois do primeiro vídeo, a cache do leitor e do PoToken reduz o tempo dos seguintes.
+- Se a rede for o problema, pode experimentar outro motor de rede (Cronet/OkHttp) em *Definições → Geral → Rede*.
+- Não foi feita nenhuma medição no aparelho.
+
+## Limitações e TODO
+
+- `@handle`/URLs personalizados na importação (precisam de resolução online).
+- O país do canal (página "Acerca") ainda não é usado nas sugestões.
+- O autocompletar da pesquisa (quando a pesquisa está visível) vem do YouTube e não é filtrado.
+- Mudar o modo Estrito/Equilibrado exige reiniciar a app, por causa do tipo da secção Início.
+- Itens sem ID nem nome de canal (por exemplo, algumas playlists) são escondidos no modo Estrito.
+- A compilação `-PkidsSingleTask` e o modo bloqueado não foram testados num aparelho.
+- O PIN só é pedido nas definições e no menu "Permitir canal". Sem PIN definido, as definições ficam abertas até o primeiro acesso ao ecrã dos pais criar um.
+
+## Licença e créditos
+
+O SmartTube é © 2020-presente **yuliskov** e está distribuído sob a **licença MIT** (ver [`LICENSE`](./LICENSE), mantida sem alterações). O SmartTube Kids é um trabalho derivado e está sob a mesma licença MIT. O aviso de copyright e de licença original tem de acompanhar todas as cópias.
+Os submódulos (`MediaServiceCore`, `SharedModules`) e as bibliotecas incluídas (ExoPlayer, J2V8, etc.) mantêm as respetivas licenças.
+Créditos: yuliskov e todos os contribuidores do SmartTube.
