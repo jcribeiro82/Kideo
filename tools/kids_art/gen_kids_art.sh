@@ -120,12 +120,12 @@ header() {
     echo '</vector>'
 } > $R/drawable/kids_logo.xml
 
-# Browse window background: deep blue with two subtle webs
+# Browse background (window + Leanback default background): deep blue, a large web top-right and a smaller one bottom-left
 {
     header 640 400
     echo '    <path android:pathData="M0,0h640v400h-640z" android:fillColor="#0D3C8C" />'
-    web 640 0 0.09 1.2 3.6
-    web 0 400 0.07 1.2 2.6
+    web 640 0 0.28 0.9 4.2
+    web 0 400 0.22 1.5 2.0
     echo '</vector>'
 } > $R/drawable/kids_web_background.xml
 

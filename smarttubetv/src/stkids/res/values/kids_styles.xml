@@ -24,12 +24,13 @@
 
     <style name="App.Theme.Kids.Browse" parent="App.Theme.Leanback.Browse">
         <item name="android:windowBackground">@drawable/kids_web_background</item>
+        <!-- Leanback BackgroundManager default background (UriBackgroundManager) -->
         <!-- Headers (side bar) -->
         <item name="brandColor">@color/kids_red</item>
         <!-- Search button -->
         <item name="brandAccentColor">@color/kids_yellow</item>
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.Kids</item>
-        <item name="shelfBackground">@color/kids_blue_deep</item>
+        <item name="shelfBackground">@drawable/kids_web_background</item>
         <item name="cardDefaultBackground">@color/kids_blue</item>
         <item name="appLogo">@mipmap/app_logo</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/kids_red</item>
