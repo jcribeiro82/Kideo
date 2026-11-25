@@ -48,6 +48,10 @@ public class AllowedChannelData {
          */
         public boolean wordless;
         /**
+         * Calm content ('calma'/'calmo' in the notes column): the only rows in the 30 min before bedtime
+         */
+        public boolean calm;
+        /**
          * Section from the seed file ('# Section' header above the channel), used for the kids Home rows. May be null.
          */
         public String section;
@@ -205,13 +209,18 @@ public class AllowedChannelData {
      * Cosmetic flag from the seed (row label), doesn't change the parent's choice
      */
     public synchronized void setSeedInfo(String channelId, boolean wordless, String section) {
+        setSeedInfo(channelId, wordless, false, section);
+    }
+
+    public synchronized void setSeedInfo(String channelId, boolean wordless, boolean calm, String section) {
         Entry entry = channelId != null ? mChannels.get(channelId) : null;
 
-        if (entry == null || (entry.wordless == wordless && Helpers.equals(entry.section, section))) {
+        if (entry == null || (entry.wordless == wordless && entry.calm == calm && Helpers.equals(entry.section, section))) {
             return;
         }
 
         entry.wordless = wordless;
+        entry.calm = calm;
         entry.section = section;
         persistState();
     }
@@ -346,7 +355,7 @@ public class AllowedChannelData {
         for (Entry entry : parseText(text)) {
             if (addChannelIfNew(entry.channelId, entry.channelName, entry.enabled)) {
                 added++;
-                setSeedInfo(entry.channelId, entry.wordless, entry.section);
+                setSeedInfo(entry.channelId, entry.wordless, entry.calm, entry.section);
             } else {
                 updateNameIfNeeded(entry.channelId, entry.channelName);
             }
@@ -404,6 +413,7 @@ public class AllowedChannelData {
             String name = null;
             String idPart = line;
             boolean wordless = false;
+            boolean calm = false;
             int pipeIdx = line.indexOf('|');
             int commentIdx = line.indexOf('#');
 
@@ -414,6 +424,7 @@ public class AllowedChannelData {
                 if (fields.length > 2) {
                     String notes = normalize(fields[2]);
                     wordless = notes != null && (notes.contains("semdialogos") || notes.contains("sempalavras"));
+                    calm = notes != null && notes.contains("calm"); // 'calma' / 'calmo'
                 }
             } else if (commentIdx != -1) { // id # name
                 idPart = line.substring(0, commentIdx);
@@ -432,6 +443,7 @@ public class AllowedChannelData {
                 if (entry == null) {
                     entry = new Entry(matcher.group(1), name, enabled);
                     entry.wordless = wordless;
+                    entry.calm = calm;
                     entry.section = section;
                 } else if (!entry.aliases.contains(matcher.group(1))) {
                     entry.aliases.add(matcher.group(1));
@@ -546,6 +558,7 @@ public class AllowedChannelData {
                     if (id != null) {
                         Entry entry = new Entry(id, name, enabled);
                         entry.wordless = item.optBoolean("wordless", false);
+                        entry.calm = item.optBoolean("calm", false);
                         entry.section = item.has("section") ? item.optString("section", null) : null;
                         JSONArray aliases = item.optJSONArray("aliases");
                         if (aliases != null) {
@@ -583,6 +596,9 @@ public class AllowedChannelData {
                 }
                 if (entry.wordless) {
                     item.put("wordless", true);
+                }
+                if (entry.calm) {
+                    item.put("calm", true);
                 }
                 if (entry.section != null) {
                     item.put("section", entry.section);

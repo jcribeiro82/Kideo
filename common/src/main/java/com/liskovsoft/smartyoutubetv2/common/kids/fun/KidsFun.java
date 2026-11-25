@@ -71,6 +71,7 @@ public final class KidsFun {
 
     public static void setHomeActivity(@Nullable Activity activity) {
         sHome = new WeakReference<>(activity);
+        updateCalmDim(activity);
         if (activity != null && sWavePending) {
             sWavePending = false;
             activity.getWindow().getDecorView().post(() -> showHeroWave(activity));
@@ -88,6 +89,51 @@ public final class KidsFun {
         }
         View content = activity.findViewById(android.R.id.content);
         return content instanceof ViewGroup ? (ViewGroup) content : null;
+    }
+
+    // Bedtime routine
+
+    private static final String CALM_DIM_TAG = "kids_calm_dim";
+
+    /**
+     * 30 min before bedtime: a soft dark veil over the Home (doesn't take touches); removed otherwise
+     */
+    public static void updateCalmDim(@Nullable Activity activity) {
+        ViewGroup content = contentOf(activity);
+        if (content == null) {
+            return;
+        }
+        View veil = content.findViewWithTag(CALM_DIM_TAG);
+        boolean calm = com.liskovsoft.smartyoutubetv2.common.kids.KidsScreenTime.isCalmTime(KidsData.instance(activity));
+        if (calm && veil == null) {
+            veil = new View(activity);
+            veil.setTag(CALM_DIM_TAG);
+            veil.setBackgroundColor(0x55000814);
+            veil.setClickable(false);
+            veil.setFocusable(false);
+            content.addView(veil, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        } else if (!calm && veil != null) {
+            content.removeView(veil);
+        }
+    }
+
+    /**
+     * First Home of the calm time: the hero yawns and says only calm videos now
+     */
+    private static void showCalmHero(Activity activity) {
+        ViewGroup content = contentOf(activity);
+        if (content == null || content.getHeight() == 0) {
+            return;
+        }
+        com.liskovsoft.smartyoutubetv2.common.kids.hero.KidsHeroView hero = new com.liskovsoft.smartyoutubetv2.common.kids.hero.KidsHeroView(activity);
+        int height = (int) (content.getHeight() * 0.8f);
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams((int) (height * 0.75f), height, Gravity.BOTTOM | Gravity.END);
+        content.addView(hero, params);
+        hero.play(com.liskovsoft.smartyoutubetv2.common.kids.hero.KidsHeroRig.YAWN);
+        String text = activity.getString(R.string.kids_calm_time);
+        say(activity, text, "calm_time");
+        hero.postDelayed(() -> hero.play(com.liskovsoft.smartyoutubetv2.common.kids.hero.KidsHeroRig.WAVE_BYE), 3_600);
+        hero.postDelayed(() -> content.removeView(hero), 6_500);
     }
 
     // 1. Balloons while waiting
@@ -132,7 +178,16 @@ public final class KidsFun {
      * Home rows are on screen (called with the greeting voice): the hero waves, first time of the day only
      */
     public static void onHomeReady(Context context) {
-        if (!isAnimationsEnabled(context) || !KidsData.instance(context).takeFirstToday("wave")) {
+        KidsData kidsData = KidsData.instance(context);
+        if (com.liskovsoft.smartyoutubetv2.common.kids.KidsScreenTime.isCalmTime(kidsData) && kidsData.takeFirstToday("calm")) {
+            Activity home = sHome.get();
+            if (contentOf(home) != null) {
+                updateCalmDim(home);
+                showCalmHero(home);
+                return; // no big wave at calm time
+            }
+        }
+        if (!isAnimationsEnabled(context) || !kidsData.takeFirstToday("wave")) {
             return;
         }
 
@@ -182,40 +237,32 @@ public final class KidsFun {
 
     private static void showHeroWave(Activity activity) {
         ViewGroup content = contentOf(activity);
-        Drawable hero = heroDrawable(activity);
-        if (content == null || hero == null || content.getHeight() == 0) {
+        if (content == null || content.getHeight() == 0) {
             return;
         }
 
-        int height = (int) (content.getHeight() * 0.5f); // big: half of the screen height
-        int width = hero.getIntrinsicHeight() > 0 ? height * hero.getIntrinsicWidth() / hero.getIntrinsicHeight() : height;
-        ImageView view = new ImageView(activity);
-        view.setImageDrawable(hero);
-        view.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        view.setClickable(false);
-        view.setFocusable(false);
+        // The articulated hero, full body (~55% of the screen height), waving with his arm
+        int height = (int) (content.getHeight() * 0.75f);
+        int width = (int) (height * 0.75f);
+        com.liskovsoft.smartyoutubetv2.common.kids.hero.KidsHeroView view = new com.liskovsoft.smartyoutubetv2.common.kids.hero.KidsHeroView(activity);
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(width, height, Gravity.BOTTOM | Gravity.END);
-        params.rightMargin = (int) (content.getWidth() * 0.06f);
+        params.rightMargin = (int) (content.getWidth() * 0.04f);
         content.addView(view, params);
-        view.setPivotX(width / 2f);
-        view.setPivotY(height);
+        view.play(com.liskovsoft.smartyoutubetv2.common.kids.hero.KidsHeroRig.WAVE_BYE);
         view.setTranslationY(height);
 
-        // Up (0-15%), four waves (15-85%), down (85-100%)
+        // Up (0-12%), waving (12-88%), down (88-100%)
         ValueAnimator animator = ValueAnimator.ofFloat(0, 1);
-        animator.setDuration(2_800);
+        animator.setDuration(3_200);
         animator.addUpdateListener(animation -> {
             float t = (float) animation.getAnimatedValue();
-            if (t < 0.15f) {
-                float k = t / 0.15f;
+            if (t < 0.12f) {
+                float k = t / 0.12f;
                 view.setTranslationY(height * (1 - k) * (1 - k));
-                view.setRotation(0);
-            } else if (t < 0.85f) {
+            } else if (t < 0.88f) {
                 view.setTranslationY(0);
-                view.setRotation(10 * (float) Math.sin((t - 0.15f) / 0.7f * 4 * 2 * Math.PI));
             } else {
-                float k = (t - 0.85f) / 0.15f;
-                view.setRotation(0);
+                float k = (t - 0.88f) / 0.12f;
                 view.setTranslationY(height * k * k);
             }
         });

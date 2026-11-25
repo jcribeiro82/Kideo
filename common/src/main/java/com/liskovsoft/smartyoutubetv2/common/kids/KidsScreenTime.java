@@ -118,6 +118,19 @@ public final class KidsScreenTime {
         return start <= end ? minutes >= start && minutes < end : minutes >= start || minutes < end;
     }
 
+    /**
+     * Bedtime routine: the 30 minutes before bedtime (calm rows only, dimmer Home)
+     */
+    public static boolean isCalmTime(KidsData data) {
+        if (!data.isKidsBuild() || !data.isBedtimeEnabled() || data.isUnlimitedToday() || isBedtime(data)) {
+            return false;
+        }
+        Calendar now = Calendar.getInstance();
+        int minutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+        int until = (data.getBedtimeStart() - minutes + 24 * 60) % (24 * 60);
+        return until > 0 && until <= 30;
+    }
+
     static boolean isTimeOver(KidsData data) {
         return getRemainingMs(data) == 0 || isBedtime(data);
     }

@@ -28,7 +28,7 @@ UCstNioB2LjSqABXd1b4EWvw | Timmy & Friends (oficial) | da equipa da Ovelha Chon�
 UCM88mtSE0zRTn5ae4EbYcuw | Pingu (oficial) | "pinguês", sem língua real
 UCKS1HX4moHCcDBZnM9k4giw | Booba (oficial) | sem diálogos
 UCH6vXjt-BA7QHl0KnfL-7RQ | Simon's Cat (oficial) | sem diálogos
-UCOOi7JtIMDaYsaUjDBSTSIQ | Minúsculos (Minuscule) | insetos, sem diálogos
+UCOOi7JtIMDaYsaUjDBSTSIQ | Minúsculos (Minuscule) | insetos, sem diálogos, calma
 UCNEKMkg_DG8eAyR1BNWsSvw | Oggy e as Baratas (oficial) | sem diálogos, humor de pancadaria
 UCcKJJuOe2tOqgrKw0Gks-sw | Zig & Sharko (oficial) | sem diálogos, humor de pancadaria
 UCElPFIcgUiV-wsY-bpyecAQ | Lamput (oficial) | sem diálogos, perseguições
@@ -93,8 +93,8 @@ UCaoi6aPalSIC1Fsmz7FW5Mg | Panda vai à Escola (VEVO) | canções do Panda (dias
 # BabyTV, e os já existentes (Prof. Idalécio, Iplay, As Canções da Maria, Bolinha de Música).
 
 # Música clássica para crianças (sem diálogos)
-UCtBOJ9bEAoMOY9keGK6p2hQ | Baby Einstein (oficial) | clássicos com música clássica e brinquedos; os novos "Farm Explorers" têm narração em inglês
-UC2zb5cQbLabj3U9l3tke1pg | smalin (Music Animation Machine) | partituras animadas a cores, sem palavras (inclui peças modernas)
+UCtBOJ9bEAoMOY9keGK6p2hQ | Baby Einstein (oficial) | calma; clássicos com música clássica e brinquedos; os novos "Farm Explorers" têm narração em inglês
+UC2zb5cQbLabj3U9l3tke1pg | smalin (Music Animation Machine) | calma; partituras animadas a cores, sem palavras (inclui peças modernas)
 UCZVCuKveehUdmu5PV2p59VA | Animusic (oficial) | instrumentos animados em 3D, sem palavras; inativo desde 2012
 - UCbl_17jVzenu0otqQNX0N5w | Pedro e o Lobo (EducaçãoMusical.pt) | Prokofiev, mas mistura versões PT e BR ("PT/BR", "Inscreva-se")
 

@@ -257,8 +257,21 @@ public final class KidsManager {
             sOffline = false;
             long homeOpenMs = SystemClock.elapsedRealtime();
             int[] homeRows = {0};
-            Map<String, List<AllowedChannelData.Entry>> sections = groupBySection(
-                    AllowedChannelData.instance(appContext).getEnabledEntries());
+            List<AllowedChannelData.Entry> enabled = AllowedChannelData.instance(appContext).getEnabledEntries();
+            // Bedtime routine: in the 30 min before bedtime only the calm channels ('calma' in the list), if any
+            if (KidsScreenTime.isCalmTime(KidsData.instance(appContext))) {
+                List<AllowedChannelData.Entry> calm = new ArrayList<>();
+                for (AllowedChannelData.Entry entry : enabled) {
+                    if (entry.calm) {
+                        calm.add(entry);
+                    }
+                }
+                if (!calm.isEmpty()) {
+                    enabled = calm;
+                    KidsPerf.log("Home: calm time, %d calm channels", calm.size());
+                }
+            }
+            Map<String, List<AllowedChannelData.Entry>> sections = groupBySection(enabled);
 
             if (sections.isEmpty()) {
                 return Observable.empty();
@@ -808,6 +821,7 @@ public final class KidsManager {
                 sGreetingVoice = new KidsVoice(context);
             }
             sGreetingVoice.say(text, "hello");
+            com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsSectionIcons.quietFor(4_000); // let the greeting finish
             KidsFun.onHomeReady(context); // the hero waves (first Home of the day)
         });
     }
@@ -1062,7 +1076,7 @@ public final class KidsManager {
                 }
                 // Aliases (VEVO/Topic channels) are always merged, they don't change the parent's choice
                 allowedChannelData.addAliases(channel.channelId, channel.aliases);
-                allowedChannelData.setSeedInfo(channel.channelId, channel.wordless, channel.section);
+                allowedChannelData.setSeedInfo(channel.channelId, channel.wordless, channel.calm, channel.section);
             }
 
             if (changed) {
