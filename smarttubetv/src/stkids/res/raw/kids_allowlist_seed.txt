@@ -1,12 +1,12 @@
 # SmartTube Kids - canais aprovados (português de Portugal)
-# Formato: ID do canal | nome | notas
+# Formato: ID do canal | nome | notas (IDs extra separados por vírgula = canais VEVO/Topic do mesmo artista; "- " no início = desativado)
 # Verificado a 2026-11-24 pelos títulos dos vídeos recentes.
 
 # Confirmados PT-PT
 UCdFnXETzOn-BQT_ZtQE1nTw | RTP zigzag | RTP, conteúdo infantil público
 UC8FVkqHpH3z7aDMgfE78sNw | Canal Panda Portugal | inclui promoções do canal
-UCrRCYfAdzBO3ViaOseB9dJw | Panda e os Caricas | música infantil
-UCF8C_W8v0_n6VdCLjmHsOSA | Xana Toc Toc | música infantil
+UCrRCYfAdzBO3ViaOseB9dJw,UCvw-R-r3p6Hc-yj1qyoPslQ | Panda e os Caricas | música infantil
+UCF8C_W8v0_n6VdCLjmHsOSA,UC7lcxmvx59SLTGXAL2QxwLg | Xana Toc Toc | música infantil
 UCJZX1clkdpgEeweNmfvfvcQ | Sónia Araújo (VEVO) | música infantil
 UCpv3czzaPFWvBQZ372mlMOw | Disney Junior PT | Bluey, Mickey, Princesa Sofia
 UCyQhjTzMhbQRDNna6TSD19g | Patrulha Pata | dobragem PT

@@ -18,6 +18,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.text.Normalizer;
 
 /**
  * SmartTubeKids: the channel allow-list (modelled on {@link BlockedChannelData}).<br/>
@@ -27,6 +28,7 @@ import java.util.regex.Pattern;
 public class AllowedChannelData {
     private static final String ALLOWED_CHANNEL_DATA = "kids_allowed_channel_data";
     private static final Pattern CHANNEL_ID = Pattern.compile("(UC[0-9A-Za-z_-]{22})");
+    private static final String[] NAME_SUFFIXES = {"topic", "vevo", "oficial", "official"};
     @SuppressLint("StaticFieldLeak")
     private static AllowedChannelData sInstance;
     private final AppPrefs mPrefs;
@@ -40,6 +42,10 @@ public class AllowedChannelData {
         public final String channelId;
         public String channelName;
         public boolean enabled;
+        /**
+         * Other channels of the same artist/brand (e.g. VEVO or '- Topic' channels that own the music videos)
+         */
+        public final List<String> aliases = new ArrayList<>();
 
         public Entry(String channelId, String channelName, boolean enabled) {
             this.channelId = channelId;
@@ -47,6 +53,9 @@ public class AllowedChannelData {
             this.enabled = enabled;
         }
     }
+
+    // alias channelId -> main channelId
+    private final Map<String, String> mAliases = new LinkedHashMap<>();
 
     private AllowedChannelData(Context context) {
         mPrefs = AppPrefs.instance(context);
@@ -153,18 +162,59 @@ public class AllowedChannelData {
      * Is the channel allowed (enabled)? Match by id first. Fallback to the name when the id is missing (e.g. some TV tiles).
      */
     public synchronized boolean containsChannel(String channelId, String channelName) {
-        if (mChannels.isEmpty()) {
+        return containsChannelId(channelId) || containsName(channelName);
+    }
+
+    /**
+     * Enabled channel by id or alias id
+     */
+    public synchronized boolean containsChannelId(String channelId) {
+        if (channelId == null || mChannels.isEmpty()) {
             return false;
         }
 
-        if (channelId != null) {
-            Entry entry = mChannels.get(channelId);
-            return entry != null && entry.enabled;
+        Entry entry = mChannels.get(channelId);
+
+        if (entry == null) {
+            String mainId = mAliases.get(channelId);
+            entry = mainId != null ? mChannels.get(mainId) : null;
         }
 
+        return entry != null && entry.enabled;
+    }
+
+    /**
+     * Enabled channel by name (case, accents, spaces, 'VEVO', '- Topic', 'Oficial' ignored)
+     */
+    public synchronized boolean containsName(String channelName) {
         String name = normalize(channelName);
 
-        return name != null && mNames.containsKey(name);
+        return name != null && !name.isEmpty() && mNames.containsKey(name);
+    }
+
+    /**
+     * Add alias ids to an existing channel (doesn't change enabled/disabled)
+     */
+    public synchronized void addAliases(String channelId, List<String> aliases) {
+        Entry entry = channelId != null ? mChannels.get(channelId) : null;
+
+        if (entry == null || aliases == null) {
+            return;
+        }
+
+        boolean changed = false;
+
+        for (String alias : aliases) {
+            if (!alias.equals(channelId) && !entry.aliases.contains(alias)) {
+                entry.aliases.add(alias);
+                changed = true;
+            }
+        }
+
+        if (changed) {
+            updateNames();
+            persistState();
+        }
     }
 
     /**
@@ -236,6 +286,7 @@ public class AllowedChannelData {
             } else {
                 updateNameIfNeeded(entry.channelId, entry.channelName);
             }
+            addAliases(entry.channelId, entry.aliases);
         }
 
         return added;
@@ -283,13 +334,21 @@ public class AllowedChannelData {
                 name = null;
             }
 
-            String id = extractChannelId(idPart);
+            // 'UCmain,UCalias1,UCalias2' - the first id is the channel, the rest are aliases (VEVO, '- Topic' etc)
+            Matcher matcher = CHANNEL_ID.matcher(idPart);
+            Entry entry = null;
 
-            if (id == null) {
-                continue;
+            while (matcher.find()) {
+                if (entry == null) {
+                    entry = new Entry(matcher.group(1), name, enabled);
+                } else if (!entry.aliases.contains(matcher.group(1))) {
+                    entry.aliases.add(matcher.group(1));
+                }
             }
 
-            result.add(new Entry(id, name, enabled));
+            if (entry != null) {
+                result.add(entry);
+            }
         }
 
         return result;
@@ -304,6 +363,9 @@ public class AllowedChannelData {
                 result.append("- ");
             }
             result.append(entry.channelId);
+            for (String alias : entry.aliases) {
+                result.append(",").append(alias);
+            }
             if (entry.channelName != null) {
                 result.append(" | ").append(entry.channelName);
             }
@@ -334,14 +396,42 @@ public class AllowedChannelData {
         return mChannels.get(channelId);
     }
 
+    /**
+     * Name key for matching: no accents/case/spaces/punctuation, without 'VEVO', 'Topic', 'Oficial', 'Official' suffixes.<br/>
+     * E.g. "Panda e Os Caricas", "PandaEOsCaricasVEVO" and "Panda e os Caricas - Topic" -> "pandaeoscaricas"
+     */
     @Nullable
-    private static String normalize(String name) {
-        return name != null ? name.trim().toLowerCase(Locale.ROOT) : null;
+    public static String normalize(String name) {
+        if (name == null) {
+            return null;
+        }
+
+        String result = Normalizer.normalize(name, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]", "");
+
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (String suffix : NAME_SUFFIXES) {
+                if (result.endsWith(suffix) && result.length() > suffix.length() + 2) {
+                    result = result.substring(0, result.length() - suffix.length());
+                    changed = true;
+                }
+            }
+        }
+
+        return result;
     }
 
     private void updateNames() {
         mNames.clear();
+        mAliases.clear();
         for (Entry entry : mChannels.values()) {
+            for (String alias : entry.aliases) {
+                mAliases.put(alias, entry.channelId);
+            }
             String name = normalize(entry.channelName);
             if (entry.enabled && name != null && !name.isEmpty()) {
                 mNames.put(name, entry.channelId);
@@ -362,7 +452,14 @@ public class AllowedChannelData {
                     String name = item.has("name") ? item.optString("name", null) : null;
                     boolean enabled = !item.optBoolean("disabled", false);
                     if (id != null) {
-                        mChannels.put(id, new Entry(id, name, enabled));
+                        Entry entry = new Entry(id, name, enabled);
+                        JSONArray aliases = item.optJSONArray("aliases");
+                        if (aliases != null) {
+                            for (int j = 0; j < aliases.length(); j++) {
+                                entry.aliases.add(aliases.getString(j));
+                            }
+                        }
+                        mChannels.put(id, entry);
                     }
                 }
             } catch (JSONException e) {
@@ -389,6 +486,9 @@ public class AllowedChannelData {
                 }
                 if (!entry.enabled) {
                     item.put("disabled", true);
+                }
+                if (!entry.aliases.isEmpty()) {
+                    item.put("aliases", new JSONArray(entry.aliases));
                 }
                 array.put(item);
             }

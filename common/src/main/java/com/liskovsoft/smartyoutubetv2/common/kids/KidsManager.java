@@ -356,6 +356,8 @@ public final class KidsManager {
                     allowedChannelData.addChannelIfNew(channel.channelId, channel.channelName, channel.enabled);
                     changed = true;
                 }
+                // Aliases (VEVO/Topic channels) are always merged, they don't change the parent's choice
+                allowedChannelData.addAliases(channel.channelId, channel.aliases);
             }
 
             if (changed) {

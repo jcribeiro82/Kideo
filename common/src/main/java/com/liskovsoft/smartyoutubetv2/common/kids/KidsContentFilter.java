@@ -11,7 +11,9 @@ import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AllowedChannelData;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * SmartTubeKids content filter.<br/>
@@ -24,6 +26,8 @@ import java.util.List;
  * Heuristics are never used to approve a channel automatically.
  */
 public final class KidsContentFilter {
+    private static final String LOG_TAG = "KidsFilter";
+
     private KidsContentFilter() {
     }
 
@@ -52,6 +56,7 @@ public final class KidsContentFilter {
 
         if (allowed.containsChannel(channelId, channelName)) {
             allowed.updateNameIfNeeded(channelId, channelName);
+            rememberAllowed(video.videoId);
             return true;
         }
 
@@ -72,7 +77,11 @@ public final class KidsContentFilter {
         }
 
         // Only block on positive evidence of a non-allowed language
-        return lang == null || isLanguageAllowed(data, lang, ptScore);
+        boolean result = lang == null || isLanguageAllowed(data, lang, ptScore);
+        if (result) {
+            rememberAllowed(video.videoId);
+        }
+        return result;
     }
 
     /**
@@ -83,22 +92,36 @@ public final class KidsContentFilter {
             return true;
         }
 
-        String channelId = formatInfo != null && formatInfo.getChannelId() != null ? formatInfo.getChannelId() :
-                video != null ? video.channelId : null;
-        String channelName = formatInfo != null && formatInfo.getAuthor() != null ? formatInfo.getAuthor() :
-                video != null ? video.getAuthor() : null;
+        String videoId = video != null ? video.videoId : formatInfo != null ? formatInfo.getVideoId() : null;
+        String infoChannelId = formatInfo != null ? emptyToNull(formatInfo.getChannelId()) : null;
+        String videoChannelId = video != null ? emptyToNull(video.channelId) : null;
+        String infoAuthor = formatInfo != null ? emptyToNull(formatInfo.getAuthor()) : null;
+        String videoAuthor = video != null ? emptyToNull(video.getAuthor()) : null;
+        String channelId = infoChannelId != null ? infoChannelId : videoChannelId;
+        String channelName = infoAuthor != null ? infoAuthor : videoAuthor;
 
         Context context = GlobalPreferences.context();
         AllowedChannelData allowed = AllowedChannelData.instance(context);
 
-        if (allowed.containsChannel(channelId, channelId == null ? channelName : null)) {
+        // 1) Trust the source: the video was shown in a list that already passed the filter (kids Home, allowed channel etc).
+        //    Fixes videos owned by another channel of the same artist (VEVO, '- Topic') and missing player metadata.
+        if (isAllowedBySource(videoId)) {
+            log(videoId, channelId, channelName, "source", true);
+            return true;
+        }
+
+        // 2) Channel id from the player response or from the list item (incl. aliases), 3) normalized channel name
+        if (allowed.containsChannelId(infoChannelId) || allowed.containsChannelId(videoChannelId)
+                || allowed.containsName(infoAuthor) || allowed.containsName(videoAuthor)) {
             allowed.updateNameIfNeeded(channelId, channelName);
+            log(videoId, channelId, channelName, "channel", true);
             return true;
         }
 
         KidsData data = KidsData.instance(context);
 
         if (data.getMode() != KidsData.MODE_BALANCED) {
+            log(videoId, channelId, channelName, "strict", false);
             return false;
         }
 
@@ -113,10 +136,56 @@ public final class KidsContentFilter {
         KidsCandidateData.instance(context).record(channelId, channelName, ptScore, lang);
 
         if (data.getUnknownAction() != KidsData.UNKNOWN_ALLOW_IF_LANGUAGE_OK) {
+            log(videoId, channelId, channelName, "balanced-unknown", false);
             return false;
         }
 
-        return lang == null || isLanguageAllowed(data, lang, ptScore);
+        boolean result = lang == null || isLanguageAllowed(data, lang, ptScore);
+        log(videoId, channelId, channelName, "balanced-lang:" + lang, result);
+        return result;
+    }
+
+    /**
+     * Video ids that passed the list filter (bounded, most recent kept)
+     */
+    private static final Map<String, Boolean> sAllowedVideoIds = new LinkedHashMap<String, Boolean>(256, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Boolean> eldest) {
+            return size() > 2_000;
+        }
+    };
+
+    private static void rememberAllowed(@Nullable String videoId) {
+        if (videoId == null) {
+            return;
+        }
+
+        synchronized (sAllowedVideoIds) {
+            sAllowedVideoIds.put(videoId, true);
+        }
+    }
+
+    private static boolean isAllowedBySource(@Nullable String videoId) {
+        if (videoId == null) {
+            return false;
+        }
+
+        synchronized (sAllowedVideoIds) {
+            return sAllowedVideoIds.containsKey(videoId);
+        }
+    }
+
+    /**
+     * logcat: adb logcat -s KidsFilter
+     */
+    private static void log(String videoId, String channelId, String author, String source, boolean allowed) {
+        android.util.Log.i(LOG_TAG, String.format("videoId=%s channelId=%s author=%s source=%s decision=%s",
+                videoId, channelId, author, source, allowed ? "ALLOW" : "BLOCK"));
+    }
+
+    @Nullable
+    private static String emptyToNull(@Nullable String value) {
+        return value == null || value.trim().isEmpty() ? null : value;
     }
 
     public static boolean isChannelAllowed(@Nullable String channelId, @Nullable String channelName) {
