@@ -102,6 +102,22 @@ Quem usa a app escolhe estes nomes e é responsável pela escolha. O projeto só
   - Para o meter no aparelho: `python tools/voice/gen_voice.py --name Ana --hero Herói --zip`, copiar `voz.zip` para `Download/` e usar *Importar pack de voz*. Em alternativa, `--bundle` mete as frases genéricas dentro do APK.
   - Se faltar uma frase, usa a voz pt-PT do Android, se existir; senão fica em silêncio.
 
+## Arranque rápido, memória e páginas de canal
+
+- **Arranque rápido** (Definições dos pais → Outros, **ligado** por omissão): os dados do vídeo são pedidos primeiro
+  ao cliente `ANDROID_VR` (URLs diretos, sem desafio JavaScript nem PoToken), com limite de 7 s; se falhar, usa-se a
+  cadeia normal de clientes. Depois de 3 falhas seguidas, este cliente fica em pausa 30 min.
+  - Os dados de cada vídeo ficam guardados ~20 min (voltar a um vídeo é imediato).
+  - **Pré-carregamento**: quando o Início aparece, os dados do primeiro vídeo dos "Destaques" e dos "Favoritos";
+    quando um vídeo começa, os do vídeo seguinte na mesma linha. Um de cada vez, alguns segundos depois.
+  - `kids_perf.log`: `player data from ANDROID_VR…`, `prefetch <id>: N ms`, `… recent/prefetched`.
+- **Favoritos em tempo real**: tocar no coração atualiza logo a linha "Favoritos" do Início (aparece, muda ou desaparece).
+- **Memória (1 GB)**: as caches de imagens em memória do Glide ficam em ~1,5 ecrãs (em vez de 2) e ~1 ecrã de bitmaps
+  reutilizáveis (em vez de 4); os sons sintetizados são libertados quando o Android pede memória (`onTrimMemory`).
+- **Páginas de canal guardadas**: a página de um canal aparece logo a partir do disco (`files/kids_channels/`, até 4
+  linhas de 40 vídeos, com as miniaturas guardadas como no Início) e é substituída pela versão nova quando chega.
+  Sem internet fica a versão guardada.
+
 ## Vídeos guardados e modo sem internet
 
 Opção dos pais em **Definições → Vídeos guardados (sem internet)**. **Desligada por omissão.**
