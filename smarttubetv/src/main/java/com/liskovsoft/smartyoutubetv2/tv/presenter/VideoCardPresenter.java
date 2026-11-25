@@ -26,6 +26,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsFavorites;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsFonts;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsHeartView;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
@@ -98,6 +99,12 @@ public class VideoCardPresenter extends LongClickPresenter {
         updateCardBackgroundColor(cardView, false);
         if (KidsManager.isKidsUiEnabled() && VERSION.SDK_INT >= 21) { // SmartTubeKids: rounded cards
             roundCorners(cardView, 16 * context.getResources().getDisplayMetrics().density);
+        }
+        if (KidsManager.isKidsUiEnabled()) { // SmartTubeKids: Fredoka card titles
+            TextView title = cardView.findViewById(R.id.title_text);
+            if (title != null) {
+                title.setTypeface(KidsFonts.semiBold(context));
+            }
         }
         if (KidsFavorites.isEnabled(context)) { // SmartTubeKids: heart for the child's 'Favoritos'
             addKidsHeart(cardView);

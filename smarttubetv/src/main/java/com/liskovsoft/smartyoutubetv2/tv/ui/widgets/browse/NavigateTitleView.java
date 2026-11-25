@@ -30,6 +30,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSett
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.LanguageSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsFonts;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener;
@@ -239,7 +240,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
             mKidsGreeting.setEllipsize(android.text.TextUtils.TruncateAt.END);
             mKidsGreeting.setGravity(Gravity.CENTER);
             mKidsGreeting.setIncludeFontPadding(false);
-            mKidsGreeting.setTypeface(Typeface.DEFAULT_BOLD);
+            mKidsGreeting.setTypeface(KidsFonts.fun(getContext())); // Luckiest Guy (kids build assets)
             mKidsGreeting.setTextColor(0xFFFFD54F);
             mKidsGreeting.setShadowLayer(4, 0, 2, 0xAA000000);
             mKidsGreeting.setText(KidsManager.getGreeting(getContext()));

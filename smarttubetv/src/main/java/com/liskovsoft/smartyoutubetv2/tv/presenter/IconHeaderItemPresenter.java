@@ -8,6 +8,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsFonts;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.leanback.widget.HeaderItem;
@@ -82,6 +84,9 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         TextView label = rootView.findViewById(R.id.header_label);
         if (label != null) {
             label.setText(headerItem.getName());
+            if (KidsManager.isKidsUiEnabled()) { // SmartTubeKids: Fredoka in the side menu
+                label.setTypeface(KidsFonts.semiBold(label.getContext()));
+            }
         }
     }
 
