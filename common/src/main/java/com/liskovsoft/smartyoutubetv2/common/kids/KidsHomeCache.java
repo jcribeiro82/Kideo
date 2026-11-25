@@ -75,6 +75,21 @@ final class KidsHomeCache {
     static void putWithThumbnails(Context context, String channelId, List<MediaItem> items) {
         Context appContext = context.getApplicationContext();
         sThumbJobs.execute(() -> {
+            downloadThumbnails(appContext, channelId, items);
+            put(appContext, channelId, items);
+        });
+    }
+
+    /**
+     * Saved rows without (all) their thumbnails: download the missing ones (the list isn't touched)
+     */
+    static void backfillThumbnails(Context context, String channelId, List<MediaItem> items) {
+        Context appContext = context.getApplicationContext();
+        sThumbJobs.execute(() -> downloadThumbnails(appContext, channelId, items));
+    }
+
+    private static void downloadThumbnails(Context appContext, String channelId, List<MediaItem> items) {
+        {
             long startMs = android.os.SystemClock.elapsedRealtime();
             int quality = com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(appContext).getThumbQuality();
             File dir = getThumbsDir(appContext);
@@ -107,10 +122,11 @@ final class KidsHomeCache {
                 Log.e(TAG, "Thumbnails error: %s", e.getMessage());
             }
 
-            KidsPerf.log("channel %s: %d thumbnails saved in %d ms", channelId, saved,
-                    android.os.SystemClock.elapsedRealtime() - startMs);
-            put(appContext, channelId, items);
-        });
+            if (!tasks.isEmpty()) {
+                KidsPerf.log("channel %s: %d of %d thumbnails saved in %d ms", channelId, saved, tasks.size(),
+                        android.os.SystemClock.elapsedRealtime() - startMs);
+            }
+        }
     }
 
     private static boolean download(String url, File target) {
@@ -119,13 +135,15 @@ final class KidsHomeCache {
         java.io.OutputStream os = null;
         File tmp = new File(target.getPath() + ".tmp");
         try {
-            while (KidsScreenTime.isPlaying()) { // don't compete with the video
+            for (int i = 0; i < 60 && KidsScreenTime.isPlaying(); i++) { // don't compete with the video (2 min max)
                 Thread.sleep(2_000);
             }
             connection = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
             connection.setConnectTimeout(10_000);
             connection.setReadTimeout(15_000);
-            if (connection.getResponseCode() != 200) {
+            int code = connection.getResponseCode();
+            if (code != 200) {
+                logFailure("HTTP " + code + " " + url);
                 return false;
             }
             is = connection.getInputStream();
@@ -139,6 +157,7 @@ final class KidsHomeCache {
             os = null;
             return tmp.renameTo(target);
         } catch (Exception e) {
+            logFailure(e.getClass().getSimpleName() + ": " + e.getMessage() + " " + url);
             return false;
         } finally {
             FileHelpers.closeStream(is);
@@ -152,6 +171,14 @@ final class KidsHomeCache {
         }
     }
 
+    private static int sFailuresLogged;
+
+    private static void logFailure(String message) {
+        if (sFailuresLogged++ < 5) { // the first few only
+            KidsPerf.log("thumbnail download failed: %s", message);
+        }
+    }
+
     private static File getThumbsDir(Context context) {
         return new File(new File(context.getFilesDir(), "kids_home"), "thumbs");
     }
@@ -159,7 +186,8 @@ final class KidsHomeCache {
     /**
      * Thumbnails not used by any saved row are deleted
      */
-    private static void pruneThumbnails(Context context) {
+    static synchronized void pruneThumbnails(Context context) {
+        ensureLoaded(context);
         java.util.Set<String> used = new java.util.HashSet<>();
         for (Row row : sRows.values()) {
             for (MediaItem item : row.items) {
@@ -267,7 +295,6 @@ final class KidsHomeCache {
                 FileHelpers.delete(file);
                 tmp.renameTo(file);
             }
-            pruneThumbnails(context);
         } catch (Exception e) {
             Log.e(TAG, "Save error: %s", e.getMessage());
         }
