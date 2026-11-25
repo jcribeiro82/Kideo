@@ -6,7 +6,7 @@ Every phrase in phrases.txt is synthesised as ONE whole sentence (no concatenati
   <key>.ogg        generic phrase (no names)
   <key>__nome.ogg  same phrase with the child's and/or hero's name inside (only phrases that have a named version)
 
-Requirements: Python 3.8+, `pip install edge-tts`, ffmpeg on PATH.
+Requirements: Python 3.8+, `pip install "edge-tts>=7.3"` (6.x fails with HTTP 403), ffmpeg on PATH.
 
 Usage:
   python gen_voice.py --name José --hero SpyD --hero-say Spai-Di   # pack in tools/voice/out/pack (generic + named)
@@ -23,6 +23,7 @@ NOTE: Android 5 can't play Opus inside .ogg, so the clips are Ogg Vorbis (mono, 
 import argparse
 import asyncio
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -53,8 +54,20 @@ def read_phrases(path):
     return phrases
 
 
+def spoken_text(named, args):
+    """
+    Text for synthesis: the names with their spoken spelling and no commas next to the names
+    (a comma makes the voice pause too long): 'Muito bem, {nome}!' -> 'Muito bem José!'.
+    The on-screen text in the app keeps the normal punctuation.
+    """
+    text = re.sub(r"\s*,\s*(\{nome\}|\{heroi\})", r" \1", named)
+    text = re.sub(r"(\{nome\}|\{heroi\})\s*,", r"\1", text)
+    text = text.replace("{nome}", args.name_say or args.name or "").replace("{heroi}", args.hero_say or args.hero)
+    return re.sub(r"\s+", " ", text).strip()
+
+
 async def synthesise(text, mp3_path, voice, rate, pitch):
-    import edge_tts  # pip install edge-tts
+    import edge_tts  # pip install "edge-tts>=7.3"
     communicate = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch)
     await communicate.save(mp3_path)
 
@@ -75,8 +88,7 @@ async def generate(phrases, out_dir, args, named_only=False, generic_only=False)
             if not named_only:
                 jobs.append((key, generic))
             if named and not generic_only:
-                text = named.replace("{nome}", args.name_say or args.name or "").replace("{heroi}", args.hero_say or args.hero)
-                text = text.replace(", !", "!").replace(" ,", ",").replace("  ", " ")
+                text = spoken_text(named, args)
                 if args.name or "{nome}" not in named:
                     jobs.append((key + NAMED_SUFFIX, text))
             for file_key, text in jobs:
