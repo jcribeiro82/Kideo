@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat;
 import androidx.leanback.app.BrowseFragment;
 import androidx.leanback.app.VerticalGridFragment;
 
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
@@ -62,6 +63,16 @@ public final class ProgressBarManager {
     };
 
     private static View createProgressBar(ViewGroup rootView, int position) {
+        if (KidsManager.isKidsUiEnabled()) { // SmartTubeKids: big animated hero loader with a caption
+            View loaderView = new KidsLoaderView(rootView.getContext());
+            FrameLayout.LayoutParams loaderParams = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT);
+            loaderParams.gravity = position;
+            rootView.addView(loaderView, loaderParams);
+            return loaderView;
+        }
+
         ProgressBar progressBarView = new ProgressBar(
                 rootView.getContext(), null, android.R.attr.progressBarStyleLarge);
         progressBarView.setIndeterminate(true);

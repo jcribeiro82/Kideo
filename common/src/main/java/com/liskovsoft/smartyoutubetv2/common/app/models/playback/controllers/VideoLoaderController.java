@@ -23,6 +23,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionP
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsContentFilter;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -80,6 +81,7 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         item.isShuffled = false;
+        KidsPerf.onVideoStart(item.videoId); // SmartTubeKids: timing log
 
         if (!item.fromQueue && !item.belongsToPlaybackQueue()) {
             mPlaylist.add(item);
@@ -104,6 +106,11 @@ public class VideoLoaderController extends BasePlayerController {
         loadVideo(Helpers.firstNonNull(mPendingVideo, getVideo()));
         getPlayer().setButtonState(R.id.action_repeat, getPlayerData().getPlaybackMode());
         mPendingVideo = null;
+    }
+
+    @Override
+    public void onPlay() {
+        KidsPerf.onFirstFrame(getVideo() != null ? getVideo().videoId : null); // SmartTubeKids: timing log
     }
 
     @Override
@@ -278,6 +285,7 @@ public class VideoLoaderController extends BasePlayerController {
         String bgImageUrl = null;
 
         getVideo().sync(formatInfo);
+        KidsPerf.onFormatInfo(getVideo().videoId);
 
         // SmartTubeKids: the final gate (links, remote control, autoplay, queue)
         if (!KidsContentFilter.allowPlayback(getVideo(), formatInfo)) {

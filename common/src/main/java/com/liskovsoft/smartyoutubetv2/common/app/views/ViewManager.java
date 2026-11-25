@@ -18,6 +18,7 @@ import com.liskovsoft.sharedutils.misc.WeakHashSet;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelUploadsPresenter;
@@ -303,7 +304,11 @@ public class ViewManager {
         YouTubeServiceManager.instance().invalidateCache();
         // Note, also deletes cached flags (internal cache)
         // Note, deletes cached apks (external cache)
-        FileHelpers.deleteCache(mContext);
+        if (KidsManager.isKidsUiEnabled()) { // SmartTubeKids: keep the thumbnail cache
+            KidsManager.deleteCacheKeepThumbnails(mContext);
+        } else {
+            FileHelpers.deleteCache(mContext);
+        }
         LocaleUpdater.clearCache();
     }
 

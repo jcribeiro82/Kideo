@@ -224,7 +224,6 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.kids_highlights_enabled),
                 option -> {
                     mKidsData.setHighlightsEnabled(option.isSelected());
-                    KidsManager.clearHomeCache();
                 },
                 mKidsData.isHighlightsEnabled()));
 

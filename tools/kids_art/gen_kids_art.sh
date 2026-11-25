@@ -82,14 +82,33 @@ panel() {
             x + r, y, w - 2 * r, r, r, r, r, h - 2 * r, r, r, r, r, w - 2 * r, r, r, r, r, h - 2 * r, r, r, r, r, f, sw }'
 }
 
+# The mark: blue web disc (shield) with a big white rounded "play" triangle that has KIDS inside,
+# and the hero peeking over the shield rim (drawn first, so the disc hides the body).
+# mark <cx> <cy> <discRadius>   (proportions designed for r = 27)
+mark() {
+    f=$(awk "BEGIN { print $3 / 27 }")
+    p() { awk "BEGIN { print $1 }"; }
+    hero $(p "$1 + 18 * $f") $(p "$2 - 20 * $f") $(p "0.38 * $f")
+    # disc: blue, yellow rim, web lines
+    s=$(p "$3 / 10")
+    echo "    <group android:translateX=\"$1\" android:translateY=\"$2\" android:scaleX=\"$s\" android:scaleY=\"$s\">"
+    echo '        <path android:pathData="M-10,0 A10,10 0 1,1 10,0 A10,10 0 1,1 -10,0 Z" android:fillColor="#1565C0" android:strokeColor="#FFD54F" android:strokeWidth="0.9" />'
+    echo '        <path android:pathData="M0,-9.5 L0,9.5 M-8.2,-4.75 L8.2,4.75 M-8.2,4.75 L8.2,-4.75 M-6.5,0 A6.5,6.5 0 1,1 6.5,0 A6.5,6.5 0 1,1 -6.5,0 Z M-3.5,0 A3.5,3.5 0 1,1 3.5,0 A3.5,3.5 0 1,1 -3.5,0 Z" android:strokeColor="#FFFFFF" android:strokeAlpha="0.4" android:strokeWidth="0.3" />'
+    echo '    </group>'
+    gloves $(p "$1 + 12 * $f") $(p "$1 + 23 * $f") $(p "$2 - 19 * $f") $(p "1.8 * $f")
+    # big rounded play triangle (red outline, white fill), relative vertices (-18,-26) (28,0) (-18,26)
+    echo "    <group android:translateX=\"$1\" android:translateY=\"$2\" android:scaleX=\"$f\" android:scaleY=\"$f\">"
+    echo '        <path android:pathData="M-18,-26 L28,0 L-18,26 Z" android:fillColor="#B71C1C" android:strokeColor="#B71C1C" android:strokeWidth="5" android:strokeLineJoin="round" />'
+    echo '        <path android:pathData="M-18,-26 L28,0 L-18,26 Z" android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineJoin="round" />'
+    echo '    </group>'
+    # KIDS fitted inside the triangle (blue letters, red outline)
+    text "$KIDS" $(p "$1 - 15 * $f") $(p "$2 - 5.75 * $f") $(p "1.155 * $f") '#1565C0' '#B71C1C' 0.9
+}
+
 # Icon content (108x108, adaptive safe zone = circle r33 around 54,54)
 icon_content() {
-    shield 54 37 17
-    hero 74 51.5 0.42          # head peeks over the KIDS panel (panel drawn after covers the body)
-    panel 28 57 52 28 7 '#1565C0' 1.5
-    gloves 68.5 79.5 57.5 2.1
-    text "$KIDS" 32.7 60.5 1.5 '#FFFFFF' '#B71C1C' 1.2
-    text "$PTPT" 43.5 77.3 0.6 '#FFFFFF' '#0D47A1' 0.9
+    mark 54 50 27
+    text "$PTPT" 43.5 79 0.6 '#FFFFFF' '#0D47A1' 0.9
 }
 
 header() {
@@ -124,29 +143,21 @@ header() {
     echo '</vector>'
 } > $R/drawable/kids_icon_legacy.xml
 
-# Leanback banner 320x180: big shield left, KIDS / PT-PT panel right with the hero peeking over it
+# Leanback banner 320x180: the mark left, PT-PT big on the right
 {
     header 320 180
     echo '    <path android:pathData="M0,0h320v180h-320z" android:fillColor="#D32F2F" />'
-    web 82 90 0.35 2 1.8
-    shield 82 90 64
-    hero 270 46 1.2
-    panel 168 54 139 88 12 '#1565C0' 3
-    gloves 252 289 55 5
-    text "$KIDS" 179 64 4.2 '#FFFFFF' '#B71C1C' 0.9
-    text "$PTPT" 202.5 114 2.0 '#FFFFFF' '#0D47A1' 0.8
+    web 90 92 0.35 2 1.8
+    mark 90 94 70
+    text "$PTPT" 192 76 3.4 '#FFFFFF' '#0D47A1' 0.6
     echo '</vector>'
 } > $R/drawable/kids_banner.xml
 
-# Browse badge (title) 240x100, transparent: shield left, KIDS / PT-PT panel with the hero peeking over it
+# Browse badge (title) 240x100, transparent: the mark left, PT-PT on the right
 {
     header 240 100
-    shield 46 55 40
-    hero 205 22 0.7
-    panel 92 26 142 70 12 '#D32F2F' 2.5
-    gloves 194 216 27 3
-    text "$KIDS" 112 32 3.6 '#FFFFFF' '#0D47A1' 0.9
-    text "$PTPT" 133.75 74 1.7 '#FFFFFF' '#B71C1C' 0.8
+    mark 50 54 44
+    text "$PTPT" 110 40 3.4 '#FFFFFF' '#0D47A1' 0.6
     echo '</vector>'
 } > $R/drawable/kids_logo.xml
 
@@ -159,14 +170,14 @@ header() {
     echo '</vector>'
 } > $R/drawable/kids_web_background.xml
 
-# Loader (replaces the spinning circle): the hero swinging on a web line (AnimatedVectorDrawable, API 21+)
+# Loader (replaces the spinning circle, hero big: ~60% of the drawable height): the hero swinging on a web line (AnimatedVectorDrawable, API 21+)
 {
-    header 96 96
-    echo '    <path android:pathData="M30,4 Q48,10 66,4" android:strokeColor="#FFFFFF" android:strokeAlpha="0.6" android:strokeWidth="1.5" android:strokeLineCap="round" />'
-    echo '    <group android:name="swing" android:pivotX="48" android:pivotY="6" android:rotation="-22">'
-    echo '        <path android:pathData="M48,6 L48,50" android:strokeColor="#FFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round" />'
-    hero 48 64 0.6
-    gloves 48 48 50 3
+    header 120 120
+    echo '    <path android:pathData="M36,2 Q60,8 84,2" android:strokeColor="#FFFFFF" android:strokeAlpha="0.6" android:strokeWidth="1.5" android:strokeLineCap="round" />'
+    echo '    <group android:name="swing" android:pivotX="60" android:pivotY="3" android:rotation="-15">'
+    echo '        <path android:pathData="M60,3 L60,42" android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" />'
+    hero 60 68 1.6
+    gloves 60 60 42 3.5
     echo '    </group>'
     echo '</vector>'
 } > $R/drawable/kids_loader_vector.xml
@@ -178,8 +189,8 @@ cat > $R/animator/kids_loader_swing.xml <<'EOF'
 <objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
     android:propertyName="rotation"
     android:valueType="floatType"
-    android:valueFrom="-22"
-    android:valueTo="22"
+    android:valueFrom="-15"
+    android:valueTo="15"
     android:duration="700"
     android:repeatCount="infinite"
     android:repeatMode="reverse"

@@ -55,4 +55,5 @@
     <string name="kids_highlights_keywords">Highlight keywords: %s</string>
     <string name="kids_highlights_keywords_hint">Title keywords, comma separated (e.g. Spidey, Bluey)</string>
     <string name="kids_back">Back</string>
+    <string name="kids_loading">Loading…</string>
 </resources>

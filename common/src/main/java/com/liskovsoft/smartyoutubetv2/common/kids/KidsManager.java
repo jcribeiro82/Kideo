@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.kids;
 
 import android.content.Context;
 import android.os.Environment;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.Pair;
 
@@ -54,8 +55,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.schedulers.Schedulers;
 
 /**
  * SmartTubeKids glue: first run defaults, forced locale, kids Home feed, parent PIN, allow-list files.
@@ -71,10 +75,12 @@ public final class KidsManager {
     // Row label for channels without dialogue (clapper board emoji)
     private static final String WORDLESS_PREFIX = "\uD83C\uDFAC ";
     private static final String KEY_SEED_SEEN = "kids_seed_seen";
-    private static final long HOME_CACHE_TTL_MS = 45 * 60 * 1_000;
+    private static final long HOME_CACHE_TTL_MS = 3 * 60 * 60 * 1_000; // stale-while-revalidate
+    private static final int HOME_FETCH_CONCURRENCY = 3;
+    // Glide default disk cache dir (InternalCacheDiskCacheFactory)
+    public static final String THUMBNAIL_CACHE_DIR = "image_manager_disk_cache";
+    private static final AtomicBoolean sRefreshRunning = new AtomicBoolean();
     private static final int MIN_ROW_VIDEOS = 8;
-    // channelId -> (fetch time, latest uploads)
-    private static final Map<String, Pair<Long, List<MediaItem>>> sHomeCache = new HashMap<>();
 
     private KidsManager() {
     }
@@ -88,6 +94,11 @@ public final class KidsManager {
         if (!data.isKidsBuild()) {
             return;
         }
+
+        KidsPerf.onAppStart();
+        File thumbnailCache = new File(context.getCacheDir(), THUMBNAIL_CACHE_DIR);
+        Schedulers.io().scheduleDirect(() ->
+                KidsPerf.log("thumbnail disk cache: %d KB", KidsPerf.dirSize(thumbnailCache) / 1024));
 
         if (!data.isInitialized()) {
             applyFirstRunDefaults(context);
@@ -128,59 +139,112 @@ public final class KidsManager {
     }
 
     /**
-     * Kids Home: one row per allowed channel (latest uploads from the channel RSS feed, row title = channel name).<br/>
-     * Rows are loaded one by one (less memory/CPU on low-end devices). Evaluated on each refresh.
+     * Kids Home: one row per allowed channel (row title = channel name), 'Destaques' at the top.<br/>
+     * 1) Rows saved on disk are shown immediately (stale-while-revalidate: old rows are refreshed in the background
+     * for the next time). 2) Channels without saved rows are fetched up to 3 at a time and shown as they arrive.
      */
     public static Observable<List<MediaGroup>> getHomeRowsObserve(Context context) {
         Context appContext = context.getApplicationContext();
-        return Observable.defer(() -> {
+        return Observable.<List<MediaGroup>>defer(() -> {
             List<AllowedChannelData.Entry> channels = AllowedChannelData.instance(appContext).getEnabledEntries();
 
             if (channels.isEmpty()) {
                 return Observable.empty();
             }
 
-            return Observable.fromIterable(channels)
-                    .concatMap(channel -> getChannelItemsObserve(channel)
-                            .map(items -> (MediaGroup) new KidsChannelGroup(items, (channel.wordless ? WORDLESS_PREFIX : "") + channel.channelName, channel.channelId))
-                            .onErrorResumeNext(Observable.empty()))
-                    .toList()
-                    .toObservable()
-                    .map(rows -> {
-                        List<MediaGroup> result = new ArrayList<>();
-                        MediaGroup highlights = createHighlightsRow(appContext, rows);
-                        if (highlights != null) {
-                            result.add(highlights); // 'Destaques' at the top
-                        }
-                        result.addAll(rows);
-                        return result;
-                    });
-        });
+            List<MediaGroup> cachedRows = new ArrayList<>();
+            List<AllowedChannelData.Entry> missing = new ArrayList<>();
+            List<AllowedChannelData.Entry> stale = new ArrayList<>();
+
+            for (AllowedChannelData.Entry channel : channels) {
+                KidsHomeCache.Row row = KidsHomeCache.get(appContext, channel.channelId);
+                if (row != null && !row.items.isEmpty()) {
+                    cachedRows.add(createRow(channel, row.items));
+                    if (System.currentTimeMillis() - row.timeMs > HOME_CACHE_TTL_MS) {
+                        stale.add(channel);
+                    }
+                } else {
+                    missing.add(channel);
+                }
+            }
+
+            List<MediaGroup> firstBatch = new ArrayList<>();
+            if (!cachedRows.isEmpty()) {
+                MediaGroup highlights = createHighlightsRow(appContext, cachedRows);
+                if (highlights != null) {
+                    firstBatch.add(highlights); // 'Destaques' at the top
+                }
+                firstBatch.addAll(cachedRows);
+            }
+
+            List<MediaGroup> fetchedRows = Collections.synchronizedList(new ArrayList<>());
+
+            Observable<List<MediaGroup>> cached = firstBatch.isEmpty() ? Observable.empty() : Observable.just(firstBatch);
+
+            Observable<List<MediaGroup>> fetched = Observable.fromIterable(missing)
+                    .concatMapEager(channel -> Observable.fromCallable(() -> createRow(channel, fetchAndSave(appContext, channel)))
+                            .subscribeOn(Schedulers.io())
+                            .onErrorResumeNext(Observable.empty()), HOME_FETCH_CONCURRENCY, 1)
+                    .doOnNext(fetchedRows::add)
+                    .map(Collections::singletonList);
+
+            // First run (nothing saved yet): 'Destaques' comes after the rows
+            Observable<List<MediaGroup>> highlightsTail = Observable.defer(() -> {
+                if (!firstBatch.isEmpty()) {
+                    return Observable.empty();
+                }
+                MediaGroup highlights = createHighlightsRow(appContext, fetchedRows);
+                return highlights != null ? Observable.just(Collections.singletonList(highlights)) : Observable.empty();
+            });
+
+            return Observable.concat(cached, fetched, highlightsTail)
+                    .doOnNext(rows -> KidsPerf.onFirstRow(firstBatch.isEmpty() ? "network" : "disk cache"))
+                    .doOnComplete(() -> refreshInBackground(appContext, stale));
+        })
+        .subscribeOn(Schedulers.io())
+        .observeOn(AndroidSchedulers.mainThread());
+    }
+
+    private static MediaGroup createRow(AllowedChannelData.Entry channel, List<MediaItem> items) {
+        for (MediaItem item : items) {
+            KidsContentFilter.rememberAllowed(item.getVideoId()); // fetched from an allowed channel
+        }
+        return new KidsChannelGroup(items, (channel.wordless ? WORDLESS_PREFIX : "") + channel.channelName, channel.channelId);
+    }
+
+    private static List<MediaItem> fetchAndSave(Context context, AllowedChannelData.Entry channel) {
+        long startMs = SystemClock.elapsedRealtime();
+        List<String> channelIds = new ArrayList<>();
+        channelIds.add(channel.channelId);
+        channelIds.addAll(channel.aliases);
+
+        List<MediaItem> items = fetchChannelItems(channelIds);
+
+        KidsPerf.onChannelFetched(channel.channelId, SystemClock.elapsedRealtime() - startMs, items.size());
+
+        if (!items.isEmpty()) {
+            KidsHomeCache.put(context, channel.channelId, items);
+        }
+
+        return items;
     }
 
     /**
-     * Latest uploads of a channel, cached in memory for {@link #HOME_CACHE_TTL_MS} (instant Home on re-open)
+     * Refresh the old saved rows one by one (gentle on a slow device); the next Home opening shows them
      */
-    private static Observable<List<MediaItem>> getChannelItemsObserve(AllowedChannelData.Entry channel) {
-        String channelId = channel.channelId;
-
-        synchronized (sHomeCache) {
-            Pair<Long, List<MediaItem>> cached = sHomeCache.get(channelId);
-            if (cached != null && System.currentTimeMillis() - cached.first < HOME_CACHE_TTL_MS) {
-                return Observable.just(cached.second);
-            }
+    private static void refreshInBackground(Context context, List<AllowedChannelData.Entry> stale) {
+        if (stale.isEmpty() || !sRefreshRunning.compareAndSet(false, true)) {
+            return;
         }
 
-        List<String> channelIds = new ArrayList<>();
-        channelIds.add(channelId);
-        channelIds.addAll(channel.aliases);
-
-        return RxHelper.fromCallable(() -> {
-            List<MediaItem> items = fetchChannelItems(channelIds);
-            synchronized (sHomeCache) {
-                sHomeCache.put(channelId, new Pair<>(System.currentTimeMillis(), items));
+        Schedulers.io().scheduleDirect(() -> {
+            try {
+                for (AllowedChannelData.Entry channel : stale) {
+                    fetchAndSave(context, channel);
+                }
+            } finally {
+                sRefreshRunning.set(false);
             }
-            return items;
         });
     }
 
@@ -249,9 +313,28 @@ public final class KidsManager {
         return durationMs > 0 && durationMs <= 60_000;
     }
 
-    public static void clearHomeCache() {
-        synchronized (sHomeCache) {
-            sHomeCache.clear();
+    public static void clearHomeCache(Context context) {
+        KidsHomeCache.clear(context);
+    }
+
+    /**
+     * Upstream deletes the whole cache dir when the app is closed. The kids build keeps the thumbnail cache
+     * (Glide 'image_manager_disk_cache'), so thumbnails don't have to be downloaded again on every start.
+     */
+    public static void deleteCacheKeepThumbnails(Context context) {
+        File[] files = context.getCacheDir().listFiles();
+
+        if (files != null) {
+            for (File file : files) {
+                if (!THUMBNAIL_CACHE_DIR.equals(file.getName())) {
+                    FileHelpers.delete(file);
+                }
+            }
+        }
+
+        File externalCache = context.getExternalCacheDir();
+        if (externalCache != null) {
+            FileHelpers.deleteContent(externalCache);
         }
     }
 

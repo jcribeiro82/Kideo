@@ -55,4 +55,5 @@
     <string name="kids_highlights_keywords">Palavras-chave dos destaques: %s</string>
     <string name="kids_highlights_keywords_hint">Palavras do título, separadas por vírgulas (ex.: Spidey, Bluey)</string>
     <string name="kids_back">Voltar</string>
+    <string name="kids_loading">A carregar…</string>
 </resources>
