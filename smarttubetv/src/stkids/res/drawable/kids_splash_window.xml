@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartTubeKids: launch window (solid color first, so the start is never black even if the picture can't be drawn) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/kids_blue_deep" />
+    <item android:drawable="@drawable/kids_splash" />
+</layer-list>

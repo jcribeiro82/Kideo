@@ -98,7 +98,38 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         mProgressBarManager.setRootView((ViewGroup) root);
 
+        if (KidsManager.isKidsUiEnabled()) {
+            applyKidsTitleBar(root);
+        }
+
         return root;
+    }
+
+    /**
+     * SmartTubeKids: compact, opaque top bar that always stays visible; rows and side menu start below it,
+     * so cards (also the zoomed focused card) never slide under the greeting
+     */
+    private void applyKidsTitleBar(View root) {
+        int barHeight = (int) (64 * getResources().getDisplayMetrics().density);
+
+        View titleView = getTitleView();
+        if (titleView != null) {
+            ViewGroup.LayoutParams params = titleView.getLayoutParams();
+            if (params != null) {
+                params.height = barHeight;
+                titleView.setLayoutParams(params);
+            }
+            titleView.setBackgroundColor(0xF20D3C8C); // kids blue, almost opaque
+            titleView.bringToFront();
+        }
+
+        for (int id : new int[] {R.id.browse_container_dock, R.id.browse_headers_dock}) {
+            View dock = root.findViewById(id);
+            if (dock instanceof ViewGroup) {
+                dock.setPadding(dock.getPaddingLeft(), barHeight, dock.getPaddingRight(), dock.getPaddingBottom());
+                ((ViewGroup) dock).setClipToPadding(true);
+            }
+        }
     }
 
     @Override

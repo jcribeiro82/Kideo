@@ -15,6 +15,12 @@ public class SplashActivity extends MotherActivity implements SplashView {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // SmartTubeKids: branded splash while the app starts (the color scheme theme replaces the launch one)
+        int splash = getResources().getIdentifier("kids_splash_window", "drawable", getPackageName());
+        if (splash != 0) {
+            getWindow().setBackgroundDrawableResource(splash);
+        }
+
         mNewIntent = getIntent();
 
         mPresenter = SplashPresenter.instance(this);
