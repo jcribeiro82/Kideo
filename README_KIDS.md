@@ -105,8 +105,11 @@ Quem usa a app escolhe estes nomes e é responsável pela escolha. O projeto só
 ## Arranque rápido, memória e páginas de canal
 
 - **Arranque rápido** (Definições dos pais → Outros, **ligado** por omissão): os dados do vídeo são pedidos primeiro
-  ao cliente `ANDROID_VR` (URLs diretos, sem desafio JavaScript nem PoToken), com limite de 7 s; se falhar, usa-se a
-  cadeia normal de clientes. Depois de 3 falhas seguidas, este cliente fica em pausa 30 min.
+  a clientes que podem dar URLs diretos, por esta ordem: `ANDROID_VR`, `IOS`, `ANDROID`, `MWEB`, `TV_EMBED`,
+  `WEB_EMBED`, `WEB` (5 s cada). O primeiro que der URLs fica escolhido para a sessão. Se nenhum der, usa-se a cadeia
+  normal de clientes durante 2 h. Cada tentativa fica em `kids_perf.log` com o motivo (sem resposta, "unplayable: …",
+  só SABR, quantos formatos), e o pedido normal fica decomposto em `player data: …` (pedido de cada cliente, PoToken,
+  JS do leitor, desafios n/sig, processamento dos formatos).
   - Os dados de cada vídeo ficam guardados ~20 min (voltar a um vídeo é imediato).
   - **Pré-carregamento**: quando o Início aparece, os dados do primeiro vídeo dos "Destaques" e dos "Favoritos";
     quando um vídeo começa, os do vídeo seguinte na mesma linha. Um de cada vez, alguns segundos depois.
@@ -117,6 +120,24 @@ Quem usa a app escolhe estes nomes e é responsável pela escolha. O projeto só
 - **Páginas de canal guardadas**: a página de um canal aparece logo a partir do disco (`files/kids_channels/`, até 4
   linhas de 40 vídeos, com as miniaturas guardadas como no Início) e é substituída pela versão nova quando chega.
   Sem internet fica a versão guardada.
+
+## Navegar sem ler, desafios novos, hora de dormir e álbum
+
+- **Ícones grandes nas linhas**: cada linha do Início tem um ícone desenhado (nota musical, televisão, balão de fala
+  riscado, livro, máscara, violino, folha, ABC, bola, estrela, coração). Quando a criança passa para outra linha, ou
+  toca no título, o herói diz o nome ("Canções!", "Desenhos animados!"…).
+- **Desafios novos** (ligados por omissão, não precisam de saber ler nem contar): **animais** ("Qual é a vaca?" ou
+  "Qual faz muuu?", com seis animais desenhados), **sombras** ("Qual é a sombra?") e **tamanhos** ("Qual é o maior?" /
+  "Qual é o mais pequeno?"). Os sons dos animais são ditos pela voz (onomatopeias), não há gravações de animais.
+- **Dificuldade automática** (ligada por omissão): o maior número sobe (3 → 5 → 10 → 20, até ao máximo escolhido pelos
+  pais) depois de 5 respostas certas à primeira e desce depois de 2 perguntas falhadas seguidas.
+- **Hora de dormir** (com a hora de dormir ligada): nos 30 min antes, o Início mostra só os canais marcados como
+  `calma` na lista (nas notas: "calma"/"calmo"; na semente: Molang, Minúsculos, Baby Einstein, smalin), fica mais
+  escuro e o herói boceja: "Está quase na hora de dormir! Agora só vídeos calminhos!". Se não houver canais calmos,
+  mostra todos.
+- **Álbum de autocolantes**: cada desafio completo dá um autocolante (24, desenhados em código) que aparece logo no
+  ecrã. O álbum abre-se com o botão grande da estrela na barra do Início; o herói festeja. Não há sequências nem
+  nada a perder. Os pais podem recomeçar o álbum em *Diversão e favoritos*.
 
 ## Vídeos guardados e modo sem internet
 
