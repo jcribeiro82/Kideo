@@ -17,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsScreenTime;
 import com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsFun;
+import com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsPrefetch;
 import com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoCache;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
@@ -117,6 +118,7 @@ public class VideoLoaderController extends BasePlayerController {
         KidsScreenTime.onPlay(getContext()); // SmartTubeKids: count playback time
         KidsVideoCache.onPlayStarted(getContext(), getVideo()); // SmartTubeKids: video cache stats
         KidsFun.onFirstFrame(getContext(), getVideo() != null ? getVideo().videoId : null); // SmartTubeKids: videos today, confetti
+        KidsPrefetch.onPlaying(getContext(), getVideo()); // SmartTubeKids: player data of the next video in the row
     }
 
     @Override

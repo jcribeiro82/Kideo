@@ -76,10 +76,12 @@ public final class KidsVideoCache {
      * (cacheable DASH instead of SABR); the normal client chain is the fallback. Call at start and on toggle.
      */
     public static void applyClientOption(Context context) {
-        boolean enabled = isEnabled(context);
+        KidsData data = KidsData.instance(context);
+        // the video cache needs direct URLs; "Arranque rÃ¡pido" uses them for speed (no JS challenge, prefetch)
+        boolean enabled = isEnabled(context) || (data.isKidsBuild() && data.isFastStartEnabled());
         UrlFormatsOption.setEnabled(enabled);
         UrlFormatsOption.setListener(enabled ? (client, hasUrls, ms) -> {
-            KidsPerf.log("video cache: player data from %s: %s (%d ms)", client,
+            KidsPerf.log("player data from %s: %s (%d ms)", client,
                     hasUrls ? "direct URLs" : "no URLs, normal clients", ms);
             return kotlin.Unit.INSTANCE;
         } : null);
