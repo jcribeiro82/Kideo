@@ -8,6 +8,7 @@ import android.util.Pair;
 import androidx.annotation.Nullable;
 
 import com.liskovsoft.googlecommon.common.locale.LocaleManager;
+import com.liskovsoft.mediaserviceinterfaces.ContentService;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
@@ -15,8 +16,11 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.locale.LocaleUpdater;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
+import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
@@ -68,6 +72,7 @@ public final class KidsManager {
     private static final String WORDLESS_PREFIX = "\uD83C\uDFAC ";
     private static final String KEY_SEED_SEEN = "kids_seed_seen";
     private static final long HOME_CACHE_TTL_MS = 45 * 60 * 1_000;
+    private static final int MIN_ROW_VIDEOS = 8;
     // channelId -> (fetch time, latest uploads)
     private static final Map<String, Pair<Long, List<MediaItem>>> sHomeCache = new HashMap<>();
 
@@ -136,7 +141,7 @@ public final class KidsManager {
             }
 
             return Observable.fromIterable(channels)
-                    .concatMap(channel -> getChannelItemsObserve(channel.channelId)
+                    .concatMap(channel -> getChannelItemsObserve(channel)
                             .map(items -> (MediaGroup) new KidsChannelGroup(items, (channel.wordless ? WORDLESS_PREFIX : "") + channel.channelName, channel.channelId))
                             .onErrorResumeNext(Observable.empty()))
                     .toList()
@@ -156,7 +161,9 @@ public final class KidsManager {
     /**
      * Latest uploads of a channel, cached in memory for {@link #HOME_CACHE_TTL_MS} (instant Home on re-open)
      */
-    private static Observable<List<MediaItem>> getChannelItemsObserve(String channelId) {
+    private static Observable<List<MediaItem>> getChannelItemsObserve(AllowedChannelData.Entry channel) {
+        String channelId = channel.channelId;
+
         synchronized (sHomeCache) {
             Pair<Long, List<MediaItem>> cached = sHomeCache.get(channelId);
             if (cached != null && System.currentTimeMillis() - cached.first < HOME_CACHE_TTL_MS) {
@@ -164,14 +171,82 @@ public final class KidsManager {
             }
         }
 
-        return YouTubeServiceManager.instance().getContentService().getRssFeedObserve(channelId)
-                .map(group -> {
-                    List<MediaItem> items = group.getMediaItems() != null ? group.getMediaItems() : new ArrayList<>();
-                    synchronized (sHomeCache) {
-                        sHomeCache.put(channelId, new Pair<>(System.currentTimeMillis(), items));
-                    }
-                    return items;
-                });
+        List<String> channelIds = new ArrayList<>();
+        channelIds.add(channelId);
+        channelIds.addAll(channel.aliases);
+
+        return RxHelper.fromCallable(() -> {
+            List<MediaItem> items = fetchChannelItems(channelIds);
+            synchronized (sHomeCache) {
+                sHomeCache.put(channelId, new Pair<>(System.currentTimeMillis(), items));
+            }
+            return items;
+        });
+    }
+
+    /**
+     * Videos tab of the channel and of its aliases (VEVO/Topic), merged, deduped, Shorts excluded, newest first.
+     * Loads one more page when there are too few videos. Falls back to the RSS feeds.
+     */
+    private static List<MediaItem> fetchChannelItems(List<String> channelIds) {
+        ContentService contentService = YouTubeServiceManager.instance().getContentService();
+        List<MediaItem> result = new ArrayList<>();
+        Set<String> videoIds = new HashSet<>();
+        MediaGroup mainGroup = null;
+
+        for (String id : channelIds) {
+            try {
+                Video channel = new Video();
+                channel.channelId = id;
+                MediaGroup group = contentService.getGroup(SimpleMediaItem.from(channel)); // channel's Videos tab (no Shorts)
+                if (mainGroup == null) {
+                    mainGroup = group;
+                }
+                addVideos(result, videoIds, group);
+            } catch (Exception e) {
+                Log.e(TAG, "Channel videos error: %s", e.getMessage());
+            }
+        }
+
+        if (result.size() < MIN_ROW_VIDEOS && mainGroup != null && mainGroup.getNextPageKey() != null) {
+            try {
+                addVideos(result, videoIds, contentService.continueGroup(mainGroup));
+            } catch (Exception e) {
+                Log.e(TAG, "Channel continuation error: %s", e.getMessage());
+            }
+        }
+
+        if (result.size() < MIN_ROW_VIDEOS) { // fallback: RSS of all the ids
+            try {
+                addVideos(result, videoIds, contentService.getRssFeed(channelIds.toArray(new String[0])));
+            } catch (Exception e) {
+                Log.e(TAG, "RSS error: %s", e.getMessage());
+            }
+        }
+
+        // Newest first when the date is known (stable sort keeps the channel order otherwise)
+        Collections.sort(result, (o1, o2) -> Long.compare(o2.getPublishedDate(), o1.getPublishedDate()));
+
+        return result;
+    }
+
+    private static void addVideos(List<MediaItem> result, Set<String> videoIds, @Nullable MediaGroup group) {
+        if (group == null || group.getMediaItems() == null) {
+            return;
+        }
+
+        for (MediaItem item : group.getMediaItems()) {
+            if (item == null || item.getVideoId() == null || item.isShorts() || isShortDuration(item) || !videoIds.add(item.getVideoId())) {
+                continue;
+            }
+            result.add(item);
+            KidsContentFilter.rememberAllowed(item.getVideoId()); // fetched from an allowed channel
+        }
+    }
+
+    private static boolean isShortDuration(MediaItem item) {
+        long durationMs = item.getDurationMs();
+        return durationMs > 0 && durationMs <= 60_000;
     }
 
     public static void clearHomeCache() {

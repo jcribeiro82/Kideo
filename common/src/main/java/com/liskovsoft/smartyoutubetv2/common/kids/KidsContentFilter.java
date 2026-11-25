@@ -49,6 +49,11 @@ public final class KidsContentFilter {
             return true;
         }
 
+        // Items fetched directly from an allowed channel (kids Home rows) may not carry the channel id
+        if (isAllowedBySource(video.videoId)) {
+            return true;
+        }
+
         Context context = GlobalPreferences.context();
         String channelId = video.channelId;
         String channelName = video.getAuthor();
@@ -155,7 +160,7 @@ public final class KidsContentFilter {
         }
     };
 
-    private static void rememberAllowed(@Nullable String videoId) {
+    static void rememberAllowed(@Nullable String videoId) {
         if (videoId == null) {
             return;
         }
