@@ -9,6 +9,7 @@ import androidx.annotation.Nullable;
 
 import com.liskovsoft.googlecommon.common.locale.LocaleManager;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.locale.LocaleUpdater;
@@ -40,10 +41,13 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import io.reactivex.Observable;
@@ -59,6 +63,9 @@ public final class KidsManager {
     public static final long PAUSE_DURATION_MS = 30 * 60 * 1_000;
     private static final String KEY_KIDS_UI_V1 = "kids_ui_v1";
     private static final String KEY_SEED_SEEN = "kids_seed_seen";
+    private static final long HOME_CACHE_TTL_MS = 45 * 60 * 1_000;
+    // channelId -> (fetch time, latest uploads)
+    private static final Map<String, Pair<Long, List<MediaItem>>> sHomeCache = new HashMap<>();
 
     private KidsManager() {
     }
@@ -120,10 +127,102 @@ public final class KidsManager {
             }
 
             return Observable.fromIterable(channels)
-                    .concatMap(channel -> YouTubeServiceManager.instance().getContentService().getRssFeedObserve(channel.channelId)
-                            .map(group -> Collections.<MediaGroup>singletonList(new KidsChannelGroup(group, channel.channelName, channel.channelId)))
-                            .onErrorResumeNext(Observable.empty()));
+                    .concatMap(channel -> getChannelItemsObserve(channel.channelId)
+                            .map(items -> (MediaGroup) new KidsChannelGroup(items, channel.channelName, channel.channelId))
+                            .onErrorResumeNext(Observable.empty()))
+                    .toList()
+                    .toObservable()
+                    .map(rows -> {
+                        List<MediaGroup> result = new ArrayList<>();
+                        MediaGroup highlights = createHighlightsRow(appContext, rows);
+                        if (highlights != null) {
+                            result.add(highlights); // 'Destaques' at the top
+                        }
+                        result.addAll(rows);
+                        return result;
+                    });
         });
+    }
+
+    /**
+     * Latest uploads of a channel, cached in memory for {@link #HOME_CACHE_TTL_MS} (instant Home on re-open)
+     */
+    private static Observable<List<MediaItem>> getChannelItemsObserve(String channelId) {
+        synchronized (sHomeCache) {
+            Pair<Long, List<MediaItem>> cached = sHomeCache.get(channelId);
+            if (cached != null && System.currentTimeMillis() - cached.first < HOME_CACHE_TTL_MS) {
+                return Observable.just(cached.second);
+            }
+        }
+
+        return YouTubeServiceManager.instance().getContentService().getRssFeedObserve(channelId)
+                .map(group -> {
+                    List<MediaItem> items = group.getMediaItems() != null ? group.getMediaItems() : new ArrayList<>();
+                    synchronized (sHomeCache) {
+                        sHomeCache.put(channelId, new Pair<>(System.currentTimeMillis(), items));
+                    }
+                    return items;
+                });
+    }
+
+    public static void clearHomeCache() {
+        synchronized (sHomeCache) {
+            sHomeCache.clear();
+        }
+    }
+
+    /**
+     * 'Destaques': videos from the allowed channels whose title contains one of the parent keywords (default: Spidey), newest first
+     */
+    @Nullable
+    private static MediaGroup createHighlightsRow(Context context, List<MediaGroup> rows) {
+        KidsData data = KidsData.instance(context);
+
+        if (!data.isHighlightsEnabled()) {
+            return null;
+        }
+
+        List<String> keywords = new ArrayList<>();
+        for (String keyword : data.getHighlightKeywords().split(",")) {
+            String normalized = AllowedChannelData.normalize(keyword);
+            if (normalized != null && !normalized.isEmpty()) {
+                keywords.add(normalized);
+            }
+        }
+
+        if (keywords.isEmpty()) {
+            return null;
+        }
+
+        List<MediaItem> result = new ArrayList<>();
+        Set<String> videoIds = new HashSet<>();
+
+        for (MediaGroup row : rows) {
+            if (row.getMediaItems() == null) {
+                continue;
+            }
+            for (MediaItem item : row.getMediaItems()) {
+                String title = AllowedChannelData.normalize(item.getTitle());
+                if (title == null || item.getVideoId() == null || videoIds.contains(item.getVideoId())) {
+                    continue;
+                }
+                for (String keyword : keywords) {
+                    if (title.contains(keyword)) {
+                        result.add(item);
+                        videoIds.add(item.getVideoId());
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (result.isEmpty()) {
+            return null;
+        }
+
+        Collections.sort(result, (o1, o2) -> Long.compare(o2.getPublishedDate(), o1.getPublishedDate()));
+
+        return new KidsChannelGroup(result, context.getString(R.string.kids_highlights), null);
     }
 
     /**

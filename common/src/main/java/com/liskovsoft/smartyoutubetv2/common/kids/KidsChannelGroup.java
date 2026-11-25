@@ -6,15 +6,15 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import java.util.List;
 
 /**
- * SmartTubeKids: a Home row with the latest videos of one allowed channel (row title = channel name).
+ * SmartTubeKids: a kids Home row: latest videos of one allowed channel (row title = channel name) or the highlights row.
  */
 final class KidsChannelGroup implements MediaGroup {
-    private final MediaGroup mGroup;
+    private final List<MediaItem> mItems;
     private final String mTitle;
     private final String mChannelId;
 
-    KidsChannelGroup(MediaGroup group, String title, String channelId) {
-        mGroup = group;
+    KidsChannelGroup(List<MediaItem> items, String title, String channelId) {
+        mItems = items;
         mTitle = title;
         mChannelId = channelId;
     }
@@ -26,7 +26,7 @@ final class KidsChannelGroup implements MediaGroup {
 
     @Override
     public List<MediaItem> getMediaItems() {
-        return mGroup.getMediaItems();
+        return mItems;
     }
 
     @Override

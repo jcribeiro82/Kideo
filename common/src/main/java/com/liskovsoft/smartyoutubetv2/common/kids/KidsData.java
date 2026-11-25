@@ -36,6 +36,9 @@ public class KidsData {
     private static final String KEY_SEARCH = "kids_search_mode";
     private static final String KEY_INITIALIZED = "kids_initialized";
     private static final String KEY_LOCK_ON_START = "kids_lock_on_start";
+    private static final String KEY_HIGHLIGHTS = "kids_highlights";
+    private static final String KEY_HIGHLIGHT_KEYWORDS = "kids_highlight_keywords";
+    public static final String DEFAULT_HIGHLIGHT_KEYWORDS = "Spidey";
     @SuppressLint("StaticFieldLeak")
     private static KidsData sInstance;
     private final AppPrefs mPrefs;
@@ -123,6 +126,28 @@ public class KidsData {
     public void setSearchMode(int mode) {
         mSearchMode = mode;
         mPrefs.putInt(KEY_SEARCH, mode);
+    }
+
+    /**
+     * 'Destaques' row at the top of the kids Home
+     */
+    public boolean isHighlightsEnabled() {
+        return mPrefs.getBoolean(KEY_HIGHLIGHTS, true);
+    }
+
+    public void setHighlightsEnabled(boolean enabled) {
+        mPrefs.putBoolean(KEY_HIGHLIGHTS, enabled);
+    }
+
+    /**
+     * Comma separated title keywords for the 'Destaques' row
+     */
+    public String getHighlightKeywords() {
+        return mPrefs.getString(KEY_HIGHLIGHT_KEYWORDS, DEFAULT_HIGHLIGHT_KEYWORDS);
+    }
+
+    public void setHighlightKeywords(String keywords) {
+        mPrefs.putString(KEY_HIGHLIGHT_KEYWORDS, keywords != null ? keywords.trim() : "");
     }
 
     /**

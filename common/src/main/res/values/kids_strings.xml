@@ -50,4 +50,8 @@
     <string name="kids_device_owner_clear_error">Couldn\'t remove the device owner</string>
     <string name="kids_color_scheme">SmartTube Kids</string>
     <string name="kids_parent_settings_hint">Parents: long-press the logo to open the settings</string>
+    <string name="kids_highlights">Highlights</string>
+    <string name="kids_highlights_enabled">Highlights row at the top of Home</string>
+    <string name="kids_highlights_keywords">Highlight keywords: %s</string>
+    <string name="kids_highlights_keywords_hint">Title keywords, comma separated (e.g. Spidey, Bluey)</string>
 </resources>

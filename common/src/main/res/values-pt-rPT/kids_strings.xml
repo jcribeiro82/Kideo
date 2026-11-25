@@ -50,4 +50,8 @@
     <string name="kids_device_owner_clear_error">Não foi possível remover o device owner</string>
     <string name="kids_color_scheme">SmartTube Kids</string>
     <string name="kids_parent_settings_hint">Pais: toque longo no logótipo para abrir as definições</string>
+    <string name="kids_highlights">Destaques</string>
+    <string name="kids_highlights_enabled">Linha Destaques no topo do Início</string>
+    <string name="kids_highlights_keywords">Palavras-chave dos destaques: %s</string>
+    <string name="kids_highlights_keywords_hint">Palavras do título, separadas por vírgulas (ex.: Spidey, Bluey)</string>
 </resources>

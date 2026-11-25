@@ -61,6 +61,7 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
         appendSuggestionsButton(settingsPresenter);
         appendLanguagesCategory(settingsPresenter);
         appendUnknownCategory(settingsPresenter);
+        appendHighlightsCategory(settingsPresenter);
         appendSearchCategory(settingsPresenter);
         appendMiscCategory(settingsPresenter);
         appendLockCategory(settingsPresenter);
@@ -214,6 +215,29 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
                 mKidsData.getUnknownAction() == KidsData.UNKNOWN_ALLOW_IF_LANGUAGE_OK));
 
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.kids_unknown), options);
+    }
+
+    /**
+     * 'Destaques' row at the top of the kids Home (title keywords, e.g. Spidey)
+     */
+    private void appendHighlightsCategory(AppDialogPresenter settingsPresenter) {
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.kids_highlights_enabled),
+                option -> {
+                    mKidsData.setHighlightsEnabled(option.isSelected());
+                    KidsManager.clearHomeCache();
+                },
+                mKidsData.isHighlightsEnabled()));
+
+        String title = getContext().getString(R.string.kids_highlights_keywords, mKidsData.getHighlightKeywords());
+
+        settingsPresenter.appendSingleButton(UiOptionItem.from(title, option -> {
+            settingsPresenter.closeDialog();
+            SimpleEditDialog.show(getContext(), getContext().getString(R.string.kids_highlights_keywords_hint),
+                    mKidsData.getHighlightKeywords(), newValue -> {
+                        mKidsData.setHighlightKeywords(newValue);
+                        return true;
+                    });
+        }));
     }
 
     private void appendSearchCategory(AppDialogPresenter settingsPresenter) {
