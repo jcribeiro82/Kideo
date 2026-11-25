@@ -175,6 +175,18 @@ public class KidsData {
     }
 
     /**
+     * "Arranque rÃ¡pido": player data from a client with direct URLs first (faster on old devices) and prefetch of
+     * the likely next videos. On by default; the normal clients are the fallback.
+     */
+    public boolean isFastStartEnabled() {
+        return mPrefs.getBoolean("kids_fast_start", true);
+    }
+
+    public void setFastStartEnabled(boolean enabled) {
+        mPrefs.putBoolean("kids_fast_start", enabled);
+    }
+
+    /**
      * Cache size in MB (default 1.5 GB)
      */
     public int getVideoCacheSizeMb() {

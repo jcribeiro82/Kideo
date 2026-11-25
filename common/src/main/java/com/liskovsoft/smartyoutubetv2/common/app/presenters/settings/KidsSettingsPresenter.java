@@ -534,6 +534,13 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
                 },
                 mKidsData.isPaused()));
 
+        options.add(UiOptionItem.from(getContext().getString(R.string.kids_fast_start),
+                option -> {
+                    mKidsData.setFastStartEnabled(option.isSelected());
+                    KidsVideoCache.applyClientOption(getContext());
+                },
+                mKidsData.isFastStartEnabled()));
+
         options.add(UiOptionItem.from(getContext().getString(R.string.kids_show_live),
                 option -> {
                     mKidsData.setLiveAllowed(option.isSelected()); // applied on the next Home opening

@@ -246,6 +246,13 @@ final class KidsHomeCache {
         }, 3, TimeUnit.SECONDS);
     }
 
+    /**
+     * Loads the saved rows (also sets the thumbnails folder used by {@link #fromJson})
+     */
+    static synchronized void init(Context context) {
+        ensureLoaded(context);
+    }
+
     static synchronized void clear(Context context) {
         sRows = new HashMap<>();
         FileHelpers.delete(getFile(context));
@@ -323,7 +330,7 @@ final class KidsHomeCache {
         }
     }
 
-    private static JSONObject toJson(MediaItem item) throws Exception {
+    static JSONObject toJson(MediaItem item) throws Exception {
         JSONObject json = new JSONObject();
         json.put("v", item.getVideoId());
         json.putOpt("t", item.getTitle());
@@ -341,7 +348,7 @@ final class KidsHomeCache {
         return json;
     }
 
-    private static MediaItem fromJson(JSONObject json) {
+    static MediaItem fromJson(JSONObject json) {
         Video video = new Video();
         video.videoId = json.optString("v", null);
         video.title = json.optString("t", null);

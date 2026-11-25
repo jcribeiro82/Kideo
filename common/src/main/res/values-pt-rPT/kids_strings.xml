@@ -150,4 +150,5 @@
     <string name="kids_blocked_back">Toca aqui para voltar!</string>
     <string name="kids_count_together">Vamos contar juntos!</string>
     <string name="kids_quiz_demo">O herói conta primeiro (desafios de contar)</string>
+    <string name="kids_fast_start">Arranque rápido (cliente com URLs diretos, pré-carregar os próximos vídeos)</string>
 </resources>

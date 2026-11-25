@@ -17,7 +17,9 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionP
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsChannelCache;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsContentFilter;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
@@ -213,7 +215,15 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     }
 
     public Observable<List<MediaGroup>> obtainChannelObservable(String channelId) {
-        return getContentService().getChannelObserve(channelId);
+        Observable<List<MediaGroup>> network = getContentService().getChannelObserve(channelId);
+        if (KidsManager.isKidsUiEnabled() && channelId != null) { // SmartTubeKids: saved page first, then the fresh one
+            return KidsChannelCache.withCache(getContext(), channelId, network, () -> {
+                if (getView() != null) {
+                    getView().clear();
+                }
+            });
+        }
+        return network;
     }
 
     public void updateRows(List<MediaGroup> mediaGroups) {

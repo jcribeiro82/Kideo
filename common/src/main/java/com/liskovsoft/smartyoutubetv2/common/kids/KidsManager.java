@@ -31,6 +31,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarServi
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.GeneralSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
+import com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsPrefetch;
 import com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoCache;
 import com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoStats;
 import com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsFun;
@@ -159,6 +160,7 @@ public final class KidsManager {
         KidsPerf.onAppStart(context);
         registerConnectivityReceiver(context);
         KidsVideoCache.applyClientOption(context);
+        registerTrimMemory(context);
         File thumbnailCache = new File(context.getCacheDir(), THUMBNAIL_CACHE_DIR);
         Schedulers.io().scheduleDirect(() ->
                 KidsPerf.log("thumbnail disk cache: %d KB", KidsPerf.dirSize(thumbnailCache) / 1024));
@@ -195,6 +197,36 @@ public final class KidsManager {
                 remoteControlData.enableDial(false);
             }
         }
+    }
+
+    /**
+     * 1 GB devices: free what can be rebuilt when Android asks for memory (Glide trims itself)
+     */
+    private static void registerTrimMemory(Context context) {
+        context.getApplicationContext().registerComponentCallbacks(new android.content.ComponentCallbacks2() {
+            @Override
+            public void onTrimMemory(int level) {
+                if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
+                        || level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW
+                        || level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) {
+                    com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsSfx.release();
+                }
+                if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
+                        || level >= android.content.ComponentCallbacks2.TRIM_MEMORY_MODERATE) {
+                    KidsPerf.log("memory: trim level %d", level);
+                }
+            }
+
+            @Override
+            public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+            }
+
+            @Override
+            public void onLowMemory() {
+                com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsSfx.release();
+                KidsPerf.log("memory: low memory");
+            }
+        });
     }
 
     public static boolean isStrictHomeEnabled(Context context) {
@@ -289,6 +321,9 @@ public final class KidsManager {
             }
 
             Observable<List<MediaGroup>> cachedObs = first.isEmpty() ? Observable.empty() : Observable.just(first);
+            if (!first.isEmpty()) {
+                KidsPrefetch.onHomeRows(appContext, first); // 'Destaques' and 'Favoritos' first videos
+            }
 
             // Sections with nothing saved: a few channels now, concerts last
             List<String> fetchOrder = new ArrayList<>();
@@ -569,6 +604,7 @@ public final class KidsManager {
 
     public static void clearHomeCache(Context context) {
         KidsHomeCache.clear(context);
+        KidsChannelCache.clear(context);
     }
 
     /**
