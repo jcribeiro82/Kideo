@@ -62,6 +62,7 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
         appendLanguagesCategory(settingsPresenter);
         appendUnknownCategory(settingsPresenter);
         appendHighlightsCategory(settingsPresenter);
+        appendQuizCategory(settingsPresenter);
         appendSearchCategory(settingsPresenter);
         appendMiscCategory(settingsPresenter);
         appendLockCategory(settingsPresenter);
@@ -236,6 +237,61 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
                         mKidsData.setHighlightKeywords(newValue);
                         return true;
                     });
+        }));
+    }
+
+    /**
+     * 'Desafio antes do próximo vídeo': learning questions
+     */
+    private void appendQuizCategory(AppDialogPresenter settingsPresenter) {
+        String title = getContext().getString(R.string.kids_quiz);
+
+        settingsPresenter.appendSingleButton(UiOptionItem.from(title, optionItem -> {
+            AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+
+            dialog.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.kids_quiz_enabled),
+                    getContext().getString(R.string.kids_quiz_desc),
+                    option -> mKidsData.setQuizEnabled(option.isSelected()),
+                    mKidsData.isQuizEnabled()));
+
+            List<OptionItem> frequency = new ArrayList<>();
+            int[][] frequencies = {{1, R.string.kids_quiz_every_1}, {2, R.string.kids_quiz_every_2}, {3, R.string.kids_quiz_every_3},
+                    {KidsData.QUIZ_ONLY_AUTOPLAY, R.string.kids_quiz_only_autoplay}};
+            for (int[] pair : frequencies) {
+                frequency.add(UiOptionItem.from(getContext().getString(pair[1]),
+                        option -> mKidsData.setQuizFrequency(pair[0]), mKidsData.getQuizFrequency() == pair[0]));
+            }
+            dialog.appendRadioCategory(getContext().getString(R.string.kids_quiz_frequency), frequency);
+
+            List<OptionItem> difficulty = new ArrayList<>();
+            for (int max : new int[] {5, 10, 20}) {
+                difficulty.add(UiOptionItem.from(getContext().getString(R.string.kids_quiz_numbers_up_to, max),
+                        option -> mKidsData.setQuizMaxNumber(max), mKidsData.getQuizMaxNumber() == max));
+            }
+            dialog.appendRadioCategory(getContext().getString(R.string.kids_quiz_difficulty), difficulty);
+
+            List<OptionItem> categories = new ArrayList<>();
+            int[] names = {R.string.kids_quiz_cat_count, R.string.kids_quiz_cat_fingers, R.string.kids_quiz_cat_domino,
+                    R.string.kids_quiz_cat_numbers, R.string.kids_quiz_cat_more, R.string.kids_quiz_cat_letters,
+                    R.string.kids_quiz_cat_colours, R.string.kids_quiz_cat_shapes};
+            for (int i = 0; i < KidsData.QUIZ_CATEGORIES.length; i++) {
+                String category = KidsData.QUIZ_CATEGORIES[i];
+                categories.add(UiOptionItem.from(getContext().getString(names[i]),
+                        option -> mKidsData.setQuizCategoryEnabled(category, option.isSelected()),
+                        mKidsData.isQuizCategoryEnabled(category)));
+            }
+            categories.add(UiOptionItem.from(getContext().getString(R.string.kids_quiz_reverse),
+                    option -> mKidsData.setQuizReverseEnabled(option.isSelected()), mKidsData.isQuizReverseEnabled()));
+            dialog.appendCheckedCategory(getContext().getString(R.string.kids_quiz_categories), categories);
+
+            List<OptionItem> fun = new ArrayList<>();
+            fun.add(UiOptionItem.from(getContext().getString(R.string.kids_fun_animations),
+                    option -> mKidsData.setFunAnimationsEnabled(option.isSelected()), mKidsData.isFunAnimationsEnabled()));
+            fun.add(UiOptionItem.from(getContext().getString(R.string.kids_speech),
+                    option -> mKidsData.setSpeechEnabled(option.isSelected()), mKidsData.isSpeechEnabled()));
+            dialog.appendCheckedCategory(getContext().getString(R.string.kids_other), fun);
+
+            dialog.showDialog(title);
         }));
     }
 

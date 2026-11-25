@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    SmartTubeKids flavor manifest, single task variant (build with -PkidsSingleTask).
-    Lock task / screen pinning keeps the user inside ONE task (Android 5.x always, newer versions without device owner).
-    Upstream uses singleInstance activities (one task per activity), so here they run in one task instead.
-    NOTE: changes the navigation internals (activities above the started one are cleared). Test on the device.
+    SmartTubeKids flavor manifest (generated layout, keep both variants in sync):
+    - landscape only (sensorLandscape: follows how the tablet is held)
+    - optional device owner receiver (locked mode)
+    - learning challenge screen
+    Single task variant (build with -PkidsSingleTask): lock task / screen pinning keeps the user inside ONE task
+    (Android 5.x always, newer versions without device owner). Upstream uses singleInstance activities
+    (one task per activity), so here they run in one task instead. NOTE: changes navigation internals. Test on the device.
+    NOTE: the translucent AppDialogActivity keeps 'unspecified' (fixed orientation crashes translucent activities on Android 8.0).
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
           xmlns:tools="http://schemas.android.com/tools"
@@ -23,16 +27,24 @@
             </intent-filter>
         </receiver>
 
-        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
-        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
-        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
-        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
-        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.channeluploads.ChannelUploadsActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
-        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
+        <!-- Learning challenge before the next video -->
+        <activity
+            android:name="com.liskovsoft.smartyoutubetv2.common.kids.quiz.KidsQuizActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
+
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity" android:launchMode="singleTask" android:screenOrientation="sensorLandscape" tools:replace="android:launchMode,android:screenOrientation" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity" android:launchMode="singleTask" android:screenOrientation="sensorLandscape" tools:replace="android:launchMode,android:screenOrientation" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity" android:launchMode="singleTask" android:screenOrientation="sensorLandscape" tools:replace="android:launchMode,android:screenOrientation" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity" android:launchMode="singleTask" android:screenOrientation="sensorLandscape" tools:replace="android:launchMode,android:screenOrientation" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.channeluploads.ChannelUploadsActivity" android:launchMode="singleTask" android:screenOrientation="sensorLandscape" tools:replace="android:launchMode,android:screenOrientation" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity" android:launchMode="singleTask" android:screenOrientation="sensorLandscape" tools:replace="android:launchMode,android:screenOrientation" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivityOpaque" android:launchMode="singleTask" android:screenOrientation="sensorLandscape" tools:replace="android:launchMode,android:screenOrientation" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.signin.SignInActivity" android:launchMode="singleTask" android:screenOrientation="sensorLandscape" tools:replace="android:launchMode,android:screenOrientation" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.adddevice.AddDeviceActivity" android:launchMode="singleTask" android:screenOrientation="sensorLandscape" tools:replace="android:launchMode,android:screenOrientation" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.webbrowser.WebBrowserActivity" android:launchMode="singleTask" android:screenOrientation="sensorLandscape" tools:replace="android:launchMode,android:screenOrientation" />
         <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
-        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivityOpaque" android:launchMode="singleTask" tools:replace="android:launchMode" />
-        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.signin.SignInActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
-        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.adddevice.AddDeviceActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
-        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.webbrowser.WebBrowserActivity" android:launchMode="singleTask" tools:replace="android:launchMode" />
     </application>
 </manifest>

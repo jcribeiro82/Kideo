@@ -207,6 +207,13 @@ cat > $R/drawable/progress_large_holo.xml <<'EOF'
 </animated-vector>
 EOF
 
+# Standalone hero (quiz, celebrations): viewport around the character
+{
+    header 44 52
+    hero 22 21 1
+    echo '</vector>'
+} > $R/drawable/kids_hero.xml
+
 # Adaptive icon wrappers (API 26+)
 for name in app_icon app_icon_alt; do
     {

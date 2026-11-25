@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- SmartTubeKids flavor manifest -->
+<!--
+    SmartTubeKids flavor manifest (generated layout, keep both variants in sync):
+    - landscape only (sensorLandscape: follows how the tablet is held)
+    - optional device owner receiver (locked mode)
+    - learning challenge screen
+    NOTE: the translucent AppDialogActivity keeps 'unspecified' (fixed orientation crashes translucent activities on Android 8.0).
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          xmlns:tools="http://schemas.android.com/tools"
           package="com.liskovsoft.smartyoutubetv2.tv">
 
     <application>
@@ -16,5 +23,24 @@
                 <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
             </intent-filter>
         </receiver>
+
+        <!-- Learning challenge before the next video -->
+        <activity
+            android:name="com.liskovsoft.smartyoutubetv2.common.kids.quiz.KidsQuizActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
+
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity" android:screenOrientation="sensorLandscape" tools:replace="android:screenOrientation" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity" android:screenOrientation="sensorLandscape" tools:replace="android:screenOrientation" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity" android:screenOrientation="sensorLandscape" tools:replace="android:screenOrientation" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity" android:screenOrientation="sensorLandscape" tools:replace="android:screenOrientation" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.channeluploads.ChannelUploadsActivity" android:screenOrientation="sensorLandscape" tools:replace="android:screenOrientation" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity" android:screenOrientation="sensorLandscape" tools:replace="android:screenOrientation" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivityOpaque" android:screenOrientation="sensorLandscape" tools:replace="android:screenOrientation" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.signin.SignInActivity" android:screenOrientation="sensorLandscape" tools:replace="android:screenOrientation" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.adddevice.AddDeviceActivity" android:screenOrientation="sensorLandscape" tools:replace="android:screenOrientation" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.webbrowser.WebBrowserActivity" android:screenOrientation="sensorLandscape" tools:replace="android:screenOrientation" />
     </application>
 </manifest>

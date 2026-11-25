@@ -15,6 +15,7 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.kids.quiz.KidsQuiz;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
@@ -380,6 +381,11 @@ public class VideoLoaderController extends BasePlayerController {
 
     private void openVideoInt(Video item) {
         if (item == null) {
+            return;
+        }
+
+        // SmartTubeKids: learning challenge before the next video (autoplay / next / previous)
+        if (item.hasVideo() && KidsQuiz.intercept(getContext(), true, () -> openVideoInt(item))) {
             return;
         }
 

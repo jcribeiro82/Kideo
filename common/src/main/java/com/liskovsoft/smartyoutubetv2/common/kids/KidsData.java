@@ -128,6 +128,109 @@ public class KidsData {
         mPrefs.putInt(KEY_SEARCH, mode);
     }
 
+    // Learning challenge before the next video ("Desafio")
+    public static final int QUIZ_ONLY_AUTOPLAY = 0;
+    public static final String QUIZ_COUNT = "count";
+    public static final String QUIZ_FINGERS = "fingers";
+    public static final String QUIZ_DOMINO = "domino";
+    public static final String QUIZ_NUMBERS = "numbers";
+    public static final String QUIZ_MORE = "more";
+    public static final String QUIZ_LETTERS = "letters";
+    public static final String QUIZ_COLOURS = "colours";
+    public static final String QUIZ_SHAPES = "shapes";
+    public static final String[] QUIZ_CATEGORIES = {QUIZ_COUNT, QUIZ_FINGERS, QUIZ_DOMINO, QUIZ_NUMBERS, QUIZ_MORE,
+            QUIZ_LETTERS, QUIZ_COLOURS, QUIZ_SHAPES};
+
+    public boolean isQuizEnabled() {
+        return mPrefs.getBoolean("kids_quiz", true);
+    }
+
+    public void setQuizEnabled(boolean enabled) {
+        mPrefs.putBoolean("kids_quiz", enabled);
+    }
+
+    /**
+     * Every N videos (1, 2, 3) or {@link #QUIZ_ONLY_AUTOPLAY}
+     */
+    public int getQuizFrequency() {
+        return mPrefs.getInt("kids_quiz_frequency", 2);
+    }
+
+    public void setQuizFrequency(int frequency) {
+        mPrefs.putInt("kids_quiz_frequency", frequency);
+    }
+
+    /**
+     * Biggest number in the questions: 5 (default), 10 or 20
+     */
+    public int getQuizMaxNumber() {
+        return mPrefs.getInt("kids_quiz_max_number", 5);
+    }
+
+    public void setQuizMaxNumber(int max) {
+        mPrefs.putInt("kids_quiz_max_number", max);
+    }
+
+    /**
+     * 'Reverse' questions (given a number, pick the hand/tile/group): off by default
+     */
+    public boolean isQuizReverseEnabled() {
+        return mPrefs.getBoolean("kids_quiz_reverse", false);
+    }
+
+    public void setQuizReverseEnabled(boolean enabled) {
+        mPrefs.putBoolean("kids_quiz_reverse", enabled);
+    }
+
+    public boolean isQuizCategoryEnabled(String category) {
+        // Default: forward counting questions only (count what you see, pick the number)
+        boolean defaultValue = QUIZ_COUNT.equals(category) || QUIZ_FINGERS.equals(category) || QUIZ_DOMINO.equals(category);
+        return mPrefs.getBoolean("kids_quiz_cat_" + category, defaultValue);
+    }
+
+    public void setQuizCategoryEnabled(String category, boolean enabled) {
+        mPrefs.putBoolean("kids_quiz_cat_" + category, enabled);
+    }
+
+    /**
+     * Playful animations (quiz celebration, hints)
+     */
+    public boolean isFunAnimationsEnabled() {
+        return mPrefs.getBoolean("kids_fun_animations", true);
+    }
+
+    public void setFunAnimationsEnabled(boolean enabled) {
+        mPrefs.putBoolean("kids_fun_animations", enabled);
+    }
+
+    /**
+     * Spoken questions (Android text-to-speech, pt-PT voice when available)
+     */
+    public boolean isSpeechEnabled() {
+        return mPrefs.getBoolean("kids_speech", true);
+    }
+
+    public void setSpeechEnabled(boolean enabled) {
+        mPrefs.putBoolean("kids_speech", enabled);
+    }
+
+    /**
+     * Videos started today (shown as a small sticker, no streaks)
+     */
+    public int incVideosToday() {
+        String today = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.ROOT).format(new java.util.Date());
+        int count = today.equals(mPrefs.getString("kids_videos_day", "")) ? mPrefs.getInt("kids_videos_today", 0) : 0;
+        count++;
+        mPrefs.putString("kids_videos_day", today);
+        mPrefs.putInt("kids_videos_today", count);
+        return count;
+    }
+
+    public int getVideosToday() {
+        String today = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.ROOT).format(new java.util.Date());
+        return today.equals(mPrefs.getString("kids_videos_day", "")) ? mPrefs.getInt("kids_videos_today", 0) : 0;
+    }
+
     /**
      * 'Destaques' row at the top of the kids Home
      */

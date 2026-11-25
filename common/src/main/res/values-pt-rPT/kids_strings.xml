@@ -56,4 +56,26 @@
     <string name="kids_highlights_keywords_hint">Palavras do título, separadas por vírgulas (ex.: Spidey, Bluey)</string>
     <string name="kids_back">Voltar</string>
     <string name="kids_loading">A carregar…</string>
+    <string name="kids_fun_animations">Animações divertidas</string>
+    <string name="kids_quiz">Desafio antes do próximo vídeo</string>
+    <string name="kids_quiz_cat_colours">Cores</string>
+    <string name="kids_quiz_cat_count">Contar objetos</string>
+    <string name="kids_quiz_cat_domino">Dominó (bolinhas)</string>
+    <string name="kids_quiz_cat_fingers">Contar dedos</string>
+    <string name="kids_quiz_cat_letters">Letras</string>
+    <string name="kids_quiz_cat_more">Onde há mais?</string>
+    <string name="kids_quiz_cat_numbers">Reconhecer números</string>
+    <string name="kids_quiz_cat_shapes">Formas</string>
+    <string name="kids_quiz_categories">Tipos de perguntas</string>
+    <string name="kids_quiz_desc">Uma pergunta rápida (contar, dedos, dominó…) antes de alguns vídeos. Nunca bloqueia: ao fim de 3 tentativas mostra a resposta.</string>
+    <string name="kids_quiz_difficulty">Dificuldade</string>
+    <string name="kids_quiz_enabled">Desafio ligado</string>
+    <string name="kids_quiz_every_1">Antes de cada vídeo</string>
+    <string name="kids_quiz_every_2">A cada 2 vídeos</string>
+    <string name="kids_quiz_every_3">A cada 3 vídeos</string>
+    <string name="kids_quiz_frequency">Quando</string>
+    <string name="kids_quiz_numbers_up_to">Números até %d</string>
+    <string name="kids_quiz_only_autoplay">Só no vídeo seguinte automático</string>
+    <string name="kids_quiz_reverse">Perguntas ao contrário (dado o número, escolher a imagem)</string>
+    <string name="kids_speech">Ler as perguntas em voz alta (se houver voz pt-PT)</string>
 </resources>
