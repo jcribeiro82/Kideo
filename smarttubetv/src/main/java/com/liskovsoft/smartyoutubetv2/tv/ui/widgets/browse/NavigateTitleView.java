@@ -245,6 +245,18 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
             mKidsGreeting.setShadowLayer(4, 0, 2, 0xAA000000);
             mKidsGreeting.setText(KidsManager.getGreeting(getContext()));
             addView(mKidsGreeting, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT, Gravity.CENTER)); // centred in the bar
+
+            // Big sticker album button (right): the child opens the album without reading
+            android.widget.ImageView album = new android.widget.ImageView(getContext());
+            int albumSize = (int) (52 * getResources().getDisplayMetrics().density);
+            album.setImageDrawable(com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsSectionIcons.drawable(getContext(),
+                    com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsSectionIcons.HIGHLIGHTS, albumSize));
+            album.setContentDescription(getContext().getString(R.string.kids_album));
+            album.setFocusable(false);
+            album.setOnClickListener(v -> com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsStickers.openAlbum(getContext()));
+            LayoutParams albumParams = new LayoutParams(albumSize, albumSize, Gravity.END | Gravity.CENTER_VERTICAL);
+            albumParams.rightMargin = (int) (16 * getResources().getDisplayMetrics().density);
+            addView(album, albumParams);
             for (int id : new int[] {R.id.title_badge, R.id.title_text}) {
                 View view = findViewById(id);
                 if (view != null) {

@@ -23,6 +23,9 @@ public final class KidsQuestion {
     public static final int OPTION_DOMINO = 3;
     public static final int OPTION_OBJECTS = 4; // optionValues = count, optionObject = KidsShapeView type
     public static final int OPTION_SHAPE = 5; // optionValues = KidsShapeView shape type
+    public static final int OPTION_ANIMAL = 6; // optionValues = KidsAnimalView animal
+    public static final int OPTION_SILHOUETTE = 7; // optionValues = KidsShapeView object type, drawn as a black shadow
+    public static final int OPTION_SIZED = 8; // optionObject = KidsShapeView type, optionValues = size in percent
     public int optionObject;
 
     public String prompt;
@@ -88,7 +91,7 @@ public final class KidsQuestion {
             categories.add(KidsData.QUIZ_COUNT);
         }
 
-        int max = Math.max(3, data.getQuizMaxNumber());
+        int max = Math.max(3, data.getQuizEffectiveMax()); // adaptive difficulty (parents can turn it off)
         // 'Reverse' questions (number -> pick the picture) only when enabled or at the highest difficulty
         boolean reverse = data.isQuizReverseEnabled() || max >= 20;
         String category = categories.get(random.nextInt(categories.size()));
@@ -108,6 +111,12 @@ public final class KidsQuestion {
                 return colours(random);
             case KidsData.QUIZ_SHAPES:
                 return shapes(random);
+            case KidsData.QUIZ_ANIMALS:
+                return animals(random);
+            case KidsData.QUIZ_SHADOWS:
+                return shadows(random);
+            case KidsData.QUIZ_SIZES:
+                return sizes(random);
             case KidsData.QUIZ_COUNT:
             default:
                 return count(max, random);
@@ -301,6 +310,79 @@ public final class KidsQuestion {
         q.prompt = "Toca " + SHAPES[picks.get(q.correct)][1];
         q.speech = q.prompt;
         q.clip = "q_toca_" + slug(SHAPES[picks.get(q.correct)][1]);
+        return q;
+    }
+
+    // Animals: name, sound (spoken; pt-PT onomatopoeia), clip slug - same order as KidsAnimalView
+    private static final String[][] ANIMALS = {
+            {"a vaca", "muuu", "vaca"}, {"o gato", "miau", "gato"}, {"o cão", "ão ão", "cao"},
+            {"o pato", "quá quá", "pato"}, {"a ovelha", "mé", "ovelha"}, {"o porco", "óinc óinc", "porco"}};
+
+    /**
+     * "Qual é a vaca?" or "Qual faz muuu?" - three animal pictures
+     */
+    private static KidsQuestion animals(Random random) {
+        List<Integer> picks = distinct(3, 0, KidsAnimalView.COUNT - 1, random);
+        KidsQuestion q = new KidsQuestion();
+        q.optionType = OPTION_ANIMAL;
+        q.correct = random.nextInt(3);
+        for (int i = 0; i < 3; i++) {
+            q.optionValues[i] = picks.get(i);
+            q.optionTexts[i] = ANIMALS[picks.get(i)][0];
+        }
+        String[] animal = ANIMALS[picks.get(q.correct)];
+        if (random.nextBoolean()) {
+            q.prompt = "Qual faz " + animal[1] + "?";
+            q.clip = "q_som_" + animal[2];
+        } else {
+            q.prompt = "Qual é " + animal[0] + "?";
+            q.clip = "q_qual_" + animal[2];
+        }
+        q.speech = q.prompt;
+        return q;
+    }
+
+    /**
+     * "Qual é a sombra?" - a coloured object and three black shadows
+     */
+    private static KidsQuestion shadows(Random random) {
+        List<Integer> picks = distinct(3, 0, OBJECTS.length - 1, random);
+        KidsQuestion q = new KidsQuestion();
+        q.optionType = OPTION_SILHOUETTE;
+        q.correct = random.nextInt(3);
+        for (int i = 0; i < 3; i++) {
+            q.optionValues[i] = picks.get(i);
+            q.optionTexts[i] = OBJECTS[picks.get(i)][1];
+        }
+        q.visual = VISUAL_OBJECTS;
+        q.visualA = 1;
+        q.visualB = picks.get(q.correct);
+        q.prompt = "Qual é a sombra?";
+        q.speech = q.prompt;
+        q.clip = "q_sombra";
+        return q;
+    }
+
+    /**
+     * "Qual é o maior?" / "Qual é o mais pequeno?" - the same object in three sizes
+     */
+    private static KidsQuestion sizes(Random random) {
+        int[] percents = {45, 70, 100};
+        List<Integer> order = distinct(3, 0, 2, random);
+        boolean biggest = random.nextBoolean();
+        KidsQuestion q = new KidsQuestion();
+        q.optionType = OPTION_SIZED;
+        q.optionObject = random.nextInt(OBJECTS.length);
+        for (int i = 0; i < 3; i++) {
+            q.optionValues[i] = percents[order.get(i)];
+            q.optionTexts[i] = String.valueOf(percents[order.get(i)]);
+            if (order.get(i) == (biggest ? 2 : 0)) {
+                q.correct = i;
+            }
+        }
+        q.prompt = biggest ? "Qual é o maior?" : "Qual é o mais pequeno?";
+        q.speech = q.prompt;
+        q.clip = biggest ? "q_maior" : "q_mais_pequeno";
         return q;
     }
 

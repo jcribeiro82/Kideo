@@ -176,3 +176,38 @@ q_toca_no_circulo | Toca no círculo!
 q_toca_no_quadrado | Toca no quadrado!
 q_toca_no_triangulo | Toca no triângulo!
 q_toca_na_estrela | Toca na estrela!
+
+# Linhas do Início (o herói diz o nome da linha)
+row_cancoes | Canções!
+row_desenhos | Desenhos animados!
+row_sem_palavras | Sem palavras!
+row_historias | Histórias!
+row_teatro | Teatro!
+row_concertos | Concertos!
+row_natureza | Natureza e ciência!
+row_aprender | Vamos aprender!
+row_mexer | Vamos mexer!
+row_destaques | Destaques!
+row_favoritos | Os teus favoritos!
+row_mais | Mais vídeos!
+
+# Desafios: animais, sombras e tamanhos
+q_qual_vaca | Qual é a vaca?
+q_qual_gato | Qual é o gato?
+q_qual_cao | Qual é o cão?
+q_qual_pato | Qual é o pato?
+q_qual_ovelha | Qual é a ovelha?
+q_qual_porco | Qual é o porco?
+q_som_vaca | Qual faz muuu?
+q_som_gato | Qual faz miau?
+q_som_cao | Qual faz ão ão?
+q_som_pato | Qual faz quá quá?
+q_som_ovelha | Qual faz mé?
+q_som_porco | Qual faz óinc óinc?
+q_sombra | Qual é a sombra?
+q_maior | Qual é o maior?
+q_mais_pequeno | Qual é o mais pequeno?
+
+# Hora de dormir e álbum
+calm_time | Está quase na hora de dormir! Agora só vídeos calminhos! | Está quase na hora de dormir {nome}! Agora só vídeos calminhos!
+album | O teu álbum de autocolantes! | O teu álbum de autocolantes {nome}!

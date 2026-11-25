@@ -182,6 +182,15 @@ public class KidsQuizActivity extends Activity {
             case KidsQuestion.OPTION_SHAPE:
                 content = new KidsShapeView(this, mQuestion.optionValues[i], 1);
                 break;
+            case KidsQuestion.OPTION_ANIMAL:
+                content = new KidsAnimalView(this, mQuestion.optionValues[i]);
+                break;
+            case KidsQuestion.OPTION_SILHOUETTE:
+                content = new KidsShapeView(this, mQuestion.optionValues[i], 1).setSilhouette(true);
+                break;
+            case KidsQuestion.OPTION_SIZED:
+                content = new KidsShapeView(this, mQuestion.optionObject, 1).setObjectScale(mQuestion.optionValues[i] / 100f);
+                break;
             case KidsQuestion.OPTION_TEXT:
             default:
                 boolean longText = mQuestion.optionTexts[i].length() > 3;
@@ -252,7 +261,8 @@ public class KidsQuizActivity extends Activity {
      * Counting questions: the hero points at each object in turn while the voice counts
      */
     private boolean canCountTogether() {
-        return mCountView != null && mQuestion.visualA >= 1 && mQuestion.visualA <= 20;
+        return mCountView != null && mQuestion.clip != null && mQuestion.clip.startsWith("q_quantos_")
+                && mQuestion.visualA >= 1 && mQuestion.visualA <= 20;
     }
 
     private void addCountTogether(KidsScript script) {
@@ -301,6 +311,7 @@ public class KidsQuizActivity extends Activity {
 
         if (mTries >= 3) { // never block: show the answer and continue
             mDone = true;
+            mData.onQuizResult(false); // adaptive difficulty: a missed question
             mButtons[mQuestion.correct].setBackground(rounded(YELLOW, dp(24)));
             mFeedback.setText("É este!");
             mScript.say("É este!", "r_e_este", () -> mHero.pointAt(mButtons[mQuestion.correct]), 1_800)
@@ -329,6 +340,9 @@ public class KidsQuizActivity extends Activity {
 
     private void celebrate() {
         KidsSfx.play(this, KidsSfx.CORRECT);
+        if (mTries == 0) {
+            mData.onQuizResult(true); // adaptive difficulty: right on the first try
+        }
         mButtons[mQuestion.correct].setBackground(rounded(YELLOW, dp(24)));
         sLastPraise = pick(PRAISE.length, sLastPraise);
         String praise = KidsManager.withName(this, PRAISE[sLastPraise]);
@@ -341,11 +355,34 @@ public class KidsQuizActivity extends Activity {
             delay = 2_600;
         }
 
+        // A new sticker for the album flies in (one per completed challenge)
+        int sticker = com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsStickers.earn(this);
+        if (sticker >= 0) {
+            showNewSticker(sticker);
+            delay = Math.max(delay, 2_200);
+        }
+
         // The hero jumps and cheers while the voice praises; the video starts after the praise
         mScript = new KidsScript(mVoice, mHero);
         mScript.say(praise, "p_praise_" + (sLastPraise + 1), () -> mHero.play(KidsHeroRig.CHEER), delay)
                 .onFinished(this::finishPassed)
                 .start();
+    }
+
+    private void showNewSticker(int index) {
+        ViewGroup content = findViewById(android.R.id.content);
+        if (content == null) {
+            return;
+        }
+        int size = (int) (getResources().getDisplayMetrics().heightPixels * 0.34f);
+        View sticker = com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsStickers.create(this, index, true);
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(size, size, Gravity.CENTER);
+        content.addView(sticker, params);
+        sticker.setScaleX(0);
+        sticker.setScaleY(0);
+        sticker.setRotation(-30);
+        sticker.animate().scaleX(1).scaleY(1).rotation(0).setStartDelay(500).setDuration(450).start();
+        KidsSfx.play(this, KidsSfx.CONFETTI);
     }
 
     private static final String[] NUMBER_WORDS = {"Zero!", "Um!", "Dois!", "Três!", "Quatro!", "Cinco!", "Seis!", "Sete!",

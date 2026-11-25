@@ -151,4 +151,11 @@
     <string name="kids_count_together">Let\'s count together!</string>
     <string name="kids_quiz_demo">The hero counts first (counting questions)</string>
     <string name="kids_fast_start">Fast start (direct-URL client, prefetch next videos)</string>
+    <string name="kids_quiz_cat_animals">Animals (picture and sound)</string>
+    <string name="kids_quiz_cat_shadows">Shadows</string>
+    <string name="kids_quiz_cat_sizes">Biggest and smallest</string>
+    <string name="kids_quiz_adaptive">Automatic difficulty (up after 5 right in a row, down after misses)</string>
+    <string name="kids_calm_time">It\'s nearly bedtime! Only calm videos now!</string>
+    <string name="kids_album">Your sticker album!</string>
+    <string name="kids_album_reset">Restart the sticker album (%d)</string>
 </resources>

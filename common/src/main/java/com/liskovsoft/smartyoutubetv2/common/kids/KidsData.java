@@ -355,8 +355,11 @@ public class KidsData {
     public static final String QUIZ_LETTERS = "letters";
     public static final String QUIZ_COLOURS = "colours";
     public static final String QUIZ_SHAPES = "shapes";
+    public static final String QUIZ_ANIMALS = "animals";
+    public static final String QUIZ_SHADOWS = "shadows";
+    public static final String QUIZ_SIZES = "sizes";
     public static final String[] QUIZ_CATEGORIES = {QUIZ_COUNT, QUIZ_FINGERS, QUIZ_DOMINO, QUIZ_NUMBERS, QUIZ_MORE,
-            QUIZ_LETTERS, QUIZ_COLOURS, QUIZ_SHAPES};
+            QUIZ_LETTERS, QUIZ_COLOURS, QUIZ_SHAPES, QUIZ_ANIMALS, QUIZ_SHADOWS, QUIZ_SIZES};
 
     public boolean isQuizEnabled() {
         return mPrefs.getBoolean("kids_quiz", true);
@@ -411,9 +414,71 @@ public class KidsData {
         mPrefs.putBoolean("kids_quiz_demo", enabled);
     }
 
+    /**
+     * Adaptive difficulty: the biggest number moves up after 5 right answers in a row (first try) and down after
+     * 2 missed questions in a row, between 3 and the parent's maximum. On by default.
+     */
+    public boolean isQuizAdaptive() {
+        return mPrefs.getBoolean("kids_quiz_adaptive", true);
+    }
+
+    public void setQuizAdaptive(boolean adaptive) {
+        mPrefs.putBoolean("kids_quiz_adaptive", adaptive);
+    }
+
+    private static final int[] QUIZ_LEVELS = {3, 5, 10, 20};
+
+    /**
+     * The biggest number used now (the parent's maximum, or the adaptive level)
+     */
+    public int getQuizEffectiveMax() {
+        int parentMax = getQuizMaxNumber();
+        if (!isQuizAdaptive()) {
+            return parentMax;
+        }
+        int level = Math.min(mPrefs.getInt("kids_quiz_level", Math.min(5, parentMax)), parentMax);
+        return Math.max(3, level);
+    }
+
+    /**
+     * @param firstTry right on the first try; {@code false} = a missed question (answer shown or several tries)
+     */
+    public void onQuizResult(boolean firstTry) {
+        if (!isQuizAdaptive()) {
+            return;
+        }
+        int streak = mPrefs.getInt("kids_quiz_streak", 0);
+        int misses = mPrefs.getInt("kids_quiz_misses", 0);
+        int level = getQuizEffectiveMax();
+        if (firstTry) {
+            streak++;
+            misses = 0;
+        } else {
+            misses++;
+            streak = 0;
+        }
+        int index = 0;
+        for (int i = 0; i < QUIZ_LEVELS.length; i++) {
+            if (QUIZ_LEVELS[i] <= level) {
+                index = i;
+            }
+        }
+        if (streak >= 5 && index + 1 < QUIZ_LEVELS.length && QUIZ_LEVELS[index + 1] <= getQuizMaxNumber()) {
+            level = QUIZ_LEVELS[index + 1];
+            streak = 0;
+        } else if (misses >= 2 && index > 0) {
+            level = QUIZ_LEVELS[index - 1];
+            misses = 0;
+        }
+        mPrefs.putInt("kids_quiz_streak", streak);
+        mPrefs.putInt("kids_quiz_misses", misses);
+        mPrefs.putInt("kids_quiz_level", level);
+    }
+
     public boolean isQuizCategoryEnabled(String category) {
         // Default: forward counting questions only (count what you see, pick the number)
-        boolean defaultValue = QUIZ_COUNT.equals(category) || QUIZ_FINGERS.equals(category) || QUIZ_DOMINO.equals(category);
+        boolean defaultValue = QUIZ_COUNT.equals(category) || QUIZ_FINGERS.equals(category) || QUIZ_DOMINO.equals(category)
+                || QUIZ_ANIMALS.equals(category) || QUIZ_SHADOWS.equals(category) || QUIZ_SIZES.equals(category); // no reading needed
         return mPrefs.getBoolean("kids_quiz_cat_" + category, defaultValue);
     }
 

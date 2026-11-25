@@ -29,6 +29,30 @@ public class KidsShapeView extends View {
     private final int mType;
     private final int mCount;
     private int mHighlight = -1;
+    private float mScale = 1;
+    private boolean mSilhouette;
+
+    /**
+     * Only the shadow (black), for "Qual é a sombra?"
+     */
+    public KidsShapeView setSilhouette(boolean silhouette) {
+        mSilhouette = silhouette;
+        android.graphics.ColorFilter filter = silhouette ?
+                new android.graphics.PorterDuffColorFilter(0xFF212121, android.graphics.PorterDuff.Mode.SRC_IN) : null;
+        mFill.setColorFilter(filter);
+        mStroke.setColorFilter(filter);
+        invalidate();
+        return this;
+    }
+
+    /**
+     * Object size (1 = full), for "Qual é o maior?"
+     */
+    public KidsShapeView setObjectScale(float scale) {
+        mScale = scale;
+        invalidate();
+        return this;
+    }
 
     public KidsShapeView(Context context, int type, int count) {
         super(context);
@@ -46,7 +70,7 @@ public class KidsShapeView extends View {
         int columns = Math.min(5, mCount);
         int rows = (mCount + 4) / 5;
         float cell = Math.min(getWidth() / (float) columns, getHeight() / (float) rows);
-        float size = cell * 0.8f;
+        float size = cell * 0.8f * mScale;
         float left = (getWidth() - columns * cell) / 2;
         float top = (getHeight() - rows * cell) / 2;
         mStroke.setStrokeWidth(Math.max(2, size / 30));

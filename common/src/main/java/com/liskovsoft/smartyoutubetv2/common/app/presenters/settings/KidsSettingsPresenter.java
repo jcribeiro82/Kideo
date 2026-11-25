@@ -446,13 +446,16 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
             List<OptionItem> categories = new ArrayList<>();
             int[] names = {R.string.kids_quiz_cat_count, R.string.kids_quiz_cat_fingers, R.string.kids_quiz_cat_domino,
                     R.string.kids_quiz_cat_numbers, R.string.kids_quiz_cat_more, R.string.kids_quiz_cat_letters,
-                    R.string.kids_quiz_cat_colours, R.string.kids_quiz_cat_shapes};
+                    R.string.kids_quiz_cat_colours, R.string.kids_quiz_cat_shapes, R.string.kids_quiz_cat_animals,
+                    R.string.kids_quiz_cat_shadows, R.string.kids_quiz_cat_sizes};
             for (int i = 0; i < KidsData.QUIZ_CATEGORIES.length; i++) {
                 String category = KidsData.QUIZ_CATEGORIES[i];
                 categories.add(UiOptionItem.from(getContext().getString(names[i]),
                         option -> mKidsData.setQuizCategoryEnabled(category, option.isSelected()),
                         mKidsData.isQuizCategoryEnabled(category)));
             }
+            categories.add(UiOptionItem.from(getContext().getString(R.string.kids_quiz_adaptive),
+                    option -> mKidsData.setQuizAdaptive(option.isSelected()), mKidsData.isQuizAdaptive()));
             categories.add(UiOptionItem.from(getContext().getString(R.string.kids_quiz_demo),
                     option -> mKidsData.setQuizDemoEnabled(option.isSelected()), mKidsData.isQuizDemoEnabled()));
             categories.add(UiOptionItem.from(getContext().getString(R.string.kids_quiz_reverse),
@@ -488,6 +491,12 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
                     KidsFavorites.getCount(getContext())), option -> {
                 KidsFavorites.clear(getContext());
                 MessageHelpers.showMessage(getContext(), R.string.kids_favorites_cleared);
+                dialog.closeDialog();
+            }));
+
+            dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_album_reset,
+                    com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsStickers.getCount(getContext())), option -> {
+                com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsStickers.clear(getContext());
                 dialog.closeDialog();
             }));
 
