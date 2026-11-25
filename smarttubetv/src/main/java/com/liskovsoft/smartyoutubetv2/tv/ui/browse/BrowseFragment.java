@@ -119,6 +119,16 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                 params.height = barHeight;
                 titleView.setLayoutParams(params);
             }
+            int gap = (int) (4 * getResources().getDisplayMetrics().density);
+            titleView.setPadding(titleView.getPaddingLeft(), gap, titleView.getPaddingRight(), gap); // everything inside the bar
+            View badge = titleView.findViewById(R.id.title_badge);
+            if (badge != null && badge.getLayoutParams() != null) { // logo (long-press target) fits the bar
+                badge.getLayoutParams().height = barHeight - 2 * gap;
+                if (badge instanceof android.widget.ImageView) {
+                    ((android.widget.ImageView) badge).setAdjustViewBounds(true);
+                    ((android.widget.ImageView) badge).setScaleType(android.widget.ImageView.ScaleType.FIT_START);
+                }
+            }
             titleView.setBackgroundColor(0xFF0D3C8C); // kids blue, opaque
             titleView.bringToFront();
             if (android.os.Build.VERSION.SDK_INT >= 21) {

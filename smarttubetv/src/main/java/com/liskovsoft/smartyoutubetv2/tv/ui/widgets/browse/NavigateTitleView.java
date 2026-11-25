@@ -234,12 +234,16 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
             // Persistent greeting at the top of the Home ('Boa tarde, José!')
             mKidsGreeting = new TextView(getContext());
-            mKidsGreeting.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30);
+            mKidsGreeting.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
+            mKidsGreeting.setSingleLine(true);
+            mKidsGreeting.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            mKidsGreeting.setGravity(Gravity.CENTER);
+            mKidsGreeting.setIncludeFontPadding(false);
             mKidsGreeting.setTypeface(Typeface.DEFAULT_BOLD);
             mKidsGreeting.setTextColor(0xFFFFD54F);
             mKidsGreeting.setShadowLayer(4, 0, 2, 0xAA000000);
             mKidsGreeting.setText(KidsManager.getGreeting(getContext()));
-            addView(mKidsGreeting, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+            addView(mKidsGreeting, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT, Gravity.CENTER)); // centred in the bar
             for (int id : new int[] {R.id.title_badge, R.id.title_text}) {
                 View view = findViewById(id);
                 if (view != null) {
