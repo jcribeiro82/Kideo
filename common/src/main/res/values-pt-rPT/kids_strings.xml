@@ -4,7 +4,7 @@
     <string name="kids_settings_title">SmartTube Kids (pais)</string>
     <string name="kids_create_pin">Criar PIN dos pais (mínimo 4 dígitos)</string>
     <string name="kids_enter_pin">PIN dos pais</string>
-    <string name="kids_video_not_allowed">Este vídeo não está na tua lista 🙂 Pede a um adulto.</string>
+    <string name="kids_video_not_allowed">Este vídeo não está na tua lista! Pede a um adulto.</string>
     <string name="kids_channel_not_allowed">Este canal não é permitido</string>
     <string name="kids_allow_channel">Permitir este canal (pais)</string>
     <string name="kids_disallow_channel">Retirar canal dos permitidos (pais)</string>
@@ -50,7 +50,7 @@
     <string name="kids_device_owner_clear_error">Não foi possível remover o device owner</string>
     <string name="kids_color_scheme">SmartTube Kids</string>
     <string name="kids_parent_settings_hint">Pais: toque longo no logótipo para abrir as definições</string>
-    <string name="kids_highlights">⭐ Destaques</string>
+    <string name="kids_highlights">Destaques</string>
     <string name="kids_highlights_enabled">Linha Destaques no topo do Início</string>
     <string name="kids_highlights_keywords">Palavras-chave dos destaques: %s</string>
     <string name="kids_highlights_keywords_hint">Palavras do título, separadas por vírgulas (ex.: Spidey, Bluey)</string>
@@ -78,18 +78,18 @@
     <string name="kids_quiz_only_autoplay">Só no vídeo seguinte automático</string>
     <string name="kids_quiz_reverse">Perguntas ao contrário (dado o número, escolher a imagem)</string>
     <string name="kids_speech">Ler as perguntas em voz alta (se houver voz pt-PT)</string>
-    <string name="kids_hello">Olá, {name}! Eu sou o {hero} 👋</string>
+    <string name="kids_hello">Olá, {name}! Eu sou o {hero}!</string>
     <string name="kids_hero_name">Nome do herói: %s</string>
     <string name="kids_hero_name_hint">Nome do herói (escolhido por si)</string>
     <string name="kids_time_warning">Mais 5 minutos, {name}!</string>
-    <string name="kids_time_over">Por hoje chega, {name}! Até amanhã 👋</string>
+    <string name="kids_time_over">Por hoje chega, {name}! Até amanhã!</string>
     <string name="kids_time_over_sub">Vamos brincar lá fora?</string>
-    <string name="kids_break_title">Hora de uma pausa, {name}! 🙆</string>
+    <string name="kids_break_title">Hora de uma pausa, {name}!</string>
     <string name="kids_move_stretch">Estica os braços!</string>
     <string name="kids_move_jump">Salta!</string>
     <string name="kids_move_toes">Toca nos pés!</string>
     <string name="kids_move_turn">Dá uma volta!</string>
-    <string name="kids_parents_button">Pais 🔒</string>
+    <string name="kids_parents_button">Pais</string>
     <string name="kids_time">Tempo de ecrã</string>
     <string name="kids_time_add_15">+15 minutos</string>
     <string name="kids_time_add_30">+30 minutos</string>
@@ -116,4 +116,7 @@
     <string name="kids_voice_import">Importar pack de voz (Download/voz.zip ou Download/voz/)</string>
     <string name="kids_voice_import_ok">Frases de voz importadas: %d</string>
     <string name="kids_voice_import_missing">Não encontrei Download/voz.zip nem Download/voz/</string>
+    <string name="kids_greet_morning">Bom dia, {name}!</string>
+    <string name="kids_greet_afternoon">Boa tarde, {name}!</string>
+    <string name="kids_greet_night">Boa noite, {name}!</string>
 </resources>

@@ -78,6 +78,11 @@
         <item name="android:colorAccent" tools:targetApi="21">@color/kids_red</item>
     </style>
 
+    <!-- First frame on a cold start (starting window): branded splash instead of an empty dark window -->
+    <style name="App.Theme.Kids.Launch" parent="App.Theme.Kids.Browse">
+        <item name="android:windowBackground">@drawable/kids_splash</item>
+    </style>
+
     <style name="App.Theme.Kids.Preferences" parent="App.Theme.Leanback.Preferences">
         <item name="android:colorPrimary" tools:targetApi="21">@color/kids_blue_dark</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/kids_red</item>

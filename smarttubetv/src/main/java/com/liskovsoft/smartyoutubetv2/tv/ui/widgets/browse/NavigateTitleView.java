@@ -6,6 +6,9 @@ import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.graphics.Typeface;
 import android.view.View;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
@@ -57,6 +60,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     private SearchOrbView mLanguageView;
     private SearchOrbView mExitPip;
     private TextView mPipTitle;
+    private TextView mKidsGreeting;
     private int mSearchVisibility = View.INVISIBLE;
     private int mBrandingVisibility = View.INVISIBLE;
     private DateTimeView mGlobalClock;
@@ -227,6 +231,15 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
                 return true;
             };
             setOnLongClickListener(openParentSettings);
+
+            // Persistent greeting at the top of the Home ('Boa tarde, José!')
+            mKidsGreeting = new TextView(getContext());
+            mKidsGreeting.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30);
+            mKidsGreeting.setTypeface(Typeface.DEFAULT_BOLD);
+            mKidsGreeting.setTextColor(0xFFFFD54F);
+            mKidsGreeting.setShadowLayer(4, 0, 2, 0xAA000000);
+            mKidsGreeting.setText(KidsManager.getGreeting(getContext()));
+            addView(mKidsGreeting, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER));
             for (int id : new int[] {R.id.title_badge, R.id.title_text}) {
                 View view = findViewById(id);
                 if (view != null) {
@@ -260,6 +273,10 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     @Override
     protected void onVisibilityChanged(@NonNull View changedView, int visibility) {
         super.onVisibilityChanged(changedView, visibility);
+
+        if (visibility == View.VISIBLE && mKidsGreeting != null) { // SmartTubeKids: the greeting follows the time of day
+            mKidsGreeting.setText(KidsManager.getGreeting(getContext()));
+        }
 
         if (visibility == View.VISIBLE) { // scroll grid up, scroll grid down
             applyPipParameters();

@@ -10,7 +10,9 @@
           xmlns:tools="http://schemas.android.com/tools"
           package="com.liskovsoft.smartyoutubetv2.tv">
 
-    <application>
+    <application
+        android:theme="@style/App.Theme.Kids.Launch"
+        tools:replace="android:theme">
         <!-- Optional device owner for the locked mode (lock task whitelist). See README_KIDS.md -->
         <receiver
             android:name="com.liskovsoft.smartyoutubetv2.common.kids.KidsDeviceAdminReceiver"

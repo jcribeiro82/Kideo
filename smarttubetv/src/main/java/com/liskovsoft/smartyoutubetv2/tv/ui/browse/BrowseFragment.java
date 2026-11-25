@@ -15,6 +15,8 @@ import androidx.fragment.app.FragmentTransaction;
 import androidx.leanback.app.BrowseSupportFragment;
 import androidx.leanback.app.HeadersSupportFragment;
 import androidx.leanback.widget.ArrayObjectAdapter;
+import androidx.leanback.widget.TitleViewAdapter;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import androidx.leanback.widget.HeaderItem;
 import androidx.leanback.widget.ListRowPresenter;
 import androidx.leanback.widget.PageRow;
@@ -178,6 +180,19 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         // This Adapter is used to render the MainFragment sidebar labels.
         mSectionRowAdapter = new ArrayObjectAdapter(new ListRowPresenter());
         setAdapter(mSectionRowAdapter);
+    }
+
+    /**
+     * SmartTubeKids: the top bar (greeting, logo with the parent long-press) stays visible while scrolling
+     */
+    @Override
+    public void showTitle(boolean show) {
+        super.showTitle(show || KidsManager.isKidsUiEnabled());
+    }
+
+    @Override
+    public void showTitle(int flags) {
+        super.showTitle(KidsManager.isKidsUiEnabled() ? TitleViewAdapter.FULL_VIEW_VISIBLE : flags);
     }
 
     private void setupUi() {

@@ -16,10 +16,14 @@ public final class KidsQuestion {
     public static final int VISUAL_HAND = 2;
     public static final int VISUAL_DOMINO_HALF = 3;
     public static final int VISUAL_DOMINO_TILE = 4;
+    public static final int VISUAL_OBJECTS = 5; // visualA = count, visualB = KidsShapeView type
     public static final int OPTION_TEXT = 0;
     public static final int OPTION_COLOR = 1;
     public static final int OPTION_HAND = 2;
     public static final int OPTION_DOMINO = 3;
+    public static final int OPTION_OBJECTS = 4; // optionValues = count, optionObject = KidsShapeView type
+    public static final int OPTION_SHAPE = 5; // optionValues = KidsShapeView shape type
+    public int optionObject;
 
     public String prompt;
     public String speech;
@@ -117,18 +121,21 @@ public final class KidsQuestion {
         q.prompt = object[2] + " " + object[1] + " há?";
         q.speech = q.prompt;
         q.clip = "q_quantos_" + object[3];
-        q.visual = VISUAL_TEXT;
-        StringBuilder text = new StringBuilder();
-        for (int i = 0; i < n; i++) {
-            if (i > 0) {
-                text.append(i % 5 == 0 ? "\n" : " ");
-            }
-            text.append(object[0]);
-        }
-        q.visualText = text.toString();
+        q.visual = VISUAL_OBJECTS;
+        q.visualA = n;
+        q.visualB = objectType(object);
         q.numberOptions(n, 1, max, random);
         q.reinforceFingers = n <= 10 ? n : -1;
         return q;
+    }
+
+    private static int objectType(String[] object) {
+        for (int i = 0; i < OBJECTS.length; i++) {
+            if (OBJECTS[i] == object) {
+                return i; // same order as KidsShapeView APPLE..CAR
+            }
+        }
+        return KidsShapeView.APPLE;
     }
 
     private static KidsQuestion fingers(int max, Random random) {
@@ -212,13 +219,11 @@ public final class KidsQuestion {
         q.prompt = "Onde há mais " + object[1] + "?";
         q.speech = q.prompt;
         q.clip = "q_onde_ha_mais_" + object[3];
+        q.optionType = OPTION_OBJECTS;
+        q.optionObject = objectType(object);
         int best = 0;
         for (int i = 0; i < 3; i++) {
-            StringBuilder text = new StringBuilder();
-            for (int j = 0; j < counts.get(i); j++) {
-                text.append(object[0]);
-            }
-            q.optionTexts[i] = text.toString();
+            q.optionTexts[i] = String.valueOf(counts.get(i));
             q.optionValues[i] = counts.get(i);
             if (counts.get(i) > counts.get(best)) {
                 best = i;
@@ -250,7 +255,7 @@ public final class KidsQuestion {
         q.speech = q.prompt;
         q.clip = "q_comeca_" + slug(word[1]);
         q.visual = VISUAL_TEXT;
-        q.visualText = word[0];
+        q.visualText = "_" + word[1].substring(1).toUpperCase(); // first letter hidden
         List<Character> letters = new ArrayList<>();
         letters.add(first);
         while (letters.size() < 3) {
@@ -288,8 +293,10 @@ public final class KidsQuestion {
         List<Integer> picks = distinct(3, 0, SHAPES.length - 1, random);
         KidsQuestion q = new KidsQuestion();
         q.correct = random.nextInt(3);
+        q.optionType = OPTION_SHAPE;
         for (int i = 0; i < 3; i++) {
-            q.optionTexts[i] = SHAPES[picks.get(i)][0];
+            q.optionTexts[i] = SHAPES[picks.get(i)][1];
+            q.optionValues[i] = KidsShapeView.SHAPE_CIRCLE + picks.get(i); // circle, square, triangle, star
         }
         q.prompt = "Toca " + SHAPES[picks.get(q.correct)][1];
         q.speech = q.prompt;

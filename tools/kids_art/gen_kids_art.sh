@@ -214,6 +214,17 @@ EOF
     echo '</vector>'
 } > $R/drawable/kids_hero.xml
 
+# Launch screen (first frame on a cold start): web background + the mark + PT-PT, landscape 16:10
+{
+    header 640 400
+    echo '    <path android:pathData="M0,0h640v400h-640z" android:fillColor="#0D3C8C" />'
+    web 640 0 0.28 0.9 4.2
+    web 0 400 0.22 1.5 2.0
+    mark 320 185 105
+    text "$PTPT" 262 318 3.3 '#FFFFFF' '#0D47A1' 0.6
+    echo '</vector>'
+} > $R/drawable/kids_splash.xml
+
 # Adaptive icon wrappers (API 26+)
 for name in app_icon app_icon_alt; do
     {

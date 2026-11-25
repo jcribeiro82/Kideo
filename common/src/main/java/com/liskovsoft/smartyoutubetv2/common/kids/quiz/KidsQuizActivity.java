@@ -108,7 +108,7 @@ public class KidsQuizActivity extends Activity {
         prompt.setPadding(dp(16), 0, dp(16), 0);
         top.addView(prompt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
-        TextView sticker = text("⭐ " + mData.getVideosToday(), 22, YELLOW);
+        TextView sticker = text("Vídeos hoje: " + mData.getVideosToday(), 20, YELLOW);
         top.addView(sticker, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // Middle: what to count / look at
@@ -164,6 +164,12 @@ public class KidsQuizActivity extends Activity {
             case KidsQuestion.OPTION_DOMINO:
                 content = new KidsDominoView(this, mQuestion.optionValues[i], -1);
                 break;
+            case KidsQuestion.OPTION_OBJECTS:
+                content = new KidsShapeView(this, mQuestion.optionObject, mQuestion.optionValues[i]);
+                break;
+            case KidsQuestion.OPTION_SHAPE:
+                content = new KidsShapeView(this, mQuestion.optionValues[i], 1);
+                break;
             case KidsQuestion.OPTION_TEXT:
             default:
                 boolean longText = mQuestion.optionTexts[i].length() > 3;
@@ -199,6 +205,9 @@ public class KidsQuizActivity extends Activity {
                 case KidsQuestion.VISUAL_HAND:
                     view = new KidsHandView(this, mQuestion.visualA);
                     break;
+                case KidsQuestion.VISUAL_OBJECTS:
+                    view = new KidsShapeView(this, mQuestion.visualB, mQuestion.visualA);
+                    break;
                 case KidsQuestion.VISUAL_DOMINO_HALF:
                     view = new KidsDominoView(this, mQuestion.visualA, -1);
                     break;
@@ -230,7 +239,7 @@ public class KidsQuizActivity extends Activity {
         if (mTries >= 3) { // never block: show the answer and continue
             mDone = true;
             mButtons[mQuestion.correct].setBackground(rounded(YELLOW, dp(24)));
-            mFeedback.setText("É este! ⭐");
+            mFeedback.setText("É este!");
             mVoice.say("É este!", "r_e_este");
             mHandler.postDelayed(this::finishPassed, 2_000);
             return;
@@ -249,7 +258,7 @@ public class KidsQuizActivity extends Activity {
         mButtons[mQuestion.correct].setBackground(rounded(YELLOW, dp(24)));
         sLastPraise = pick(PRAISE.length, sLastPraise);
         String praise = KidsManager.withName(this, PRAISE[sLastPraise]);
-        mFeedback.setText(praise + " ⭐⭐⭐");
+        mFeedback.setText(praise);
         mVoice.say(praise, "p_praise_" + (sLastPraise + 1));
 
         if (mData.isFunAnimationsEnabled()) {
