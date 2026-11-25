@@ -357,6 +357,9 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
         @Override
         public void onItemSelected(Presenter.ViewHolder itemViewHolder, Object item,
                                    RowPresenter.ViewHolder rowViewHolder, Row row) {
+            if (row != null && row.getHeaderItem() != null && getContext() != null) { // SmartTubeKids: the hero names the row
+                com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsSectionIcons.onRowSelected(getContext(), row.getHeaderItem().getName(), false);
+            }
             if (item instanceof Video) {
                 mBackgroundManager.setBackgroundFrom((Video) item);
 
