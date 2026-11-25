@@ -363,7 +363,10 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
             AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
 
             dialog.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.kids_video_cache_enabled),
-                    option -> mKidsData.setVideoCacheEnabled(option.isSelected()), mKidsData.isVideoCacheEnabled()));
+                    option -> {
+                        mKidsData.setVideoCacheEnabled(option.isSelected());
+                        KidsVideoCache.applyClientOption(getContext());
+                    }, mKidsData.isVideoCacheEnabled()));
 
             List<OptionItem> sizes = new ArrayList<>();
             for (int mb : new int[] {512, 1024, 1536, 2048, 3072, 4096}) {

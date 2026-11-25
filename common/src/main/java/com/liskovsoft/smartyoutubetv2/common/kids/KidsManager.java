@@ -158,6 +158,7 @@ public final class KidsManager {
 
         KidsPerf.onAppStart(context);
         registerConnectivityReceiver(context);
+        KidsVideoCache.applyClientOption(context);
         File thumbnailCache = new File(context.getCacheDir(), THUMBNAIL_CACHE_DIR);
         Schedulers.io().scheduleDirect(() ->
                 KidsPerf.log("thumbnail disk cache: %d KB", KidsPerf.dirSize(thumbnailCache) / 1024));

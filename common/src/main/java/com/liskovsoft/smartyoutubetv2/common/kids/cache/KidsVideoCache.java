@@ -16,6 +16,7 @@ import com.google.android.exoplayer2.upstream.cache.CacheSpan;
 import com.google.android.exoplayer2.upstream.cache.ContentMetadata;
 import com.google.android.exoplayer2.upstream.cache.SimpleCache;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
+import com.liskovsoft.youtubeapi.service.UrlFormatsOption;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsContentFilter;
@@ -68,6 +69,20 @@ public final class KidsVideoCache {
         }
         KidsData data = KidsData.instance(context);
         return data.isKidsBuild() && data.isVideoCacheEnabled();
+    }
+
+    /**
+     * With the cache on, the player data is first requested from a client with direct per-format URLs
+     * (cacheable DASH instead of SABR); the normal client chain is the fallback. Call at start and on toggle.
+     */
+    public static void applyClientOption(Context context) {
+        boolean enabled = isEnabled(context);
+        UrlFormatsOption.setEnabled(enabled);
+        UrlFormatsOption.setListener(enabled ? (client, hasUrls, ms) -> {
+            KidsPerf.log("video cache: player data from %s: %s (%d ms)", client,
+                    hasUrls ? "direct URLs" : "no URLs, normal clients", ms);
+            return kotlin.Unit.INSTANCE;
+        } : null);
     }
 
     public static void setCurrentVideo(@Nullable String videoId) {
