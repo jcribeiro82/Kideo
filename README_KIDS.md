@@ -1,4 +1,4 @@
-# SmartTube Kids
+# SmartTube Kids PT-PT
 
 Versão do [SmartTube](https://github.com/yuliskov/SmartTube) pensada para uma criança portuguesa. Os vídeos vêm só de canais aprovados pelos pais, e existe um filtro de idioma (pt-PT por omissão).
 Foi pensada para equipamentos modestos, como o Alcatel Pixi 3 (10): Android 5.0.1, armeabi-v7a, 1 GB de RAM e sem Google Play Services.
@@ -40,6 +40,11 @@ Foi pensada para equipamentos modestos, como o Alcatel Pixi 3 (10): Android 5.0.
   - Cartões maiores, só com miniatura e título.
   - Início com **uma linha por canal permitido**.
   - Sem botão de conta nem secção de Definições visível. Os pais entram com um **toque longo no logótipo/título** e o PIN.
+- **Destaques**: no topo do Início aparece uma linha "Destaques" com os vídeos dos canais permitidos cujo título contém palavras escolhidas pelos pais (por omissão "Spidey"), dos mais recentes para os mais antigos. A linha liga-se/desliga-se e as palavras-chave editam-se nas definições dos pais.
+- **Cache**:
+  - As miniaturas ficam guardadas em disco (até 150 MB), também no Android 5. No SmartTube normal, no Android 5 não há cache em disco e o limite é de 10 MB.
+  - As listas do Início (RSS de cada canal) ficam em memória durante 45 minutos.
+- **Diagnóstico**: cada decisão do filtro na reprodução fica registada no logcat com a etiqueta `KidsFilter` (`adb logcat -s KidsFilter`).
 - **Lista inicial de canais**: os canais ativos de `allowlist/pt-PT.txt` vêm incluídos na app. Em cada atualização, só são acrescentados os canais novos da lista; um canal que os pais tenham retirado nunca volta a ser adicionado.
 
 ### Tema e ilustrações

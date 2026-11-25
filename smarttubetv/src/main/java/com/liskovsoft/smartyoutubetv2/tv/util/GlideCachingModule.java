@@ -14,6 +14,7 @@ import com.bumptech.glide.module.AppGlideModule;
 @GlideModule
 public class GlideCachingModule extends AppGlideModule {
     private final static long CACHE_SIZE = 10 * 1024 * 1024; // 10 MB
+    private final static long KIDS_CACHE_SIZE = 150 * 1024 * 1024; // 150 MB
 
     @Override
     public void applyOptions(Context context, GlideBuilder builder) {
@@ -21,6 +22,8 @@ public class GlideCachingModule extends AppGlideModule {
         //    return; // NOTE: StatFs will crash on robolectric.
 
         // Limit cache size
-        builder.setDiskCache(new InternalCacheDiskCacheFactory(context, CACHE_SIZE));
+        // SmartTubeKids: bigger thumbnail cache (the same channels are browsed again and again)
+        builder.setDiskCache(new InternalCacheDiskCacheFactory(context,
+                context.getResources().getBoolean(com.liskovsoft.smartyoutubetv2.tv.R.bool.kids_build) ? KIDS_CACHE_SIZE : CACHE_SIZE));
     }
 }
