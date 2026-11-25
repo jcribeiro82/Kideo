@@ -41,6 +41,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsFavorites;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
@@ -623,6 +624,59 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
     }
 
+    // SmartTubeKids: the 'Favoritos' row is replaced in place when the child toggles a heart
+    private int mKidsFavoritesRowId = -1;
+    private int mKidsFavoritesPosition = -1;
+    private boolean mKidsHighlightsFirst;
+    private BrowseSection mKidsHomeSection;
+
+    private void kidsTrackRow(MediaGroup mediaGroup, VideoGroup videoGroup, BrowseSection section) {
+        if (!KidsManager.isKidsUiEnabled() || section == null || section.getId() != MediaGroup.TYPE_HOME) {
+            return;
+        }
+        mKidsHomeSection = section;
+        if (videoGroup.getPosition() == 0) { // a new Home load
+            mKidsFavoritesRowId = -1;
+            mKidsFavoritesPosition = -1;
+            mKidsHighlightsFirst = getContext().getString(R.string.kids_highlights).equals(mediaGroup.getTitle());
+        }
+        if (KidsFavorites.isRow(mediaGroup)) {
+            mKidsFavoritesRowId = videoGroup.getId();
+            mKidsFavoritesPosition = videoGroup.getPosition();
+        }
+    }
+
+    /**
+     * SmartTubeKids: rebuilds the 'Favoritos' row of the Home (added, updated or removed), keeping the other rows
+     */
+    public void kidsUpdateFavoritesRow() {
+        if (getView() == null || mKidsHomeSection == null || mCurrentSection == null
+                || mCurrentSection.getId() != MediaGroup.TYPE_HOME || !KidsManager.isStrictHomeEnabled(getContext())) {
+            return;
+        }
+
+        int position = mKidsFavoritesPosition != -1 ? mKidsFavoritesPosition : (mKidsHighlightsFirst ? 1 : 0);
+        MediaGroup row = KidsFavorites.createRow(getContext());
+        VideoGroup group = row != null ? VideoGroup.from(row, mKidsHomeSection, position) : VideoGroup.from(mKidsHomeSection, position);
+
+        if (row == null && mKidsFavoritesRowId == -1) {
+            return; // nothing to remove
+        }
+        if (mKidsFavoritesRowId != -1) {
+            group.setId(mKidsFavoritesRowId); // replaces the old row
+        }
+        group.setAction(VideoGroup.ACTION_REPLACE);
+        getView().updateSection(group);
+
+        if (row != null) {
+            mKidsFavoritesRowId = group.getId();
+            mKidsFavoritesPosition = position;
+        } else {
+            mKidsFavoritesRowId = -1;
+            mKidsFavoritesPosition = -1;
+        }
+    }
+
     public void refresh() {
         refresh(true);
     }
@@ -750,6 +804,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                                 }
 
                                 VideoGroup videoGroup = VideoGroup.from(mediaGroup, section, groupIndex.incrementAndGet());
+                                kidsTrackRow(mediaGroup, videoGroup, section); // SmartTubeKids: 'Favoritos' row updates
 
                                 if (TextUtils.isEmpty(videoGroup.getTitle())) {
                                     videoGroup.setTitle(getContext().getString(R.string.suggestions));

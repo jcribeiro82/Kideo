@@ -32,6 +32,8 @@ public final class KidsFavorites {
     private static final String FILE_NAME = "kids_favorites.json";
     private static final int MAX_FAVORITES = 200;
     private static Map<String, Entry> sEntries;
+    @Nullable
+    private static java.lang.ref.WeakReference<MediaGroup> sLastRow;
 
     private static final class Entry {
         String videoId;
@@ -70,6 +72,7 @@ public final class KidsFavorites {
 
         if (sEntries.remove(video.videoId) != null) {
             save(context);
+            notifyChanged(context);
             return false;
         }
 
@@ -92,7 +95,24 @@ public final class KidsFavorites {
         }
         sEntries = result;
         save(context);
+        notifyChanged(context);
         return true;
+    }
+
+    /**
+     * The 'Favoritos' Home row is updated right away (in place)
+     */
+    private static void notifyChanged(Context context) {
+        Context appContext = context.getApplicationContext();
+        com.liskovsoft.smartyoutubetv2.common.utils.Utils.post(() ->
+                com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.instance(appContext).kidsUpdateFavoritesRow());
+    }
+
+    /**
+     * Is this Home row the 'Favoritos' row?
+     */
+    public static boolean isRow(@Nullable MediaGroup group) {
+        return group != null && sLastRow != null && sLastRow.get() == group;
     }
 
     public static synchronized int getCount(Context context) {
@@ -103,6 +123,7 @@ public final class KidsFavorites {
     public static synchronized void clear(Context context) {
         sEntries = new LinkedHashMap<>();
         FileHelpers.delete(new File(context.getFilesDir(), FILE_NAME));
+        notifyChanged(context);
     }
 
     /**
@@ -133,7 +154,9 @@ public final class KidsFavorites {
             items.add(SimpleMediaItem.from(video));
         }
 
-        return new KidsChannelGroup(items, context.getString(R.string.kids_favorites_row), null);
+        MediaGroup row = new KidsChannelGroup(items, context.getString(R.string.kids_favorites_row), null);
+        sLastRow = new java.lang.ref.WeakReference<>(row);
+        return row;
     }
 
     private static void ensureLoaded(Context context) {
