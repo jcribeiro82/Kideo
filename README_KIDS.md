@@ -84,6 +84,26 @@ Quem usa a app escolhe estes nomes e é responsável pela escolha. O projeto só
   - Para o meter no aparelho: `python tools/voice/gen_voice.py --name Ana --hero Herói --zip`, copiar `voz.zip` para `Download/` e usar *Importar pack de voz*. Em alternativa, `--bundle` mete as frases genéricas dentro do APK.
   - Se faltar uma frase, usa a voz pt-PT do Android, se existir; senão fica em silêncio.
 
+## Vídeos guardados e modo sem internet
+
+Opção dos pais em **Definições → Vídeos guardados (sem internet)**. **Desligada por omissão.**
+
+- Guarda só o que a criança vê (nada é descarregado antecipadamente). Com a opção ligada, o leitor usa o
+  formato progressivo único (vídeo + áudio, normalmente itag 18 / 360p), que é o que pode ser guardado.
+- Espaço: 0,5 / 1 / 1,5 (omissão) / 2 / 3 / 4 GB, em `files/kids_video_cache` (não é apagado ao sair).
+  Nunca deixa o espaço livre do aparelho descer abaixo de ~1 GB (o limite é reduzido e registado em KidsPerf).
+- Quando falta espaço, saem primeiro os vídeos vistos menos vezes (e, em empate, os vistos há mais tempo).
+  O vídeo que está a tocar nunca é apagado.
+- Um vídeo completamente guardado começa logo a partir do aparelho (sem pedido ao YouTube).
+- Sem internet, o Início mostra só **"Sem internet — vídeos guardados"** (os mais vistos primeiro). Desafios,
+  pausas e tempo de ecrã continuam a funcionar. Quando a ligação volta, o Início normal regressa sozinho.
+- Mostra o espaço usado e o número de vídeos completos; **"Limpar vídeos guardados"** apaga tudo.
+- Diretos ("Em direto", 24/7) ficam escondidos no Início por omissão (não acabam, não se guardam e não
+  combinam com o tempo de ecrã). Opção **"Mostrar diretos"** em Definições → Outros.
+
+**Aviso:** guardar vídeos para ver sem ligação pode não ser permitido pelos Termos de Serviço do YouTube.
+Cumprir esses termos é responsabilidade de quem usa a app; por isso a opção vem desligada.
+
 ## Lista de canais: formato do ficheiro
 
 Um canal por linha. As linhas começadas por `#` são comentários.

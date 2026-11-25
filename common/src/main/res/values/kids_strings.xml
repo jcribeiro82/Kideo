@@ -119,4 +119,13 @@
     <string name="kids_greet_morning">Good morning, {name}!</string>
     <string name="kids_greet_afternoon">Good afternoon, {name}!</string>
     <string name="kids_greet_night">Good evening, {name}!</string>
+    <string name="kids_offline_title">No internet - saved videos</string>
+    <string name="kids_offline_empty">No internet and no saved videos yet</string>
+    <string name="kids_video_cache">Saved videos (offline)</string>
+    <string name="kids_video_cache_enabled">Save watched videos</string>
+    <string name="kids_video_cache_size">Space for saved videos</string>
+    <string name="kids_video_cache_status">%1$d MB used, %2$d complete videos</string>
+    <string name="kids_video_cache_clear">Clear saved videos</string>
+    <string name="kids_video_cache_cleared">Saved videos cleared</string>
+    <string name="kids_show_live">Show live streams</string>
 </resources>

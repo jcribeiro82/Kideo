@@ -11,6 +11,7 @@ import com.google.android.exoplayer2.ext.cronet.CronetEngineWrapper;
 import com.google.android.exoplayer2.ext.okhttp.OkHttpDataSourceFactory;
 import com.google.android.exoplayer2.extractor.DefaultExtractorsFactory;
 import com.google.android.exoplayer2.source.ExtractorMediaSource;
+import com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoCache;
 import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.dash.DashChunkSource;
 import com.google.android.exoplayer2.source.dash.DashMediaSource;
@@ -100,7 +101,18 @@ public class ExoMediaSourceFactory {
     public MediaSource fromUrlList(List<String> urlList) {
         MediaSource[] mediaSources = new MediaSource[urlList.size()];
 
+        String cachedVideoId = KidsVideoCache.isEnabled(mContext) ? KidsVideoCache.getCurrentVideo() : null;
+
         for (int i = 0; i < urlList.size(); i++) {
+            String itag = KidsVideoCache.itagOf(urlList.get(i));
+            if (cachedVideoId != null && itag != null) { // SmartTubeKids: progressive stream through the video cache
+                KidsVideoCache.setCurrentItag(itag);
+                mediaSources[i] = new ExtractorMediaSource.Factory(KidsVideoCache.wrap(mContext, getMediaDataSourceFactory()))
+                        .setExtractorsFactory(new DefaultExtractorsFactory())
+                        .setCustomCacheKey(KidsVideoCache.key(cachedVideoId, itag)) // videoId + itag: the URLs expire
+                        .createMediaSource(Uri.parse(urlList.get(i)));
+                continue;
+            }
             mediaSources[i] = buildMediaSource(Uri.parse(urlList.get(i)), null);
         }
 

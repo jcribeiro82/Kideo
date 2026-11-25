@@ -31,6 +31,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarServi
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.GeneralSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
+import com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoCache;
+import com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoStats;
 import com.liskovsoft.smartyoutubetv2.common.kids.voice.KidsVoice;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AllowedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
@@ -90,8 +92,57 @@ public final class KidsManager {
     public static final String THUMBNAIL_CACHE_DIR = "image_manager_disk_cache";
     private static final AtomicBoolean sRefreshRunning = new AtomicBoolean();
     private static final int MIN_ROW_VIDEOS = 8;
+    private static boolean sShowLive;
+    private static volatile boolean sOffline;
 
     private KidsManager() {
+    }
+
+    /**
+     * Offline Home: one row with the fully cached videos, most watched first
+     */
+    private static List<MediaGroup> createOfflineRows(Context context) {
+        List<MediaItem> items = new ArrayList<>();
+        File thumbs = new File(new File(context.getFilesDir(), "kids_home"), "thumbs");
+        for (KidsVideoStats.Stat stat : KidsVideoCache.getOfflineVideos(context)) {
+            Video video = new Video();
+            video.videoId = stat.videoId;
+            video.title = stat.title;
+            video.author = stat.author;
+            video.channelId = stat.channelId;
+            File thumb = new File(thumbs, stat.videoId + ".jpg");
+            video.cardImageUrl = thumb.length() > 0 ? thumb.getAbsolutePath() : stat.thumbUrl;
+            KidsContentFilter.rememberAllowed(stat.videoId);
+            items.add(SimpleMediaItem.from(video));
+        }
+        List<MediaGroup> rows = new ArrayList<>();
+        rows.add(new KidsChannelGroup(items, context.getString(items.isEmpty() ? R.string.kids_offline_empty : R.string.kids_offline_title), null));
+        return rows;
+    }
+
+    /**
+     * Home shows the saved videos only (no internet)
+     */
+    public static boolean isOffline() {
+        return sOffline;
+    }
+
+    /**
+     * Back online after an offline Home: reload the normal Home
+     */
+    private static void registerConnectivityReceiver(Context context) {
+        android.content.BroadcastReceiver receiver = new android.content.BroadcastReceiver() {
+            @Override
+            public void onReceive(Context ctx, android.content.Intent intent) {
+                if (sOffline && KidsVideoCache.isOnline(ctx)) {
+                    KidsPerf.log("Home: back online, reloading");
+                    sOffline = false;
+                    com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.instance(ctx).refresh();
+                }
+            }
+        };
+        context.getApplicationContext().registerReceiver(receiver,
+                new android.content.IntentFilter(android.net.ConnectivityManager.CONNECTIVITY_ACTION));
     }
 
     /**
@@ -104,10 +155,12 @@ public final class KidsManager {
             return;
         }
 
-        KidsPerf.onAppStart();
+        KidsPerf.onAppStart(context);
+        registerConnectivityReceiver(context);
         File thumbnailCache = new File(context.getCacheDir(), THUMBNAIL_CACHE_DIR);
         Schedulers.io().scheduleDirect(() ->
                 KidsPerf.log("thumbnail disk cache: %d KB", KidsPerf.dirSize(thumbnailCache) / 1024));
+        Schedulers.io().scheduleDirect(() -> KidsHomeCache.pruneThumbnails(context.getApplicationContext()));
 
         if (!data.isInitialized()) {
             applyFirstRunDefaults(context);
@@ -161,6 +214,13 @@ public final class KidsManager {
     public static Observable<List<MediaGroup>> getHomeRowsObserve(Context context) {
         Context appContext = context.getApplicationContext();
         return Observable.<List<MediaGroup>>defer(() -> {
+            sShowLive = KidsData.instance(appContext).isLiveAllowed(); // live streams hidden by default
+            if (KidsVideoCache.isEnabled(appContext) && !KidsVideoCache.isOnline(appContext)) {
+                sOffline = true;
+                KidsPerf.log("Home: offline, %d saved videos", KidsVideoCache.getFullyCachedCount(appContext));
+                return Observable.just(createOfflineRows(appContext));
+            }
+            sOffline = false;
             long homeOpenMs = SystemClock.elapsedRealtime();
             int[] homeRows = {0};
             Map<String, List<AllowedChannelData.Entry>> sections = groupBySection(
@@ -181,6 +241,7 @@ public final class KidsManager {
                     KidsHomeCache.Row row = KidsHomeCache.get(appContext, channel.channelId);
                     if (row != null && !row.items.isEmpty()) {
                         cached.add(row.items);
+                        KidsHomeCache.backfillThumbnails(appContext, channel.channelId, row.items); // only the missing ones
                         if (System.currentTimeMillis() - row.timeMs > HOME_CACHE_TTL_MS) {
                             background.add(channel); // stale-while-revalidate
                         }
@@ -265,6 +326,14 @@ public final class KidsManager {
             });
 
             return Observable.concat(cachedObs, fetchedObs, tail)
+                    .switchIfEmpty(Observable.defer(() -> { // every request failed: offline Home if there are saved videos
+                        if (KidsVideoCache.isEnabled(appContext) && KidsVideoCache.getFullyCachedCount(appContext) > 0) {
+                            sOffline = true;
+                            KidsPerf.log("Home: requests failed, showing the saved videos");
+                            return Observable.just(createOfflineRows(appContext));
+                        }
+                        return Observable.empty();
+                    }))
                     .doOnNext(rows -> KidsPerf.onFirstRow(head.isEmpty() ? "network" : "disk cache"))
                     .doOnNext(rows -> greetOnce(appContext))
                     .doOnNext(rows -> {
@@ -335,7 +404,7 @@ public final class KidsManager {
             for (List<MediaItem> list : lists) {
                 if (index < list.size() && items.size() < MAX_SECTION_ITEMS) {
                     MediaItem item = list.get(index);
-                    if (item.getVideoId() != null && videoIds.add(item.getVideoId())) {
+                    if (item.getVideoId() != null && (sShowLive || !item.isLive()) && videoIds.add(item.getVideoId())) {
                         items.add(item);
                         KidsContentFilter.rememberAllowed(item.getVideoId()); // from an allowed channel
                     }

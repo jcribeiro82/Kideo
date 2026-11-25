@@ -119,4 +119,13 @@
     <string name="kids_greet_morning">Bom dia, {name}!</string>
     <string name="kids_greet_afternoon">Boa tarde, {name}!</string>
     <string name="kids_greet_night">Boa noite, {name}!</string>
+    <string name="kids_offline_title">Sem internet — vídeos guardados</string>
+    <string name="kids_offline_empty">Sem internet e ainda não há vídeos guardados</string>
+    <string name="kids_video_cache">Vídeos guardados (sem internet)</string>
+    <string name="kids_video_cache_enabled">Guardar os vídeos vistos</string>
+    <string name="kids_video_cache_size">Espaço para vídeos guardados</string>
+    <string name="kids_video_cache_status">%1$d MB usados, %2$d vídeos completos</string>
+    <string name="kids_video_cache_clear">Limpar vídeos guardados</string>
+    <string name="kids_video_cache_cleared">Vídeos guardados apagados</string>
+    <string name="kids_show_live">Mostrar diretos</string>
 </resources>

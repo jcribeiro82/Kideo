@@ -14,6 +14,7 @@ import com.liskovsoft.smartyoutubetv2.common.kids.KidsCandidateData.Candidate;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsData;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsLockManager;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
+import com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoCache;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsScreenTime;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AllowedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -66,11 +67,12 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
         appendTimeCategory(settingsPresenter);
         appendHighlightsCategory(settingsPresenter);
         appendQuizCategory(settingsPresenter);
+        appendVideoCacheCategory(settingsPresenter);
         appendSearchCategory(settingsPresenter);
         appendMiscCategory(settingsPresenter);
         appendLockCategory(settingsPresenter);
 
-        settingsPresenter.showDialog(getContext().getString(R.string.kids_settings_title), () -> {
+        settingsPresenter.showDialog(withFlag(getContext().getString(R.string.kids_settings_title)), () -> {
             if (mRestartApp) {
                 mRestartApp = false;
                 MessageHelpers.showLongMessage(getContext(), R.string.kids_restart_needed);
@@ -346,6 +348,62 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
         }));
     }
 
+    /**
+     * 'Vídeos guardados': video cache + offline mode
+     */
+    private void appendVideoCacheCategory(AppDialogPresenter settingsPresenter) {
+        String title = getContext().getString(R.string.kids_video_cache);
+        String status = mKidsData.isVideoCacheEnabled() ? getContext().getString(R.string.kids_video_cache_status,
+                KidsVideoCache.getUsedBytes(getContext()) / (1024 * 1024), KidsVideoCache.getFullyCachedCount(getContext())) :
+                getContext().getString(R.string.kids_off);
+
+        settingsPresenter.appendSingleButton(UiOptionItem.from(title, status, optionItem -> {
+            AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+
+            dialog.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.kids_video_cache_enabled),
+                    option -> mKidsData.setVideoCacheEnabled(option.isSelected()), mKidsData.isVideoCacheEnabled()));
+
+            List<OptionItem> sizes = new ArrayList<>();
+            for (int mb : new int[] {512, 1024, 1536, 2048, 3072, 4096}) {
+                sizes.add(UiOptionItem.from(String.format(Locale.ROOT, mb % 1024 == 0 ? "%.0f GB" : "%.1f GB", mb / 1024f),
+                        option -> mKidsData.setVideoCacheSizeMb(mb), mKidsData.getVideoCacheSizeMb() == mb));
+            }
+            dialog.appendRadioCategory(getContext().getString(R.string.kids_video_cache_size), sizes);
+
+            dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_video_cache_status,
+                    KidsVideoCache.getUsedBytes(getContext()) / (1024 * 1024), KidsVideoCache.getFullyCachedCount(getContext())),
+                    option -> { }));
+
+            dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_video_cache_clear), option -> {
+                KidsVideoCache.clear(getContext());
+                MessageHelpers.showMessage(getContext(), R.string.kids_video_cache_cleared);
+                dialog.goBack();
+            }));
+
+            dialog.showDialog(title);
+        }));
+    }
+
+    /**
+     * Title with the mini flag of the bundled country (kids flavor art), plain text otherwise
+     */
+    private CharSequence withFlag(String title) {
+        int flag = getContext().getResources().getIdentifier("kids_flag_pt", "drawable", getContext().getPackageName());
+        if (flag == 0) {
+            return title;
+        }
+        try {
+            android.graphics.drawable.Drawable drawable = getContext().getResources().getDrawable(flag);
+            float density = getContext().getResources().getDisplayMetrics().density;
+            drawable.setBounds(0, 0, (int) (27 * density), (int) (18 * density));
+            android.text.SpannableString text = new android.text.SpannableString("  " + title);
+            text.setSpan(new android.text.style.ImageSpan(drawable, android.text.style.ImageSpan.ALIGN_BASELINE), 0, 1, 0);
+            return text;
+        } catch (Exception e) {
+            return title;
+        }
+    }
+
     private static String time(int minutes) {
         return String.format(Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60);
     }
@@ -443,6 +501,12 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
                     }
                 },
                 mKidsData.isPaused()));
+
+        options.add(UiOptionItem.from(getContext().getString(R.string.kids_show_live),
+                option -> {
+                    mKidsData.setLiveAllowed(option.isSelected()); // applied on the next Home opening
+                },
+                mKidsData.isLiveAllowed()));
 
         settingsPresenter.appendCheckedCategory(getContext().getString(R.string.kids_other), options);
     }

@@ -152,6 +152,39 @@ public class KidsData {
         mPrefs.putString("kids_hero_name", name != null ? name.trim() : "");
     }
 
+    /**
+     * Live streams in the kids Home (off by default: endless, not cacheable)
+     */
+    public boolean isLiveAllowed() {
+        return mPrefs.getBoolean("kids_show_live", false);
+    }
+
+    public void setLiveAllowed(boolean allowed) {
+        mPrefs.putBoolean("kids_show_live", allowed);
+    }
+
+    /**
+     * Video cache + offline mode (off by default; the user is responsible for complying with YouTube's terms)
+     */
+    public boolean isVideoCacheEnabled() {
+        return mPrefs.getBoolean("kids_video_cache", false);
+    }
+
+    public void setVideoCacheEnabled(boolean enabled) {
+        mPrefs.putBoolean("kids_video_cache", enabled);
+    }
+
+    /**
+     * Cache size in MB (default 1.5 GB)
+     */
+    public int getVideoCacheSizeMb() {
+        return mPrefs.getInt("kids_video_cache_mb", 1536);
+    }
+
+    public void setVideoCacheSizeMb(int mb) {
+        mPrefs.putInt("kids_video_cache_mb", mb);
+    }
+
     // Screen time ("Tempo de ecrã") and breaks ("Pausas")
 
     /**

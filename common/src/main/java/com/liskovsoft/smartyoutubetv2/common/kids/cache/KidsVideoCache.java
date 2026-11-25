@@ -1,0 +1,350 @@
+package com.liskovsoft.smartyoutubetv2.common.kids.cache;
+
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
+import android.net.Uri;
+
+import androidx.annotation.Nullable;
+
+import com.google.android.exoplayer2.upstream.DataSource;
+import com.google.android.exoplayer2.upstream.cache.Cache;
+import com.google.android.exoplayer2.upstream.cache.CacheDataSource;
+import com.google.android.exoplayer2.upstream.cache.CacheDataSourceFactory;
+import com.google.android.exoplayer2.upstream.cache.CacheEvictor;
+import com.google.android.exoplayer2.upstream.cache.CacheSpan;
+import com.google.android.exoplayer2.upstream.cache.ContentMetadata;
+import com.google.android.exoplayer2.upstream.cache.SimpleCache;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsContentFilter;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsData;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.NavigableSet;
+import java.util.Set;
+
+/**
+ * SmartTubeKids video cache (kids build, parent setting, off by default).<br/>
+ * <ul>
+ *     <li>Caches what is watched (no pre-download), single progressive stream (itag 18, video + audio) when the cache is on.</li>
+ *     <li>Cache key = videoId + itag (the googlevideo URLs expire).</li>
+ *     <li>Stored in filesDir/kids_video_cache (upstream deletes the cache dir on exit).</li>
+ *     <li>Eviction keeps the most watched videos; never the one playing; never lets the free space drop below 1 GB.</li>
+ *     <li>Fully cached videos start immediately (no player request) and are the offline Home.</li>
+ * </ul>
+ */
+public final class KidsVideoCache {
+    public static final String OFFLINE_URL = "https://kids.cache.invalid/videoplayback?itag=";
+    private static final long MIN_FREE_SPACE = 1024L * 1024 * 1024; // keep 1 GB free on the device
+    private static SimpleCache sCache;
+    private static Context sContext;
+    @Nullable
+    private static volatile String sCurrentVideoId;
+    @Nullable
+    private static volatile String sCurrentItag;
+    @Nullable
+    private static String sStatsVideoId;
+
+    private KidsVideoCache() {
+    }
+
+    public static boolean isEnabled(@Nullable Context context) {
+        if (context == null) {
+            return false;
+        }
+        KidsData data = KidsData.instance(context);
+        return data.isKidsBuild() && data.isVideoCacheEnabled();
+    }
+
+    public static void setCurrentVideo(@Nullable String videoId) {
+        sCurrentVideoId = videoId;
+    }
+
+    @Nullable
+    public static String getCurrentVideo() {
+        return sCurrentVideoId;
+    }
+
+    /**
+     * Set by the media source factory when the progressive stream is opened
+     */
+    public static void setCurrentItag(@Nullable String itag) {
+        sCurrentItag = itag;
+    }
+
+    /**
+     * Before opening a stream that came from the network (player request)
+     */
+    public static void onNetworkPlayback(Context context, String videoId) {
+        setCurrentVideo(videoId);
+        if (isEnabled(context)) {
+            KidsPerf.setVideoSource("network");
+            KidsPerf.log("video cache: MISS %s (network)", videoId);
+        }
+    }
+
+    /**
+     * Fully cached video: open it from the cache immediately, without the player request
+     * @return true if the playback started from the cache
+     */
+    public static boolean tryPlayFromCache(Context context, @Nullable PlaybackView player, @Nullable Video video) {
+        if (player == null || video == null || video.videoId == null || !isFullyCached(context, video.videoId)) {
+            return false;
+        }
+
+        if (!KidsContentFilter.allowPlayback(video, null)) { // the same gate as for network videos
+            return false;
+        }
+
+        KidsVideoStats.Stat stat = KidsVideoStats.peek(context, video.videoId);
+        setCurrentVideo(video.videoId);
+        KidsPerf.setVideoSource("cache");
+        KidsPerf.log("video cache: HIT %s (start from cache, %d KB)", video.videoId, stat.bytes / 1024);
+        player.openUrlList(java.util.Collections.singletonList(OFFLINE_URL + stat.itag));
+        player.showProgressBar(false);
+        return true;
+    }
+
+    /**
+     * First frame of a video (stats, once per video)
+     */
+    public static void onPlayStarted(Context context, @Nullable Video video) {
+        if (video == null || video.videoId == null || video.videoId.equals(sStatsVideoId)) {
+            return;
+        }
+        sStatsVideoId = video.videoId;
+        onPlay(context, video, video.videoId.equals(sCurrentVideoId) ? sCurrentItag : null);
+    }
+
+    public static String key(String videoId, String itag) {
+        return videoId + "_" + itag;
+    }
+
+    @Nullable
+    public static String itagOf(String url) {
+        try {
+            return Uri.parse(url).getQueryParameter("itag");
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public static synchronized Cache getCache(Context context) {
+        if (sCache == null) {
+            sContext = context.getApplicationContext();
+            sCache = new SimpleCache(new File(sContext.getFilesDir(), "kids_video_cache"), new MostWatchedEvictor());
+        }
+        return sCache;
+    }
+
+    /**
+     * Data source for the progressive stream: reads the cache first, writes what is downloaded
+     */
+    public static DataSource.Factory wrap(Context context, DataSource.Factory upstream) {
+        return new CacheDataSourceFactory(getCache(context), upstream, CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR);
+    }
+
+    public static boolean isFullyCached(Context context, String videoId) {
+        if (!isEnabled(context)) {
+            return false;
+        }
+        KidsVideoStats.Stat stat = KidsVideoStats.peek(context, videoId);
+        return stat != null && stat.fullyCached && stat.itag != null && checkFullyCached(context, videoId, stat.itag) > 0;
+    }
+
+    /**
+     * @return content length when all bytes are in the cache, otherwise 0
+     */
+    public static long checkFullyCached(Context context, String videoId, String itag) {
+        Cache cache = getCache(context);
+        String key = key(videoId, itag);
+        long length = ContentMetadata.getContentLength(cache.getContentMetadata(key));
+        return length > 0 && cache.isCached(key, 0, length) ? length : 0;
+    }
+
+    /**
+     * Called when a video starts playing (stats + metadata for offline replay)
+     */
+    public static void onPlay(Context context, Video video, @Nullable String itag) {
+        if (!isEnabled(context) || video == null || video.videoId == null) {
+            return;
+        }
+        KidsVideoStats.Stat stat = KidsVideoStats.get(context, video.videoId);
+        stat.plays++;
+        stat.lastPlayedMs = System.currentTimeMillis();
+        if (itag != null) {
+            stat.itag = itag;
+        }
+        stat.title = video.getTitle();
+        stat.author = video.getAuthor();
+        stat.channelId = video.channelId;
+        stat.thumbUrl = video.cardImageUrl;
+        stat.durationMs = video.getDurationMs();
+        KidsVideoStats.save(context);
+    }
+
+    /**
+     * Called when a video ends or stops: completion + 'fully cached' flag
+     */
+    public static void onStop(Context context, @Nullable String videoId, boolean completed) {
+        if (!isEnabled(context) || videoId == null) {
+            return;
+        }
+        KidsVideoStats.Stat stat = KidsVideoStats.peek(context, videoId);
+        if (stat == null) {
+            return;
+        }
+        if (completed) {
+            stat.completed++;
+        }
+        if (stat.itag != null) {
+            long length = checkFullyCached(context, videoId, stat.itag);
+            boolean wasCached = stat.fullyCached;
+            stat.fullyCached = length > 0;
+            stat.bytes = length > 0 ? length : stat.bytes;
+            if (stat.fullyCached && !wasCached) {
+                KidsPerf.log("video cache: %s fully cached (%d KB)", videoId, length / 1024);
+            }
+        }
+        KidsVideoStats.save(context);
+    }
+
+    public static long getUsedBytes(Context context) {
+        return getCache(context).getCacheSpace();
+    }
+
+    public static int getFullyCachedCount(Context context) {
+        return KidsVideoStats.getFullyCached(context).size();
+    }
+
+    /**
+     * 'Limpar vídeos guardados'
+     */
+    public static void clear(Context context) {
+        Cache cache = getCache(context);
+        for (String key : new ArrayList<>(cache.getKeys())) {
+            removeKey(cache, key);
+        }
+        KidsVideoStats.clearCacheFlags(context);
+    }
+
+    public static boolean isOnline(Context context) {
+        ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkInfo info = cm != null ? cm.getActiveNetworkInfo() : null;
+        return info != null && info.isConnected();
+    }
+
+    private static void removeKey(Cache cache, String key) {
+        NavigableSet<CacheSpan> spans = cache.getCachedSpans(key);
+        for (CacheSpan span : new ArrayList<>(spans)) {
+            try {
+                cache.removeSpan(span);
+            } catch (Exception e) {
+                // ignore
+            }
+        }
+    }
+
+    /**
+     * Keeps the most watched videos: evicts first the videos watched only once / least plays, then the oldest.
+     * Never evicts the playing video. The limit shrinks when the device's free space would drop below 1 GB.
+     */
+    private static final class MostWatchedEvictor implements CacheEvictor {
+        @Override
+        public boolean requiresCacheSpanTouches() {
+            return false;
+        }
+
+        @Override
+        public void onCacheInitialized() {
+        }
+
+        @Override
+        public void onStartFile(Cache cache, String key, long position, long length) {
+            long needed = length != C_LENGTH_UNSET ? length : 2 * 1024 * 1024;
+            long limit = effectiveLimit(cache);
+
+            while (cache.getCacheSpace() + needed > limit) {
+                String victim = pickVictim(cache, key);
+                if (victim == null) {
+                    break;
+                }
+                KidsPerf.log("video cache: evict %s (limit %d MB)", victim, limit / (1024 * 1024));
+                removeKey(cache, victim);
+                String videoId = victim.contains("_") ? victim.substring(0, victim.lastIndexOf('_')) : victim;
+                KidsVideoStats.Stat stat = KidsVideoStats.peek(sContext, videoId);
+                if (stat != null) {
+                    stat.fullyCached = false;
+                    stat.bytes = 0;
+                    KidsVideoStats.save(sContext);
+                }
+            }
+        }
+
+        @Override
+        public void onSpanAdded(Cache cache, CacheSpan span) {
+        }
+
+        @Override
+        public void onSpanRemoved(Cache cache, CacheSpan span) {
+        }
+
+        @Override
+        public void onSpanTouched(Cache cache, CacheSpan oldSpan, CacheSpan newSpan) {
+        }
+
+        private long effectiveLimit(Cache cache) {
+            long limit = KidsData.instance(sContext).getVideoCacheSizeMb() * 1024L * 1024;
+            long free = sContext.getFilesDir().getUsableSpace();
+            long allowed = cache.getCacheSpace() + Math.max(0, free - MIN_FREE_SPACE);
+            if (allowed < limit) {
+                KidsPerf.log("video cache: limit reduced to %d MB (device free space %d MB)",
+                        allowed / (1024 * 1024), free / (1024 * 1024));
+                return allowed;
+            }
+            return limit;
+        }
+
+        @Nullable
+        private String pickVictim(Cache cache, String writingKey) {
+            String current = sCurrentVideoId;
+            String victim = null;
+            double victimScore = Double.MAX_VALUE;
+            Set<String> keys = cache.getKeys();
+
+            for (String key : keys) {
+                if (key.equals(writingKey) || (current != null && key.startsWith(current + "_"))) {
+                    continue;
+                }
+                String videoId = key.contains("_") ? key.substring(0, key.lastIndexOf('_')) : key;
+                KidsVideoStats.Stat stat = KidsVideoStats.peek(sContext, videoId);
+                double score = stat != null ? stat.score() : -1;
+                if (score < victimScore) {
+                    victimScore = score;
+                    victim = key;
+                }
+            }
+
+            return victim;
+        }
+
+        private static final long C_LENGTH_UNSET = -1;
+    }
+
+    /**
+     * Offline Home: fully cached videos, most watched first
+     */
+    public static List<KidsVideoStats.Stat> getOfflineVideos(Context context) {
+        List<KidsVideoStats.Stat> result = new ArrayList<>();
+        for (KidsVideoStats.Stat stat : KidsVideoStats.getFullyCached(context)) {
+            if (isFullyCached(context, stat.videoId)) {
+                result.add(stat);
+            }
+        }
+        return result;
+    }
+}

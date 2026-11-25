@@ -16,6 +16,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsScreenTime;
+import com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoCache;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
@@ -113,16 +114,19 @@ public class VideoLoaderController extends BasePlayerController {
     public void onPlay() {
         KidsPerf.onFirstFrame(getVideo() != null ? getVideo().videoId : null); // SmartTubeKids: timing log
         KidsScreenTime.onPlay(getContext()); // SmartTubeKids: count playback time
+        KidsVideoCache.onPlayStarted(getContext(), getVideo()); // SmartTubeKids: video cache stats
     }
 
     @Override
     public void onPause() {
         KidsScreenTime.onStop(); // SmartTubeKids
+        KidsVideoCache.onStop(getContext(), getVideo() != null ? getVideo().videoId : null, false);
     }
 
     @Override
     public void onEngineReleased() {
         KidsScreenTime.onStop(); // SmartTubeKids
+        KidsVideoCache.onStop(getContext(), getVideo() != null ? getVideo().videoId : null, false);
         disposeActions();
     }
 
@@ -188,6 +192,7 @@ public class VideoLoaderController extends BasePlayerController {
     @Override
     public void onPlayEnd() {
         KidsScreenTime.onStop(); // SmartTubeKids
+        KidsVideoCache.onStop(getContext(), getVideo() != null ? getVideo().videoId : null, true);
         if (getPlayer() == null) {
             return;
         }
@@ -273,6 +278,11 @@ public class VideoLoaderController extends BasePlayerController {
         Utils.post(mShowProgressBar);
         disposeActions();
 
+        // SmartTubeKids: fully cached video - start from the cache right away (no player request)
+        if (KidsVideoCache.tryPlayFromCache(getContext(), getPlayer(), video)) {
+            return;
+        }
+
         ServiceManager service = YouTubeServiceManager.instance();
         service.allowRestrictedVideos(!getGeneralData().isChildModeEnabled());
         MediaItemService mediaItemManager = service.getMediaItemService();
@@ -295,6 +305,7 @@ public class VideoLoaderController extends BasePlayerController {
 
         getVideo().sync(formatInfo);
         KidsPerf.onFormatInfo(getVideo().videoId);
+        KidsVideoCache.onNetworkPlayback(getContext(), getVideo().videoId); // SmartTubeKids: cache key of this video
 
         // SmartTubeKids: the final gate (links, remote control, autoplay, queue)
         if (!KidsContentFilter.allowPlayback(getVideo(), formatInfo)) {
@@ -526,7 +537,7 @@ public class VideoLoaderController extends BasePlayerController {
     }
 
     private boolean acceptAdaptiveFormats(MediaItemFormatInfo formatInfo) {
-        if (getPlayerData().isLegacyCodecsForced() && formatInfo.containsUrlFormats()) {
+        if ((getPlayerData().isLegacyCodecsForced() || KidsVideoCache.isEnabled(getContext())) && formatInfo.containsUrlFormats()) { // SmartTubeKids: one cacheable stream
             return false;
         }
 
