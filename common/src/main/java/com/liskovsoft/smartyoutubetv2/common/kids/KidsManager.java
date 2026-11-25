@@ -213,6 +213,7 @@ public final class KidsManager {
             }
 
             List<MediaGroup> fetchedRows = Collections.synchronizedList(new ArrayList<>());
+            List<MediaGroup> shownRows = Collections.synchronizedList(new ArrayList<>());
             Set<String> fetchedNow = Collections.synchronizedSet(new HashSet<>());
 
             Observable<List<MediaGroup>> cachedObs = head.isEmpty() ? Observable.empty() : Observable.just(head);
@@ -265,7 +266,9 @@ public final class KidsManager {
             return Observable.concat(cachedObs, fetchedObs, tail)
                     .doOnNext(rows -> KidsPerf.onFirstRow(head.isEmpty() ? "network" : "disk cache"))
                     .doOnNext(rows -> greetOnce(appContext))
+                    .doOnNext(shownRows::addAll)
                     .doOnComplete(() -> {
+                        KidsThumbnailPrefetcher.prefetch(appContext, shownRows); // all Home thumbnails into the disk cache
                         List<AllowedChannelData.Entry> later = new ArrayList<>();
                         for (AllowedChannelData.Entry channel : background) {
                             if (!fetchedNow.contains(channel.channelId)) {

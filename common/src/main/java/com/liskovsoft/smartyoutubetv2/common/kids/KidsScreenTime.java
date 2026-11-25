@@ -80,6 +80,10 @@ public final class KidsScreenTime {
         sHandler.postDelayed(sTick, TICK_MS);
     }
 
+    public static boolean isPlaying() {
+        return sPlaying;
+    }
+
     public static void onStop() {
         if (!sPlaying) {
             return;
