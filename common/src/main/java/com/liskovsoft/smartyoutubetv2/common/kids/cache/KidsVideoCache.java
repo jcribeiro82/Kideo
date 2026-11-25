@@ -15,6 +15,7 @@ import com.google.android.exoplayer2.upstream.cache.CacheEvictor;
 import com.google.android.exoplayer2.upstream.cache.CacheSpan;
 import com.google.android.exoplayer2.upstream.cache.ContentMetadata;
 import com.google.android.exoplayer2.upstream.cache.SimpleCache;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsContentFilter;
@@ -22,6 +23,7 @@ import com.liskovsoft.smartyoutubetv2.common.kids.KidsData;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf;
 
 import java.io.File;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NavigableSet;
@@ -30,8 +32,10 @@ import java.util.Set;
 /**
  * SmartTubeKids video cache (kids build, parent setting, off by default).<br/>
  * <ul>
- *     <li>Caches what is watched (no pre-download), single progressive stream (itag 18, video + audio) when the cache is on.</li>
- *     <li>Cache key = videoId + itag (the googlevideo URLs expire).</li>
+ *     <li>Caches what is watched (no pre-download): the single progressive stream (itag 18, video + audio) when YouTube
+ *     still sends it, otherwise one DASH video track + one audio track (see {@link KidsDashCache}).</li>
+ *     <li>Cache key = videoId + itag (the googlevideo URLs expire); a DASH video is "fully cached" when both
+ *     tracks are complete.</li>
  *     <li>Stored in filesDir/kids_video_cache (upstream deletes the cache dir on exit).</li>
  *     <li>Eviction keeps the most watched videos; never the one playing; never lets the free space drop below 1 GB.</li>
  *     <li>Fully cached videos start immediately (no player request) and are the offline Home.</li>
@@ -46,6 +50,12 @@ public final class KidsVideoCache {
     private static volatile String sCurrentVideoId;
     @Nullable
     private static volatile String sCurrentItag;
+    @Nullable
+    private static volatile String sCurrentAudioItag;
+    @Nullable
+    private static volatile String sCurrentFormats;
+    @Nullable
+    private static volatile String sLocalManifestVideoId;
     @Nullable
     private static String sStatsVideoId;
 
@@ -79,12 +89,60 @@ public final class KidsVideoCache {
     /**
      * Before opening a stream that came from the network (player request)
      */
-    public static void onNetworkPlayback(Context context, String videoId) {
+    public static void onNetworkPlayback(Context context, String videoId, @Nullable MediaItemFormatInfo formatInfo) {
         setCurrentVideo(videoId);
+        sCurrentItag = null;
+        sCurrentAudioItag = null;
+        sCurrentFormats = null;
+        sLocalManifestVideoId = null;
         if (isEnabled(context)) {
             KidsPerf.setVideoSource("network");
             KidsPerf.log("video cache: MISS %s (network)", videoId);
+            KidsDashCache.logOffered(videoId, formatInfo);
         }
+    }
+
+    /**
+     * DASH path: picks the cached video + audio pair of the current video and attaches the cache.
+     * @return the pair, or null to play without the cache (logged)
+     */
+    @Nullable
+    public static KidsDashCache.Pair prepareDash(Context context, MediaItemFormatInfo formatInfo) {
+        String videoId = sCurrentVideoId;
+        if (!isEnabled(context) || videoId == null) {
+            return null;
+        }
+        KidsDashCache.Pair pair = KidsDashCache.pick(videoId, formatInfo);
+        if (pair == null) {
+            return null;
+        }
+        KidsDashCache.setContentLengths(getCache(context), pair);
+        sCurrentItag = pair.video.getITag();
+        sCurrentAudioItag = pair.audio.getITag();
+        sCurrentFormats = KidsDashCache.toJson(pair, formatInfo.getLengthSeconds());
+        KidsPerf.log("video cache: DASH cache attached %s (video itag %s %dp %s B, audio itag %s %s B)", videoId,
+                pair.video.getITag(), pair.video.getHeight(), pair.video.getClen(), pair.audio.getITag(), pair.audio.getClen());
+        return pair;
+    }
+
+    /**
+     * Not cacheable answer (SABR / live / no pair): logged once per video
+     */
+    public static void logNotCached(Context context, String path) {
+        if (isEnabled(context)) {
+            KidsPerf.log("video cache: %s plays via %s (not cached)", sCurrentVideoId, path);
+        }
+    }
+
+    /**
+     * The local manifest of a fully cached DASH video is being opened (the chunks must come from the cache)
+     * @return its videoId, once
+     */
+    @Nullable
+    public static String takeLocalManifestVideoId() {
+        String videoId = sLocalManifestVideoId;
+        sLocalManifestVideoId = null;
+        return videoId;
     }
 
     /**
@@ -102,6 +160,24 @@ public final class KidsVideoCache {
 
         KidsVideoStats.Stat stat = KidsVideoStats.peek(context, video.videoId);
         setCurrentVideo(video.videoId);
+        sCurrentItag = stat.itag;
+        sCurrentAudioItag = stat.audioItag;
+        sCurrentFormats = stat.formats;
+
+        if (stat.audioItag != null) { // DASH pair: local manifest, every byte from the cache
+            InputStream mpd = KidsDashCache.buildLocalMpd(stat.formats, stat.durationMs);
+            if (mpd == null) {
+                return false;
+            }
+            sLocalManifestVideoId = video.videoId;
+            KidsPerf.setVideoSource("cache");
+            KidsPerf.log("video cache: HIT %s (DASH itags %s+%s, start from cache, %d KB)", video.videoId, stat.itag,
+                    stat.audioItag, stat.bytes / 1024);
+            player.openDash(mpd);
+            player.showProgressBar(false);
+            return true;
+        }
+
         KidsPerf.setVideoSource("cache");
         KidsPerf.log("video cache: HIT %s (start from cache, %d KB)", video.videoId, stat.bytes / 1024);
         player.openUrlList(java.util.Collections.singletonList(OFFLINE_URL + stat.itag));
@@ -153,7 +229,19 @@ public final class KidsVideoCache {
             return false;
         }
         KidsVideoStats.Stat stat = KidsVideoStats.peek(context, videoId);
-        return stat != null && stat.fullyCached && stat.itag != null && checkFullyCached(context, videoId, stat.itag) > 0;
+        return stat != null && stat.fullyCached && stat.itag != null && checkStat(context, stat) > 0;
+    }
+
+    /**
+     * @return total bytes when the video (progressive, or both DASH tracks) is complete in the cache, otherwise 0
+     */
+    private static long checkStat(Context context, KidsVideoStats.Stat stat) {
+        long video = checkFullyCached(context, stat.videoId, stat.itag);
+        if (stat.audioItag == null || video == 0) {
+            return video;
+        }
+        long audio = checkFullyCached(context, stat.videoId, stat.audioItag);
+        return audio > 0 ? video + audio : 0;
     }
 
     /**
@@ -178,6 +266,8 @@ public final class KidsVideoCache {
         stat.lastPlayedMs = System.currentTimeMillis();
         if (itag != null) {
             stat.itag = itag;
+            stat.audioItag = sCurrentAudioItag; // null for the progressive stream
+            stat.formats = sCurrentAudioItag != null ? sCurrentFormats : null;
         }
         stat.title = video.getTitle();
         stat.author = video.getAuthor();
@@ -202,7 +292,7 @@ public final class KidsVideoCache {
             stat.completed++;
         }
         if (stat.itag != null) {
-            long length = checkFullyCached(context, videoId, stat.itag);
+            long length = checkStat(context, stat);
             boolean wasCached = stat.fullyCached;
             stat.fullyCached = length > 0;
             stat.bytes = length > 0 ? length : stat.bytes;

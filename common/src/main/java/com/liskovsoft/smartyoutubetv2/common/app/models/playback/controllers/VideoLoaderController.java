@@ -305,7 +305,7 @@ public class VideoLoaderController extends BasePlayerController {
 
         getVideo().sync(formatInfo);
         KidsPerf.onFormatInfo(getVideo().videoId);
-        KidsVideoCache.onNetworkPlayback(getContext(), getVideo().videoId); // SmartTubeKids: cache key of this video
+        KidsVideoCache.onNetworkPlayback(getContext(), getVideo().videoId, formatInfo); // SmartTubeKids: cache key of this video
 
         // SmartTubeKids: the final gate (links, remote control, autoplay, queue)
         if (!KidsContentFilter.allowPlayback(getVideo(), formatInfo)) {

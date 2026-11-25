@@ -11,6 +11,8 @@ import com.google.android.exoplayer2.ext.cronet.CronetEngineWrapper;
 import com.google.android.exoplayer2.ext.okhttp.OkHttpDataSourceFactory;
 import com.google.android.exoplayer2.extractor.DefaultExtractorsFactory;
 import com.google.android.exoplayer2.source.ExtractorMediaSource;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf;
+import com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsDashCache;
 import com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoCache;
 import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.dash.DashChunkSource;
@@ -79,6 +81,7 @@ public class ExoMediaSourceFactory {
     }
 
     public MediaSource fromSabrFormatInfo(MediaItemFormatInfo formatInfo) {
+        KidsVideoCache.logNotCached(mContext, "SABR"); // SmartTubeKids: no URLs, can't be cached
         return buildSabrMediaSource(formatInfo);
     }
 
@@ -91,10 +94,12 @@ public class ExoMediaSourceFactory {
     }
 
     public MediaSource fromDashManifestUrl(String dashManifestUrl) {
+        KidsVideoCache.logNotCached(mContext, "DASH manifest URL");
         return buildMediaSource(Uri.parse(dashManifestUrl), DASH_MANIFEST_EXTENSION);
     }
 
     public MediaSource fromHlsPlaylist(String hlsPlaylist) {
+        KidsVideoCache.logNotCached(mContext, "HLS");
         return buildMediaSource(Uri.parse(hlsPlaylist), HLS_PLAYLIST_EXTENSION);
     }
 
@@ -107,6 +112,7 @@ public class ExoMediaSourceFactory {
             String itag = KidsVideoCache.itagOf(urlList.get(i));
             if (cachedVideoId != null && itag != null) { // SmartTubeKids: progressive stream through the video cache
                 KidsVideoCache.setCurrentItag(itag);
+                KidsPerf.log("video cache: progressive cache attached %s (itag %s)", cachedVideoId, itag);
                 mediaSources[i] = new ExtractorMediaSource.Factory(KidsVideoCache.wrap(mContext, getMediaDataSourceFactory()))
                         .setExtractorsFactory(new DefaultExtractorsFactory())
                         .setCustomCacheKey(KidsVideoCache.key(cachedVideoId, itag)) // videoId + itag: the URLs expire
@@ -215,13 +221,27 @@ public class ExoMediaSourceFactory {
     }
 
     private MediaSource buildDashMediaSource(MediaItemFormatInfo formatInfo) {
+        DashManifest manifest = getManifest(formatInfo);
+        DashChunkSource.Factory chunkSourceFactory = getDashChunkSourceFactory();
+
+        // SmartTubeKids: one video + one audio track through the video cache
+        KidsDashCache.Pair pair = KidsVideoCache.prepareDash(mContext, formatInfo);
+        DashManifest filtered = pair != null ? KidsDashCache.filter(manifest, pair) : null;
+        if (filtered != null) {
+            manifest = filtered;
+            chunkSourceFactory = new DefaultDashChunkSource.Factory(
+                    KidsDashCache.wrap(KidsVideoCache.getCache(mContext), getMediaDataSourceFactory(), pair.videoId), MAX_SEGMENTS_PER_LOAD);
+        } else {
+            KidsVideoCache.logNotCached(mContext, "DASH");
+        }
+
         // Are you using FrameworkSampleSource or ExtractorSampleSource when you build your player?
         DashMediaSource dashSource = new DashMediaSource.Factory(
-                getDashChunkSourceFactory(),
+                chunkSourceFactory,
                 null
         )
                 .setLoadErrorHandlingPolicy(new DashDefaultLoadErrorHandlingPolicy())
-                .createMediaSource(getManifest(formatInfo));
+                .createMediaSource(manifest);
         if (mTrackErrorFixer != null) {
             dashSource.addEventListener(Utils.sHandler, mTrackErrorFixer);
         }
@@ -229,9 +249,15 @@ public class ExoMediaSourceFactory {
     }
 
     private MediaSource buildMPDMediaSource(Uri uri, InputStream mpdContent) {
+        // SmartTubeKids: local manifest of a fully cached video, every chunk comes from the video cache
+        String cachedVideoId = KidsVideoCache.takeLocalManifestVideoId();
+        DashChunkSource.Factory chunkSourceFactory = cachedVideoId != null ? new DefaultDashChunkSource.Factory(
+                KidsDashCache.wrap(KidsVideoCache.getCache(mContext), getMediaDataSourceFactory(), cachedVideoId), MAX_SEGMENTS_PER_LOAD) :
+                getDashChunkSourceFactory();
+
         // Are you using FrameworkSampleSource or ExtractorSampleSource when you build your player?
         DashMediaSource dashSource = new DashMediaSource.Factory(
-                getDashChunkSourceFactory(),
+                chunkSourceFactory,
                 null
         )
                 .setLoadErrorHandlingPolicy(new DashDefaultLoadErrorHandlingPolicy())

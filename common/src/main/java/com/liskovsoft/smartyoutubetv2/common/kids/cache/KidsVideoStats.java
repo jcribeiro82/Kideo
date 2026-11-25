@@ -33,7 +33,9 @@ public final class KidsVideoStats {
         public int plays;
         public int completed;
         public long lastPlayedMs;
-        public String itag;
+        public String itag; // progressive itag, or the video itag of a DASH pair
+        public String audioItag; // DASH pair only (null for the progressive stream)
+        public String formats; // DASH pair: format details for the local manifest (JSON)
         public long bytes;
         public boolean fullyCached;
         public String title;
@@ -111,6 +113,8 @@ public final class KidsVideoStats {
                 json.put("c", stat.completed);
                 json.put("l", stat.lastPlayedMs);
                 json.putOpt("i", stat.itag);
+                json.putOpt("ai", stat.audioItag);
+                json.putOpt("fm", stat.formats);
                 json.put("b", stat.bytes);
                 json.put("f", stat.fullyCached);
                 json.putOpt("t", stat.title);
@@ -160,6 +164,8 @@ public final class KidsVideoStats {
                 stat.completed = json.optInt("c");
                 stat.lastPlayedMs = json.optLong("l");
                 stat.itag = json.has("i") ? json.optString("i", null) : null;
+                stat.audioItag = json.has("ai") ? json.optString("ai", null) : null;
+                stat.formats = json.has("fm") ? json.optString("fm", null) : null;
                 stat.bytes = json.optLong("b");
                 stat.fullyCached = json.optBoolean("f");
                 stat.title = json.has("t") ? json.optString("t", null) : null;
