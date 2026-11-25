@@ -119,14 +119,21 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                 params.height = barHeight;
                 titleView.setLayoutParams(params);
             }
-            titleView.setBackgroundColor(0xF20D3C8C); // kids blue, almost opaque
+            titleView.setBackgroundColor(0xFF0D3C8C); // kids blue, opaque
             titleView.bringToFront();
+            if (android.os.Build.VERSION.SDK_INT >= 21) {
+                titleView.setElevation(32 * getResources().getDisplayMetrics().density); // above the cards' shadows/zoom
+            }
         }
 
         for (int id : new int[] {R.id.browse_container_dock, R.id.browse_headers_dock}) {
             View dock = root.findViewById(id);
-            if (dock instanceof ViewGroup) {
-                dock.setPadding(dock.getPaddingLeft(), barHeight, dock.getPaddingRight(), dock.getPaddingBottom());
+            if (dock instanceof ViewGroup && dock.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                // A margin (not padding): the rows' grid ignores padding while it scrolls
+                ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) dock.getLayoutParams();
+                params.topMargin = barHeight;
+                dock.setLayoutParams(params);
+                ((ViewGroup) dock).setClipChildren(true);
                 ((ViewGroup) dock).setClipToPadding(true);
             }
         }
