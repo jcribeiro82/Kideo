@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartTubeKids: big round back button for the player (used only in the kids build) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp" android:height="64dp" android:viewportWidth="64" android:viewportHeight="64">
+    <path android:pathData="M4,32 A28,28 0 1,1 60,32 A28,28 0 1,1 4,32 Z" android:fillColor="#D32F2F" android:strokeColor="#FFFFFF" android:strokeWidth="3" />
+    <path android:pathData="M36,18 L22,32 L36,46 M23,32 L44,32" android:strokeColor="#FFFFFF" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

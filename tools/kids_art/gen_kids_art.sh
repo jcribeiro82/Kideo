@@ -159,6 +159,43 @@ header() {
     echo '</vector>'
 } > $R/drawable/kids_web_background.xml
 
+# Loader (replaces the spinning circle): the hero swinging on a web line (AnimatedVectorDrawable, API 21+)
+{
+    header 96 96
+    echo '    <path android:pathData="M30,4 Q48,10 66,4" android:strokeColor="#FFFFFF" android:strokeAlpha="0.6" android:strokeWidth="1.5" android:strokeLineCap="round" />'
+    echo '    <group android:name="swing" android:pivotX="48" android:pivotY="6" android:rotation="-22">'
+    echo '        <path android:pathData="M48,6 L48,50" android:strokeColor="#FFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round" />'
+    hero 48 64 0.6
+    gloves 48 48 50 3
+    echo '    </group>'
+    echo '</vector>'
+} > $R/drawable/kids_loader_vector.xml
+
+mkdir -p $R/animator
+cat > $R/animator/kids_loader_swing.xml <<'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartTube Kids PT-PT loader: back and forth swing (~0.7 s per side) -->
+<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:propertyName="rotation"
+    android:valueType="floatType"
+    android:valueFrom="-22"
+    android:valueTo="22"
+    android:duration="700"
+    android:repeatCount="infinite"
+    android:repeatMode="reverse"
+    android:interpolator="@android:interpolator/accelerate_decelerate" />
+EOF
+
+# Overrides the spinner used by ProgressBarManager (Home/Channel loading and player buffering)
+cat > $R/drawable/progress_large_holo.xml <<'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartTube Kids PT-PT: original animated loader (hero swinging on a web line) -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/kids_loader_vector">
+    <target android:name="swing" android:animation="@animator/kids_loader_swing" />
+</animated-vector>
+EOF
+
 # Adaptive icon wrappers (API 26+)
 for name in app_icon app_icon_alt; do
     {

@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsContentFilter;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -281,7 +282,7 @@ public class VideoLoaderController extends BasePlayerController {
         // SmartTubeKids: the final gate (links, remote control, autoplay, queue)
         if (!KidsContentFilter.allowPlayback(getVideo(), formatInfo)) {
             player.showProgressBar(false);
-            MessageHelpers.showLongMessage(getContext(), R.string.kids_video_not_allowed);
+            KidsManager.showBlockedMessage(getContext());
             player.finish();
             return;
         }

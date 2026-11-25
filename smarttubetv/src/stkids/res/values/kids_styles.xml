@@ -7,12 +7,48 @@
     <color name="kids_blue_dark">#0D47A1</color>
     <color name="kids_blue_deep">#0D3C8C</color>
     <color name="kids_yellow">#FFD54F</color>
+    <!-- Design tokens: neutrals -->
+    <color name="kids_white">#FFFFFF</color>
+    <color name="kids_ink">#1A237E</color>
+    <color name="kids_grey">#ECEFF1</color>
+
+    <!-- Design tokens: 8 dp grid, corner radius -->
+    <dimen name="kids_space_1">8dp</dimen>
+    <dimen name="kids_space_2">16dp</dimen>
+    <dimen name="kids_space_3">24dp</dimen>
+    <dimen name="kids_radius_card">16dp</dimen>
+    <dimen name="kids_radius_chip">24dp</dimen>
+    <dimen name="kids_row_title_size">24sp</dimen>
+    <dimen name="kids_header_text_size">22sp</dimen>
+
+    <!-- Bigger, bolder row titles (system sans-serif, no bundled font: cheap on API 21) -->
+    <style name="TextAppearance.Kids.Row.Header" parent="TextAppearance.Leanback.Row.Header">
+        <item name="android:textSize">@dimen/kids_row_title_size</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/kids_white</item>
+        <item name="android:shadowColor">#99000000</item>
+        <item name="android:shadowDy">2</item>
+        <item name="android:shadowRadius">3</item>
+    </style>
+    <style name="Widget.Kids.Row.Header" parent="Widget.Leanback.Row.Header">
+        <item name="android:textAppearance">@style/TextAppearance.Kids.Row.Header</item>
+    </style>
+    <style name="TextAppearance.Kids.Header" parent="TextAppearance.Leanback.Header">
+        <item name="android:textSize">@dimen/kids_header_text_size</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Widget.Kids.Header" parent="Widget.Leanback.Header">
+        <item name="android:textAppearance">@style/TextAppearance.Kids.Header</item>
+    </style>
 
     <style name="ProgressBarHorizontal.Kids" parent="@android:style/Widget.ProgressBar.Horizontal">
         <item name="android:progressDrawable">@drawable/progress_bar_red</item>
     </style>
 
     <style name="App.Theme.Kids.Player" parent="App.Theme.Leanback.Player">
+        <item name="cardSelectedBackground">@color/kids_yellow</item>
+        <item name="android:statusBarColor" tools:targetApi="21">@color/kids_red_dark</item>
+        <item name="android:navigationBarColor" tools:targetApi="21">#000000</item>
         <item name="playbackProgressPrimaryColor">@color/kids_red</item>
         <item name="playbackProgressSecondaryColor">@color/light_red</item>
         <item name="playbackControlsIconHighlightColor">@color/kids_red</item>
@@ -33,6 +69,12 @@
         <item name="shelfBackground">@drawable/kids_web_background</item>
         <item name="cardDefaultBackground">@color/kids_blue</item>
         <item name="appLogo">@mipmap/app_logo</item>
+        <item name="rowHeaderStyle">@style/Widget.Kids.Row.Header</item>
+        <item name="headerStyle">@style/Widget.Kids.Header</item>
+        <!-- Focused card: yellow info area -->
+        <item name="cardSelectedBackground">@color/kids_yellow</item>
+        <item name="android:statusBarColor" tools:targetApi="21">@color/kids_red_dark</item>
+        <item name="android:navigationBarColor" tools:targetApi="21">@color/kids_blue_deep</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/kids_red</item>
     </style>
 

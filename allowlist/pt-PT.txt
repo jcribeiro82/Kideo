@@ -15,6 +15,21 @@ UCpO-76XGcWsDD1HsOfh_Y-A | Noddy em Português | dobragem PT ("tarte", "Senhor L
 UCGap-fnZ9Nm9yRaRVQFM09g | Iplay Portugal | Avô Cantigas, Ana Malhoa, Carochinha, canções de Natal
 UCgWjTlFuOvvDeG_vf88tBvw | Histórias do Salta Letrinhas | histórias e cantigas (Magusto, São Martinho)
 UCMxhec20urvL0QunvO7jRSQ | As Canções da Maria | Maria de Vasconcelos, canções e Natal
+UCu-ouRRIRwKHqEGXbLMftVw | Masha e o Urso (Portugal) | dobragem PT ("estão a transformar-se")
+UC0ZZRjCVxzcpJDmkx23UwTA | Os Estrumpfes (Smurfs Portugal) | dobragem PT
+UCkggoAi-7LWZpsL4dKxp6Wg | Winx Club Português | canções PT-PT ("Quando Estás Ao Pé De Mim")
+UCS7H8U-n5mINVJjJsaRtGHg | Ovelha Choné (Shaun the Sheep Official) | sem diálogos, serve em qualquer língua
+UCstNioB2LjSqABXd1b4EWvw | Timmy & Friends (oficial) | da equipa da Ovelha Choné, quase sem diálogos
+
+# Sem diálogos (servem em qualquer língua), canais oficiais
+UCM88mtSE0zRTn5ae4EbYcuw | Pingu (oficial) | "pinguês", sem língua real
+UCKS1HX4moHCcDBZnM9k4giw | Booba (oficial) | sem diálogos
+UCH6vXjt-BA7QHl0KnfL-7RQ | Simon's Cat (oficial) | sem diálogos
+UCOOi7JtIMDaYsaUjDBSTSIQ | Minúsculos (Minuscule) | insetos, sem diálogos
+UCNEKMkg_DG8eAyR1BNWsSvw | Oggy e as Baratas (oficial) | sem diálogos, humor de pancadaria
+UCcKJJuOe2tOqgrKw0Gks-sw | Zig & Sharko (oficial) | sem diálogos, humor de pancadaria
+UCElPFIcgUiV-wsY-bpyecAQ | Lamput (oficial) | sem diálogos, perseguições
+- UCkAGrHCLFmlK3H2kd6isipg | Mr Bean (oficial) | 7+: mistura desenho animado e série com atores
 UC-iwuPfB8boTPZb_oaYsO9A | Bolinha de Música | histórias cantadas, Natal, Outono
 UC8ieEH3F6TR2DrJXa00_V_A | Simão Super Coelho | dobragem PT ("Apanha-me Se Conseguires", "macaquinho do chinês")
 UCDRuuoE6g0MYYxI0WqCACpA | Disney Music PT (VEVO) | canções Disney em PT-PT (Vaiana 2, Mufasa)
@@ -25,6 +40,7 @@ UCDRuuoE6g0MYYxI0WqCACpA | Disney Music PT (VEVO) | canções Disney em PT-PT (V
 - UC-9l7xPrNNdFsZ4I2LlehKw | Disney Channel PT | 7+: Miraculous Ladybug, Phineas e Ferb, ZOMBIES
 
 # Excluídos após revisão: Pocoyo 🇵🇹 (títulos PT-BR: "brincar de esconde-esconde", "em sua caixa")
+# Excluídos: A Casa Mágica da Gabby (PT-BR: "Fazendo", "Faça"), Supertato Official (só inglês, com falas)
 # Excluídos (PT-BR): Nickelodeon em Português, Nick Jr. em Português (Patrulha Canina), PJ Masks em Português
 # ("Gostosuras"), Smile and Learn - Português ("Polônia"), Canções dos Pequeninos (LooLoo Kids),
 # Grandes Pequeninos, Era Uma Vez Um Podcast. paisrealproducoes: tem Avô Cantigas mas mistura música adulta.

@@ -30,6 +30,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
@@ -62,6 +63,9 @@ public final class KidsManager {
     public static final String ALLOW_LIST_FILE_NAME = "smarttubekids_canais.txt";
     public static final long PAUSE_DURATION_MS = 30 * 60 * 1_000;
     private static final String KEY_KIDS_UI_V1 = "kids_ui_v1";
+    private static final String KEY_KIDS_UI_V2 = "kids_ui_v2";
+    // Row label for channels without dialogue (clapper board emoji)
+    private static final String WORDLESS_PREFIX = "\uD83C\uDFAC ";
     private static final String KEY_SEED_SEEN = "kids_seed_seen";
     private static final long HOME_CACHE_TTL_MS = 45 * 60 * 1_000;
     // channelId -> (fetch time, latest uploads)
@@ -92,6 +96,11 @@ public final class KidsManager {
         if (!prefs.getBoolean(KEY_KIDS_UI_V1, false)) {
             applyKidsUiDefaults(context);
             prefs.putBoolean(KEY_KIDS_UI_V1, true);
+        }
+
+        if (!prefs.getBoolean(KEY_KIDS_UI_V2, false)) {
+            applyKidsUiDefaultsV2(context);
+            prefs.putBoolean(KEY_KIDS_UI_V2, true);
         }
 
         if (data.isLocaleForced()) {
@@ -128,7 +137,7 @@ public final class KidsManager {
 
             return Observable.fromIterable(channels)
                     .concatMap(channel -> getChannelItemsObserve(channel.channelId)
-                            .map(items -> (MediaGroup) new KidsChannelGroup(items, channel.channelName, channel.channelId))
+                            .map(items -> (MediaGroup) new KidsChannelGroup(items, (channel.wordless ? WORDLESS_PREFIX : "") + channel.channelName, channel.channelId))
                             .onErrorResumeNext(Observable.empty()))
                     .toList()
                     .toObservable()
@@ -434,6 +443,27 @@ public final class KidsManager {
     }
 
     /**
+     * Kids player: only the buttons a child needs (parents can re-enable others in Settings, behind the PIN)
+     */
+    private static void applyKidsUiDefaultsV2(Context context) {
+        PlayerTweaksData tweaksData = PlayerTweaksData.instance(context);
+        tweaksData.setPlayerButtonDisabled(Integer.MAX_VALUE);
+        tweaksData.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_PLAY_PAUSE |
+                PlayerTweaksData.PLAYER_BUTTON_PREVIOUS | PlayerTweaksData.PLAYER_BUTTON_NEXT);
+    }
+
+    /**
+     * Friendly full-screen message when a video isn't allowed (no technical text)
+     */
+    public static void showBlockedMessage(Context context) {
+        Utils.postDelayed(() -> {
+            AppDialogPresenter dialog = AppDialogPresenter.instance(context);
+            dialog.appendSingleButton(UiOptionItem.from(context.getString(R.string.kids_back), option -> dialog.closeDialog()));
+            dialog.showDialog(context.getString(R.string.kids_video_not_allowed));
+        }, 500);
+    }
+
+    /**
      * Default allow-list bundled with the build (res/raw/kids_allowlist_seed.txt, pt-PT channels in the stkids flavor)
      */
     private static void mergeSeedAllowList(Context context) {
@@ -457,6 +487,7 @@ public final class KidsManager {
                 }
                 // Aliases (VEVO/Topic channels) are always merged, they don't change the parent's choice
                 allowedChannelData.addAliases(channel.channelId, channel.aliases);
+                allowedChannelData.setWordless(channel.channelId, channel.wordless);
             }
 
             if (changed) {

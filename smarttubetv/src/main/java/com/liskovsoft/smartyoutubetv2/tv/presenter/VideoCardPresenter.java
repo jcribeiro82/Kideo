@@ -1,13 +1,16 @@
 package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
+import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Outline;
 import android.graphics.drawable.Drawable;
 import android.os.Build.VERSION;
 import android.util.Pair;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -90,7 +93,21 @@ public class VideoCardPresenter extends LongClickPresenter {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
         updateCardBackgroundColor(cardView, false);
+        if (KidsManager.isKidsUiEnabled() && VERSION.SDK_INT >= 21) { // SmartTubeKids: rounded cards
+            roundCorners(cardView, 16 * context.getResources().getDisplayMetrics().density);
+        }
         return new ViewHolder(cardView);
+    }
+
+    @TargetApi(21)
+    private static void roundCorners(View view, float radius) {
+        view.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);
+            }
+        });
+        view.setClipToOutline(true);
     }
 
     private void updateCardBackgroundColor(ComplexImageCardView view, boolean selected) {

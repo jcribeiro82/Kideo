@@ -4,7 +4,7 @@
     <string name="kids_settings_title">SmartTube Kids (parents)</string>
     <string name="kids_create_pin">Create a parent PIN (at least 4 digits)</string>
     <string name="kids_enter_pin">Parent PIN</string>
-    <string name="kids_video_not_allowed">This video isn\'t allowed</string>
+    <string name="kids_video_not_allowed">This video isn\'t on your list 🙂 Ask a grown-up.</string>
     <string name="kids_channel_not_allowed">This channel isn\'t allowed</string>
     <string name="kids_allow_channel">Allow this channel (parents)</string>
     <string name="kids_disallow_channel">Remove channel from allowed (parents)</string>
@@ -50,8 +50,9 @@
     <string name="kids_device_owner_clear_error">Couldn\'t remove the device owner</string>
     <string name="kids_color_scheme">SmartTube Kids</string>
     <string name="kids_parent_settings_hint">Parents: long-press the logo to open the settings</string>
-    <string name="kids_highlights">Highlights</string>
+    <string name="kids_highlights">⭐ Highlights</string>
     <string name="kids_highlights_enabled">Highlights row at the top of Home</string>
     <string name="kids_highlights_keywords">Highlight keywords: %s</string>
     <string name="kids_highlights_keywords_hint">Title keywords, comma separated (e.g. Spidey, Bluey)</string>
+    <string name="kids_back">Back</string>
 </resources>

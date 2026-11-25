@@ -43,6 +43,10 @@ public class AllowedChannelData {
         public String channelName;
         public boolean enabled;
         /**
+         * No dialogue (works in any language), e.g. 'sem diálogos' in the notes column
+         */
+        public boolean wordless;
+        /**
          * Other channels of the same artist/brand (e.g. VEVO or '- Topic' channels that own the music videos)
          */
         public final List<String> aliases = new ArrayList<>();
@@ -193,6 +197,20 @@ public class AllowedChannelData {
     }
 
     /**
+     * Cosmetic flag from the seed (row label), doesn't change the parent's choice
+     */
+    public synchronized void setWordless(String channelId, boolean wordless) {
+        Entry entry = channelId != null ? mChannels.get(channelId) : null;
+
+        if (entry == null || entry.wordless == wordless) {
+            return;
+        }
+
+        entry.wordless = wordless;
+        persistState();
+    }
+
+    /**
      * Add alias ids to an existing channel (doesn't change enabled/disabled)
      */
     public synchronized void addAliases(String channelId, List<String> aliases) {
@@ -283,6 +301,7 @@ public class AllowedChannelData {
         for (Entry entry : parseText(text)) {
             if (addChannelIfNew(entry.channelId, entry.channelName, entry.enabled)) {
                 added++;
+                setWordless(entry.channelId, entry.wordless);
             } else {
                 updateNameIfNeeded(entry.channelId, entry.channelName);
             }
@@ -318,6 +337,7 @@ public class AllowedChannelData {
 
             String name = null;
             String idPart = line;
+            boolean wordless = false;
             int pipeIdx = line.indexOf('|');
             int commentIdx = line.indexOf('#');
 
@@ -325,6 +345,10 @@ public class AllowedChannelData {
                 String[] fields = line.split("\\|");
                 idPart = fields[0];
                 name = fields.length > 1 ? fields[1].trim() : null;
+                if (fields.length > 2) {
+                    String notes = normalize(fields[2]);
+                    wordless = notes != null && (notes.contains("semdialogos") || notes.contains("sempalavras"));
+                }
             } else if (commentIdx != -1) { // id # name
                 idPart = line.substring(0, commentIdx);
                 name = line.substring(commentIdx + 1).trim();
@@ -341,6 +365,7 @@ public class AllowedChannelData {
             while (matcher.find()) {
                 if (entry == null) {
                     entry = new Entry(matcher.group(1), name, enabled);
+                    entry.wordless = wordless;
                 } else if (!entry.aliases.contains(matcher.group(1))) {
                     entry.aliases.add(matcher.group(1));
                 }
@@ -453,6 +478,7 @@ public class AllowedChannelData {
                     boolean enabled = !item.optBoolean("disabled", false);
                     if (id != null) {
                         Entry entry = new Entry(id, name, enabled);
+                        entry.wordless = item.optBoolean("wordless", false);
                         JSONArray aliases = item.optJSONArray("aliases");
                         if (aliases != null) {
                             for (int j = 0; j < aliases.length(); j++) {
@@ -486,6 +512,9 @@ public class AllowedChannelData {
                 }
                 if (!entry.enabled) {
                     item.put("disabled", true);
+                }
+                if (entry.wordless) {
+                    item.put("wordless", true);
                 }
                 if (!entry.aliases.isEmpty()) {
                     item.put("aliases", new JSONArray(entry.aliases));
