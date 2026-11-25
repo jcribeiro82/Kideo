@@ -43,8 +43,7 @@ public final class KidsQuiz {
             return false;
         }
 
-        sVideoCount++;
-        data.incVideosToday();
+        sVideoCount++; // 'Vídeos hoje' is counted on the first frame (KidsFun)
 
         int frequency = data.getQuizFrequency();
         boolean ask = frequency == KidsData.QUIZ_ONLY_AUTOPLAY ? autoplay : sVideoCount % Math.max(1, frequency) == 0;

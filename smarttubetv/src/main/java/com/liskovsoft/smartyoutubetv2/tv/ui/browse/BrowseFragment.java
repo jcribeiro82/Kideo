@@ -17,6 +17,7 @@ import androidx.leanback.app.HeadersSupportFragment;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.TitleViewAdapter;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
+import com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsFun;
 import androidx.leanback.widget.HeaderItem;
 import androidx.leanback.widget.ListRowPresenter;
 import androidx.leanback.widget.PageRow;
@@ -518,6 +519,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     @Override
     public void onPause() {
         super.onPause();
+        KidsFun.setHomeActivity(null); // SmartTubeKids
 
         if (!mIsFragmentCreated) {
             mBrowsePresenter.onViewPaused();
@@ -527,6 +529,9 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     @Override
     public void onResume() {
         super.onResume();
+        if (KidsManager.isKidsUiEnabled()) {
+            KidsFun.setHomeActivity(getActivity()); // SmartTubeKids: the hero waves here (first Home of the day)
+        }
 
         if (!mIsFragmentCreated) {
             mBrowsePresenter.onViewResumed();

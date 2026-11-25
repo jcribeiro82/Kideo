@@ -33,6 +33,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoCache;
 import com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoStats;
+import com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsFun;
 import com.liskovsoft.smartyoutubetv2.common.kids.voice.KidsVoice;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AllowedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
@@ -762,6 +763,7 @@ public final class KidsManager {
                 sGreetingVoice = new KidsVoice(context);
             }
             sGreetingVoice.say(text, "hello");
+            KidsFun.onHomeReady(context); // the hero waves (first Home of the day)
         });
     }
 

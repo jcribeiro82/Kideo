@@ -11,6 +11,7 @@ import androidx.leanback.app.BrowseFragment;
 import androidx.leanback.app.VerticalGridFragment;
 
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
+import com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsFun;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
@@ -69,8 +70,21 @@ public final class ProgressBarManager {
                     FrameLayout.LayoutParams.WRAP_CONTENT,
                     FrameLayout.LayoutParams.WRAP_CONTENT);
             loaderParams.gravity = position;
-            rootView.addView(loaderView, loaderParams);
-            return loaderView;
+
+            // Balloons to pop while waiting (full screen, see-through, behind the hero); off with "Animações divertidas"
+            View balloons = KidsFun.createBalloonLayer(rootView.getContext());
+            if (balloons == null) {
+                rootView.addView(loaderView, loaderParams);
+                return loaderView;
+            }
+
+            FrameLayout container = new FrameLayout(rootView.getContext());
+            container.addView(balloons, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+            container.addView(loaderView, loaderParams);
+            rootView.addView(container, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+            return container;
         }
 
         ProgressBar progressBarView = new ProgressBar(

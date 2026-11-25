@@ -409,6 +409,42 @@ public class KidsData {
     }
 
     /**
+     * Tiny synthesised sound effects (balloon pop, confetti, quiz right/wrong). The hero voice has its own toggle.
+     */
+    public boolean isSoundsEnabled() {
+        return mPrefs.getBoolean("kids_sfx", true);
+    }
+
+    public void setSoundsEnabled(boolean enabled) {
+        mPrefs.putBoolean("kids_sfx", enabled);
+    }
+
+    /**
+     * Heart on the cards / player and the 'Favoritos' row
+     */
+    public boolean isFavoritesEnabled() {
+        return mPrefs.getBoolean("kids_favorites", true);
+    }
+
+    public void setFavoritesEnabled(boolean enabled) {
+        mPrefs.putBoolean("kids_favorites", enabled);
+    }
+
+    /**
+     * Once a day surprises (hero wave on the Home, confetti on the first video)
+     * @return true the first time it's called today for this key
+     */
+    public boolean takeFirstToday(String key) {
+        String today = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.ROOT).format(new java.util.Date());
+        String prefKey = "kids_first_" + key;
+        if (today.equals(mPrefs.getString(prefKey, ""))) {
+            return false;
+        }
+        mPrefs.putString(prefKey, today);
+        return true;
+    }
+
+    /**
      * Spoken questions (Android text-to-speech, pt-PT voice when available)
      */
     public boolean isSpeechEnabled() {

@@ -128,4 +128,17 @@
     <string name="kids_video_cache_clear">Limpar vídeos guardados</string>
     <string name="kids_video_cache_cleared">Vídeos guardados apagados</string>
     <string name="kids_show_live">Mostrar diretos</string>
+    <string name="kids_fun">Diversão e favoritos</string>
+    <string name="kids_fun_desc">Balões enquanto carrega, ferramentas ao abrir um vídeo, o herói a acenar e confettis uma vez por dia</string>
+    <string name="kids_sounds">Sons (balão, confettis, certo/errado)</string>
+    <string name="kids_favorites">Favoritos (coração nos vídeos)</string>
+    <string name="kids_favorites_row">Favoritos</string>
+    <string name="kids_favorites_clear">Limpar favoritos (%d)</string>
+    <string name="kids_favorites_cleared">Favoritos apagados</string>
+    <string name="kids_favorite_add">Pôr nos favoritos</string>
+    <string name="kids_favorite_remove">Tirar dos favoritos</string>
+    <string name="kids_favorite_added">Guardado nos favoritos!</string>
+    <string name="kids_favorite_removed">Tirado dos favoritos</string>
+    <string name="kids_balloons">balões: %d</string>
+    <string name="kids_videos_today">Vídeos hoje: %d</string>
 </resources>

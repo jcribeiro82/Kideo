@@ -128,4 +128,17 @@
     <string name="kids_video_cache_clear">Clear saved videos</string>
     <string name="kids_video_cache_cleared">Saved videos cleared</string>
     <string name="kids_show_live">Show live streams</string>
+    <string name="kids_fun">Fun and favourites</string>
+    <string name="kids_fun_desc">Balloons while loading, tools when a video is opened, hero wave and confetti once a day</string>
+    <string name="kids_sounds">Sounds (pop, confetti, right/wrong)</string>
+    <string name="kids_favorites">Favourites (heart on the videos)</string>
+    <string name="kids_favorites_row">Favourites</string>
+    <string name="kids_favorites_clear">Clear favourites (%d)</string>
+    <string name="kids_favorites_cleared">Favourites cleared</string>
+    <string name="kids_favorite_add">Add to favourites</string>
+    <string name="kids_favorite_remove">Remove from favourites</string>
+    <string name="kids_favorite_added">Saved to favourites!</string>
+    <string name="kids_favorite_removed">Removed from favourites</string>
+    <string name="kids_balloons">balloons: %d</string>
+    <string name="kids_videos_today">Videos today: %d</string>
 </resources>

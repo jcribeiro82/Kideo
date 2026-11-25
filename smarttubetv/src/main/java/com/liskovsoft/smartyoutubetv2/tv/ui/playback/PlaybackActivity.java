@@ -11,6 +11,7 @@ import android.view.MotionEvent;
 import androidx.fragment.app.Fragment;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsFun;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerEngine;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
@@ -47,6 +48,9 @@ public class PlaybackActivity extends LeanbackActivity {
             mPlaybackFragment = (PlaybackFragment) fragment;
         }
         mKidsControls = KidsPlayerControls.attachIfNeeded(this); // SmartTubeKids: big back button + swipe down to close
+        if (mKidsControls != null) {
+            KidsFun.setPlayerActivity(this); // SmartTubeKids: confetti, 'Vídeos hoje' sticker
+        }
     }
 
     @Override

@@ -1,0 +1,146 @@
+package com.liskovsoft.smartyoutubetv2.common.kids.fun;
+
+import android.content.Context;
+import android.media.AudioFormat;
+import android.media.AudioManager;
+import android.media.AudioTrack;
+
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsData;
+
+import java.util.Random;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * SmartTubeKids tiny sound effects, synthesised in code (no audio files, no third-party sounds).<br/>
+ * Each effect is a short 16-bit mono PCM buffer (≤ 0.5 s, ≤ 22 KB) played by a static {@link AudioTrack}.
+ * Buffers and tracks are made lazily on a background thread, so the UI thread never waits.
+ * Parent toggle: "Sons" ({@link KidsData#isSoundsEnabled()}); the hero voice has its own toggle.
+ */
+public final class KidsSfx {
+    public static final int POP = 0;
+    public static final int CONFETTI = 1;
+    public static final int CORRECT = 2;
+    public static final int WRONG = 3;
+    private static final int SAMPLE_RATE = 22050;
+    private static final AudioTrack[] sTracks = new AudioTrack[4];
+    private static ExecutorService sExecutor;
+
+    private KidsSfx() {
+    }
+
+    public static void play(Context context, int sound) {
+        if (context == null || sound < 0 || sound >= sTracks.length) {
+            return;
+        }
+
+        KidsData data = KidsData.instance(context);
+
+        if (!data.isKidsBuild() || !data.isSoundsEnabled()) {
+            return;
+        }
+
+        if (sExecutor == null) {
+            sExecutor = Executors.newSingleThreadExecutor();
+        }
+
+        sExecutor.execute(() -> playInt(sound));
+    }
+
+    private static void playInt(int sound) {
+        try {
+            AudioTrack track = sTracks[sound];
+            if (track == null) {
+                short[] pcm = synth(sound);
+                track = new AudioTrack(AudioManager.STREAM_MUSIC, SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO,
+                        AudioFormat.ENCODING_PCM_16BIT, pcm.length * 2, AudioTrack.MODE_STATIC);
+                track.write(pcm, 0, pcm.length);
+                if (track.getState() != AudioTrack.STATE_INITIALIZED) {
+                    track.release();
+                    return;
+                }
+                sTracks[sound] = track;
+            } else {
+                track.stop();
+                track.reloadStaticData();
+            }
+            track.play();
+        } catch (Exception e) {
+            // no sound is fine
+        }
+    }
+
+    private static short[] synth(int sound) {
+        switch (sound) {
+            case POP:
+                return pop();
+            case CONFETTI:
+                return notes(new double[]{1047, 1319, 1568, 2093}, 0.075, 0.18); // C6 E6 G6 C7, a bright "tada"
+            case CORRECT:
+                return notes(new double[]{659, 880}, 0.11, 0.16); // E5 -> A5 "ding ding"
+            case WRONG:
+                return wrong();
+            default:
+                return new short[0];
+        }
+    }
+
+    /**
+     * A soft balloon "pop": noise burst + a quick falling tone, ~70 ms
+     */
+    private static short[] pop() {
+        int n = (int) (SAMPLE_RATE * 0.07);
+        short[] pcm = new short[n];
+        Random random = new Random(7);
+        double phase = 0;
+        for (int i = 0; i < n; i++) {
+            double t = (double) i / n;
+            double env = Math.exp(-t * 7);
+            double freq = 900 - 600 * t;
+            phase += 2 * Math.PI * freq / SAMPLE_RATE;
+            double value = 0.55 * (random.nextDouble() * 2 - 1) * Math.exp(-t * 14) + 0.45 * Math.sin(phase);
+            pcm[i] = (short) (value * env * 0.6 * Short.MAX_VALUE);
+        }
+        return pcm;
+    }
+
+    /**
+     * Gentle "boing" downwards (not scary), ~250 ms
+     */
+    private static short[] wrong() {
+        int n = (int) (SAMPLE_RATE * 0.25);
+        short[] pcm = new short[n];
+        double phase = 0;
+        for (int i = 0; i < n; i++) {
+            double t = (double) i / n;
+            double freq = 260 - 110 * t + 12 * Math.sin(t * 40);
+            phase += 2 * Math.PI * freq / SAMPLE_RATE;
+            double env = Math.min(1, t * 30) * (1 - t);
+            pcm[i] = (short) (Math.sin(phase) * env * 0.45 * Short.MAX_VALUE);
+        }
+        return pcm;
+    }
+
+    /**
+     * Notes one after another (each one rings on), with a soft overtone
+     */
+    private static short[] notes(double[] freqs, double step, double tail) {
+        int n = (int) (SAMPLE_RATE * (step * freqs.length + tail));
+        double[] mix = new double[n];
+        for (int k = 0; k < freqs.length; k++) {
+            int start = (int) (SAMPLE_RATE * step * k);
+            int len = (int) (SAMPLE_RATE * (step + tail));
+            for (int i = 0; i < len && start + i < n; i++) {
+                double t = (double) i / SAMPLE_RATE;
+                double env = Math.min(1, t * 200) * Math.exp(-t * 14);
+                double w = 2 * Math.PI * freqs[k] * t;
+                mix[start + i] += (Math.sin(w) + 0.3 * Math.sin(2 * w)) * env;
+            }
+        }
+        short[] pcm = new short[n];
+        for (int i = 0; i < n; i++) {
+            pcm[i] = (short) (Math.max(-1, Math.min(1, mix[i] * 0.35)) * Short.MAX_VALUE);
+        }
+        return pcm;
+    }
+}

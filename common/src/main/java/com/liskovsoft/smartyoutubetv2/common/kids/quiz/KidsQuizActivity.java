@@ -19,6 +19,7 @@ import android.widget.TextView;
 
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsData;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
+import com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsSfx;
 import com.liskovsoft.smartyoutubetv2.common.kids.voice.KidsVoice;
 
 import java.util.Random;
@@ -234,6 +235,7 @@ public class KidsQuizActivity extends Activity {
         }
 
         mTries++;
+        KidsSfx.play(this, KidsSfx.WRONG);
         shake(mButtons[index]);
 
         if (mTries >= 3) { // never block: show the answer and continue
@@ -255,6 +257,7 @@ public class KidsQuizActivity extends Activity {
     }
 
     private void celebrate() {
+        KidsSfx.play(this, KidsSfx.CORRECT);
         mButtons[mQuestion.correct].setBackground(rounded(YELLOW, dp(24)));
         sLastPraise = pick(PRAISE.length, sLastPraise);
         String praise = KidsManager.withName(this, PRAISE[sLastPraise]);
