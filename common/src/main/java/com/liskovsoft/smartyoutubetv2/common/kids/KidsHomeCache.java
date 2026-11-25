@@ -197,14 +197,37 @@ final class KidsHomeCache {
             }
         }
         File[] files = getThumbsDir(context).listFiles();
-        if (files != null) {
-            for (File file : files) {
-                if (!used.contains(file.getName())) {
-                    file.delete();
-                }
+        if (files == null) {
+            return;
+        }
+        List<File> kept = new ArrayList<>();
+        long total = 0;
+        int removed = 0;
+        for (File file : files) {
+            if (!used.contains(file.getName())) {
+                file.delete();
+                removed++;
+            } else {
+                kept.add(file);
+                total += file.length();
             }
         }
+        long before = total;
+        if (total > MAX_THUMBS_BYTES) { // cap: oldest files first (they are downloaded again if still needed)
+            java.util.Collections.sort(kept, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
+            for (File file : kept) {
+                if (total <= MAX_THUMBS_BYTES * 8 / 10) {
+                    break;
+                }
+                total -= file.length();
+                file.delete();
+                removed++;
+            }
+        }
+        KidsPerf.log("saved thumbnails: %d KB (was %d KB), %d removed", total / 1024, before / 1024, removed);
     }
+
+    private static final long MAX_THUMBS_BYTES = 150L * 1024 * 1024;
 
     /**
      * Many channels may be saved in a row: write the file once, a few seconds after the last change
