@@ -33,6 +33,14 @@ cat > $HEAD_FILE <<'EOF'
         <path android:pathData="M47.5,43 Q52,47 56.5,43" android:strokeColor="#6D2E12" android:strokeWidth="1.4" android:strokeLineCap="round" />
         <path android:pathData="M42,41.5 A1.6,1.6 0 1,1 45.2,41.5 A1.6,1.6 0 1,1 42,41.5 Z M58.8,41.5 A1.6,1.6 0 1,1 62,41.5 A1.6,1.6 0 1,1 58.8,41.5 Z" android:fillColor="#FF8A80" android:fillAlpha="0.6" />
 EOF
+# Round "play" shield held in the other hand: blue disc with a yellow rim, white web lines and a rounded white play triangle
+# (our own mark, intentionally not a red rounded rectangle)
+cat >> $HEAD_FILE <<'EOF'
+        <path android:pathData="M42,50 L34.5,45" android:strokeColor="#1565C0" android:strokeWidth="5" android:strokeLineCap="round" />
+        <path android:pathData="M22.5,42 A8.5,8.5 0 1,1 39.5,42 A8.5,8.5 0 1,1 22.5,42 Z" android:fillColor="#1565C0" android:strokeColor="#FFD54F" android:strokeWidth="1.6" />
+        <path android:pathData="M31,34.2 L31,49.8 M24.2,38.1 L37.8,45.9 M24.2,45.9 L37.8,38.1 M26,42 A5,5 0 1,1 36,42 A5,5 0 1,1 26,42 Z" android:strokeColor="#FFFFFF" android:strokeAlpha="0.55" android:strokeWidth="0.6" />
+        <path android:pathData="M28.4,38.1 L35.8,42 L28.4,45.9 Z" android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="1.4" android:strokeLineJoin="round" />
+EOF
 HEAD=$(cat $HEAD_FILE)
 
 # Raised arm shooting a web line
