@@ -88,11 +88,20 @@ Quem usa a app escolhe estes nomes e é responsável pela escolha. O projeto só
 
 Opção dos pais em **Definições → Vídeos guardados (sem internet)**. **Desligada por omissão.**
 
-- Guarda só o que a criança vê (nada é descarregado antecipadamente). Com a opção ligada, o leitor usa o
-  formato progressivo único (vídeo + áudio, normalmente itag 18 / 360p), que é o que pode ser guardado.
+- Guarda só o que a criança vê (nada é descarregado antecipadamente).
+  - Se o YouTube ainda enviar o formato progressivo único (vídeo + áudio, itag 18 / 360p), é esse que se guarda.
+  - Hoje quase sempre só vêm formatos adaptativos (DASH: vídeo e áudio em ficheiros separados). Com a opção ligada,
+    o leitor fica com **uma só faixa de vídeo** (AVC, até 360p) e **uma só faixa de áudio** (AAC, itag 140 se
+    existir), sempre escolhidas da mesma maneira, para que ver outra vez peça os mesmos bytes.
+  - Chave na cache = ID do vídeo + itag (os URLs do YouTube expiram). Um vídeo DASH fica "completo" quando as duas
+    faixas estão inteiras; os detalhes dos formatos ficam guardados para o abrir depois sem pedido ao YouTube.
+  - Respostas só em SABR (sem URLs) não se conseguem guardar; fica registado em KidsPerf.
+  - `adb logcat -s KidsPerf` (ou `kids_perf.log`) mostra os formatos oferecidos (`offered`), o caminho escolhido e
+    se a cache foi ligada (`cache attached` / `not cached`).
 - Espaço: 0,5 / 1 / 1,5 (omissão) / 2 / 3 / 4 GB, em `files/kids_video_cache` (não é apagado ao sair).
   Nunca deixa o espaço livre do aparelho descer abaixo de ~1 GB (o limite é reduzido e registado em KidsPerf).
 - Quando falta espaço, saem primeiro os vídeos vistos menos vezes (e, em empate, os vistos há mais tempo).
+  Os **Favoritos** da criança contam como os mais vistos: são os últimos a sair.
   O vídeo que está a tocar nunca é apagado.
 - Um vídeo completamente guardado começa logo a partir do aparelho (sem pedido ao YouTube).
 - Sem internet, o Início mostra só **"Sem internet — vídeos guardados"** (os mais vistos primeiro). Desafios,
@@ -103,6 +112,33 @@ Opção dos pais em **Definições → Vídeos guardados (sem internet)**. **Des
 
 **Aviso:** guardar vídeos para ver sem ligação pode não ser permitido pelos Termos de Serviço do YouTube.
 Cumprir esses termos é responsabilidade de quem usa a app; por isso a opção vem desligada.
+
+## Diversão e favoritos
+
+Opções dos pais (com PIN) em **Definições → Diversão e favoritos**:
+
+- **Animações divertidas** (ligado por omissão) liga ou desliga tudo isto:
+  - **Balões enquanto espera**: quando aparece o herói a carregar (Início) ou o vídeo está a carregar, sobem balões
+    coloridos sobre o fundo. Um toque rebenta o balão (aumenta e desaparece) e aparece outro. Há um contador
+    "balões: N". Os toques fora dos balões passam para o ecrã de baixo: nunca bloqueia nem atrasa nada.
+  - **Ferramentas** ao tocar num vídeo (até 600 ms, ao mesmo tempo que o pedido do vídeo): ao acaso, um martelo
+    bate no cartão, uma chave abre um cadeado no cartão, ou o herói (mais de 1/3 da altura do ecrã) lança uma teia
+    que puxa o cartão.
+  - **Pequenas surpresas**: o herói (metade da altura do ecrã) acena no primeiro Início do dia, com a saudação da
+    voz; confettis no primeiro vídeo do dia; autocolante **"Vídeos hoje: N"** no início de cada vídeo. Não há
+    sequências nem pressão para voltar.
+- **Sons** (ligado por omissão): pequenos efeitos (balão, confettis, certo/errado nos desafios). São **sintetizados
+  no código** (`KidsSfx`: buffers PCM curtos gerados no momento, tocados com `AudioTrack`); não há ficheiros de
+  áudio de terceiros. A voz do herói tem a sua própria opção.
+- **Favoritos (coração nos vídeos)** (ligado por omissão):
+  - Coração no canto do cartão, no menu do vídeo (toque longo: "Pôr nos favoritos"/"Tirar dos favoritos") e no
+    leitor (canto superior direito, aparece com o botão de voltar).
+  - Linha **"Favoritos"** no Início, logo a seguir aos "Destaques" (aparece na próxima abertura do Início).
+  - Ficam só no aparelho (`files/kids_favorites.json`). **"Limpar favoritos (N)"** apaga a lista.
+- Nova frase de voz: `fav_added` ("Guardado nos favoritos!"), em `tools/voice/phrases.txt`.
+
+Tudo é leve para o Pixi 3: no máximo 5 balões (um `ValueAnimator` cada, só mudam de posição), uma vista e um
+animador para as ferramentas e para os confettis, nada de GIFs nem vídeos.
 
 ## Lista de canais: formato do ficheiro
 
