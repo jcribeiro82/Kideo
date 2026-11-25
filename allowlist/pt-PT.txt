@@ -18,10 +18,13 @@ UCMxhec20urvL0QunvO7jRSQ | As Canções da Maria | Maria de Vasconcelos, cançõ
 UCu-ouRRIRwKHqEGXbLMftVw | Masha e o Urso (Portugal) | dobragem PT ("estão a transformar-se")
 UC0ZZRjCVxzcpJDmkx23UwTA | Os Estrumpfes (Smurfs Portugal) | dobragem PT
 UCkggoAi-7LWZpsL4dKxp6Wg | Winx Club Português | canções PT-PT ("Quando Estás Ao Pé De Mim")
-UCS7H8U-n5mINVJjJsaRtGHg | Ovelha Choné (Shaun the Sheep Official) | sem diálogos, serve em qualquer língua
-UCstNioB2LjSqABXd1b4EWvw | Timmy & Friends (oficial) | da equipa da Ovelha Choné, quase sem diálogos
+UC-iwuPfB8boTPZb_oaYsO9A | Bolinha de Música | histórias cantadas, Natal, Outono
+UC8ieEH3F6TR2DrJXa00_V_A | Simão Super Coelho | dobragem PT ("Apanha-me Se Conseguires", "macaquinho do chinês")
+UCDRuuoE6g0MYYxI0WqCACpA | Disney Music PT (VEVO) | canções Disney em PT-PT (Vaiana 2, Mufasa)
 
 # Sem diálogos (servem em qualquer língua), canais oficiais
+UCS7H8U-n5mINVJjJsaRtGHg | Ovelha Choné (Shaun the Sheep Official) | sem diálogos, serve em qualquer língua
+UCstNioB2LjSqABXd1b4EWvw | Timmy & Friends (oficial) | da equipa da Ovelha Choné, quase sem diálogos
 UCM88mtSE0zRTn5ae4EbYcuw | Pingu (oficial) | "pinguês", sem língua real
 UCKS1HX4moHCcDBZnM9k4giw | Booba (oficial) | sem diálogos
 UCH6vXjt-BA7QHl0KnfL-7RQ | Simon's Cat (oficial) | sem diálogos
@@ -30,9 +33,6 @@ UCNEKMkg_DG8eAyR1BNWsSvw | Oggy e as Baratas (oficial) | sem diálogos, humor de
 UCcKJJuOe2tOqgrKw0Gks-sw | Zig & Sharko (oficial) | sem diálogos, humor de pancadaria
 UCElPFIcgUiV-wsY-bpyecAQ | Lamput (oficial) | sem diálogos, perseguições
 - UCkAGrHCLFmlK3H2kd6isipg | Mr Bean (oficial) | 7+: mistura desenho animado e série com atores
-UC-iwuPfB8boTPZb_oaYsO9A | Bolinha de Música | histórias cantadas, Natal, Outono
-UC8ieEH3F6TR2DrJXa00_V_A | Simão Super Coelho | dobragem PT ("Apanha-me Se Conseguires", "macaquinho do chinês")
-UCDRuuoE6g0MYYxI0WqCACpA | Disney Music PT (VEVO) | canções Disney em PT-PT (Vaiana 2, Mufasa)
 
 # PT-PT mas para crianças mais velhas (7+). Linhas começadas por "-" entram na lista
 # da app como DESATIVADAS: aparecem nas definições dos pais, por marcar, prontas a ativar.

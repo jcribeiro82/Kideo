@@ -94,6 +94,23 @@ public class AllowedChannelDataTest {
         System.out.println("Sections: " + sections);
         assertTrue(sections.contains("Os preferidos"));
         assertTrue(sections.contains("Sem diálogos"));
+
+        // Section per channel (as in allowlist/pt-PT.txt)
+        assertEquals("Sem diálogos", sectionOf(entries, "UCS7H8U-n5mINVJjJsaRtGHg")); // Ovelha Choné
+        assertEquals("Sem diálogos", sectionOf(entries, "UCM88mtSE0zRTn5ae4EbYcuw")); // Pingu
+        assertEquals("Os preferidos", sectionOf(entries, "UC-iwuPfB8boTPZb_oaYsO9A")); // Bolinha de Música
+        assertEquals("Os preferidos", sectionOf(entries, "UC8ieEH3F6TR2DrJXa00_V_A")); // Simão Super Coelho
+        assertEquals("Os preferidos", sectionOf(entries, "UCDRuuoE6g0MYYxI0WqCACpA")); // Disney Music PT
+        assertEquals("Os preferidos", sectionOf(entries, "UCrRCYfAdzBO3ViaOseB9dJw")); // Panda e os Caricas (with alias)
+    }
+
+    private static String sectionOf(List<Entry> entries, String channelId) {
+        for (Entry entry : entries) {
+            if (entry.channelId.equals(channelId)) {
+                return entry.section;
+            }
+        }
+        return null;
     }
 
     @Test
