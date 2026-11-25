@@ -1,5 +1,7 @@
 #!/bin/sh
-# Generates the original SmartTube Kids vector art (no external assets).
+# Generates the original SmartTube Kids PT-PT vector art (no external assets).
+# Composition: a big round "play" shield is the main element; below it the KIDS lettering with the kid hero
+# peeking over it (gripping the panel edge), and PT-PT underneath.
 R=/c/Users/JoseRibeiro/SmartTubeKids/smarttubetv/src/stkids/res
 NS='xmlns:android="http://schemas.android.com/apk/res/android"'
 mkdir -p $R/drawable $R/mipmap-anydpi-v26 $R/mipmap-nodpi $R/values
@@ -16,9 +18,9 @@ text() {
     echo "    </group>"
 }
 
-# Original kid hero: visible hair, blue domino mask with round eyes, yellow star, blue suit, dark red cape.
-HEAD_FILE=$(mktemp)
-cat > $HEAD_FILE <<'EOF'
+# Original kid hero (head center 52,34): visible hair, blue domino mask with round eyes, yellow star, blue suit, dark red cape.
+HERO_FILE=$(mktemp)
+cat > $HERO_FILE <<'EOF'
         <path android:pathData="M34,60 C35,50 42,45 52,45 C62,45 69,50 70,60 Z" android:fillColor="#8E0000" />
         <path android:pathData="M38,60 C38,50 44,46 52,46 C60,46 66,50 66,60 Z" android:fillColor="#1565C0" />
         <path android:pathData="M46,46 L52,52 L58,46 Z" android:fillColor="#FFCC99" />
@@ -33,25 +35,36 @@ cat > $HEAD_FILE <<'EOF'
         <path android:pathData="M47.5,43 Q52,47 56.5,43" android:strokeColor="#6D2E12" android:strokeWidth="1.4" android:strokeLineCap="round" />
         <path android:pathData="M42,41.5 A1.6,1.6 0 1,1 45.2,41.5 A1.6,1.6 0 1,1 42,41.5 Z M58.8,41.5 A1.6,1.6 0 1,1 62,41.5 A1.6,1.6 0 1,1 58.8,41.5 Z" android:fillColor="#FF8A80" android:fillAlpha="0.6" />
 EOF
-# Round "play" shield held in the other hand: blue disc with a yellow rim, white web lines and a rounded white play triangle
-# (our own mark, intentionally not a red rounded rectangle)
-cat >> $HEAD_FILE <<'EOF'
-        <path android:pathData="M42,50 L34.5,45" android:strokeColor="#1565C0" android:strokeWidth="5" android:strokeLineCap="round" />
-        <path android:pathData="M22.5,42 A8.5,8.5 0 1,1 39.5,42 A8.5,8.5 0 1,1 22.5,42 Z" android:fillColor="#1565C0" android:strokeColor="#FFD54F" android:strokeWidth="1.6" />
-        <path android:pathData="M31,34.2 L31,49.8 M24.2,38.1 L37.8,45.9 M24.2,45.9 L37.8,38.1 M26,42 A5,5 0 1,1 36,42 A5,5 0 1,1 26,42 Z" android:strokeColor="#FFFFFF" android:strokeAlpha="0.55" android:strokeWidth="0.6" />
-        <path android:pathData="M28.4,38.1 L35.8,42 L28.4,45.9 Z" android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="1.4" android:strokeLineJoin="round" />
-EOF
-HEAD=$(cat $HEAD_FILE)
+HERO=$(cat $HERO_FILE)
+rm -f $HERO_FILE
 
-# Raised arm shooting a web line
-ARM_FILE=$(mktemp)
-cat > $ARM_FILE <<'EOF'
-        <path android:pathData="M78,30 L95,11" android:strokeColor="#FFFFFF" android:strokeWidth="1.4" android:strokeLineCap="round" />
-        <path android:pathData="M92,11 L98,11 M95,8 L95,14 M92.8,8.8 L97.2,13.2 M97.2,8.8 L92.8,13.2" android:strokeColor="#FFFFFF" android:strokeWidth="0.9" android:strokeLineCap="round" />
-        <path android:pathData="M63,50 L75,34" android:strokeColor="#1565C0" android:strokeWidth="6" android:strokeLineCap="round" />
-        <path android:pathData="M72.5,31 A4.2,4.2 0 1,1 80.9,31 A4.2,4.2 0 1,1 72.5,31 Z" android:fillColor="#D32F2F" android:strokeColor="#FFFFFF" android:strokeWidth="0.8" />
-EOF
-ARM=$(cat $ARM_FILE)
+# hero <headCenterX> <headCenterY> <scale>: the hero placed so its head center lands on the given point
+hero() {
+    tx=$(awk "BEGIN { print $1 - 52 * $3 }")
+    ty=$(awk "BEGIN { print $2 - 34 * $3 }")
+    echo "    <group android:translateX=\"$tx\" android:translateY=\"$ty\" android:scaleX=\"$3\" android:scaleY=\"$3\">"
+    echo "$HERO"
+    echo "    </group>"
+}
+
+# Two red gloves gripping the panel edge: glove <x1> <x2> <y> <r>
+gloves() {
+    for x in $1 $2; do
+        echo "    <path android:pathData=\"M$(awk "BEGIN { print $x - $4 }"),$3 A$4,$4 0 1,1 $(awk "BEGIN { print $x + $4 }"),$3 A$4,$4 0 1,1 $(awk "BEGIN { print $x - $4 }"),$3 Z\" android:fillColor=\"#D32F2F\" android:strokeColor=\"#FFFFFF\" android:strokeWidth=\"$(awk "BEGIN { print $4 * 0.3 }")\" />"
+    done
+}
+
+# Big round "play" shield (unit radius 10 at the origin): blue disc, yellow rim, white web lines,
+# rounded white play triangle. Our own mark (intentionally not a red rounded rectangle).
+# shield <cx> <cy> <radius>
+shield() {
+    s=$(awk "BEGIN { print $3 / 10 }")
+    echo "    <group android:translateX=\"$1\" android:translateY=\"$2\" android:scaleX=\"$s\" android:scaleY=\"$s\">"
+    echo '        <path android:pathData="M-10,0 A10,10 0 1,1 10,0 A10,10 0 1,1 -10,0 Z" android:fillColor="#1565C0" android:strokeColor="#FFD54F" android:strokeWidth="1.1" />'
+    echo '        <path android:pathData="M0,-9.4 L0,9.4 M-8.1,-4.7 L8.1,4.7 M-8.1,4.7 L8.1,-4.7 M-6.2,0 A6.2,6.2 0 1,1 6.2,0 A6.2,6.2 0 1,1 -6.2,0 Z M-3.4,0 A3.4,3.4 0 1,1 3.4,0 A3.4,3.4 0 1,1 -3.4,0 Z" android:strokeColor="#FFFFFF" android:strokeAlpha="0.45" android:strokeWidth="0.35" />'
+    echo '        <path android:pathData="M-2.9,-4.6 L5.1,0 L-2.9,4.6 Z" android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="1.6" android:strokeLineJoin="round" />'
+    echo '    </group>'
+}
 
 WEB_DATA='M0,0 L0,-100 M0,0 L71,-71 M0,0 L100,0 M0,0 L71,71 M0,0 L0,100 M0,0 L-71,71 M0,0 L-100,0 M0,0 L-71,-71 M0,-16 Q7,-11 11.3,-11.3 Q11,-6 16,0 Q11,6 11.3,11.3 Q6,11 0,16 Q-6,11 -11.3,11.3 Q-11,6 -16,0 Q-11,-6 -11.3,-11.3 Q-6,-11 0,-16 M0,-34 Q14,-24 24,-24 Q24,-14 34,0 Q24,14 24,24 Q14,24 0,34 Q-14,24 -24,24 Q-24,14 -34,0 Q-24,-14 -24,-24 Q-14,-24 0,-34 M0,-56 Q23,-40 39.6,-39.6 Q40,-23 56,0 Q40,23 39.6,39.6 Q23,40 0,56 Q-23,40 -39.6,39.6 Q-40,23 -56,0 Q-40,-23 -39.6,-39.6 Q-23,-40 0,-56 M0,-80 Q33,-57 56.6,-56.6 Q57,-33 80,0 Q57,33 56.6,56.6 Q33,57 0,80 Q-33,57 -56.6,56.6 Q-57,33 -80,0 Q-57,-33 -56.6,-56.6 Q-33,-57 0,-80'
 
@@ -62,15 +75,26 @@ web() {
     echo "    </group>"
 }
 
-lockup_icon() {
-    echo '    <path android:pathData="M29,52 h50 a7,7 0 0 1 7,7 v21 a7,7 0 0 1 -7,7 h-50 a7,7 0 0 1 -7,-7 v-21 a7,7 0 0 1 7,-7 z" android:fillColor="#1565C0" android:strokeColor="#FFFFFF" android:strokeWidth="1.5" />'
-    text "$KIDS" 27.7 55 1.85 '#FFFFFF' '#B71C1C' 1.1
-    text "$PTPT" 39.1 76 0.85 '#FFFFFF' '#0D47A1' 0.8
+# rounded panel <x> <y> <w> <h> <r> <fill> <strokeWidth>
+panel() {
+    awk -v x=$1 -v y=$2 -v w=$3 -v h=$4 -v r=$5 -v f="$6" -v sw=$7 'BEGIN {
+        printf "    <path android:pathData=\"M%s,%s h%s a%s,%s 0 0 1 %s,%s v%s a%s,%s 0 0 1 -%s,%s h-%s a%s,%s 0 0 1 -%s,-%s v-%s a%s,%s 0 0 1 %s,-%s z\" android:fillColor=\"%s\" android:strokeColor=\"#FFFFFF\" android:strokeWidth=\"%s\" />\n",
+            x + r, y, w - 2 * r, r, r, r, r, h - 2 * r, r, r, r, r, w - 2 * r, r, r, r, r, h - 2 * r, r, r, r, r, f, sw }'
+}
+
+# Icon content (108x108, adaptive safe zone = circle r33 around 54,54)
+icon_content() {
+    shield 54 37 17
+    hero 74 51.5 0.42          # head peeks over the KIDS panel (panel drawn after covers the body)
+    panel 28 57 52 28 7 '#1565C0' 1.5
+    gloves 68.5 79.5 57.5 2.1
+    text "$KIDS" 32.7 60.5 1.5 '#FFFFFF' '#B71C1C' 1.2
+    text "$PTPT" 43.5 77.3 0.6 '#FFFFFF' '#0D47A1' 0.9
 }
 
 header() {
     echo '<?xml version="1.0" encoding="utf-8"?>'
-    echo '<!-- SmartTube Kids: original artwork, generated (not affiliated with any third-party brand or character) -->'
+    echo '<!-- SmartTube Kids PT-PT: original artwork, generated by tools/kids_art/gen_kids_art.sh (not affiliated with any third-party brand or character) -->'
     echo "<vector $NS android:width=\"$1dp\" android:height=\"$2dp\" android:viewportWidth=\"$1\" android:viewportHeight=\"$2\">"
 }
 
@@ -78,53 +102,51 @@ header() {
 {
     header 108 108
     echo '    <path android:pathData="M0,0h108v108h-108z" android:fillColor="#D32F2F" />'
-    web 54 34 0.45 1.4 1
+    web 54 37 0.4 1.4 1
     echo '</vector>'
 } > $R/drawable/kids_icon_background.xml
 
-# Adaptive foreground (hero + lockup inside the safe zone)
+# Adaptive foreground
 {
     header 108 108
-    echo "    <group>"; echo "$ARM"; echo "$HEAD"; echo "    </group>"
-    lockup_icon
+    icon_content
     echo '</vector>'
 } > $R/drawable/kids_icon_foreground.xml
 
-# Legacy icon (API 21-25): rounded square with everything
+# Legacy icon (API 21-25): rounded square with everything, content scaled up to fill
 {
     header 108 108
     echo '    <path android:pathData="M20,2 h68 a18,18 0 0 1 18,18 v68 a18,18 0 0 1 -18,18 h-68 a18,18 0 0 1 -18,-18 v-68 a18,18 0 0 1 18,-18 z" android:fillColor="#D32F2F" />'
-    echo '    <group android:pivotX="54" android:pivotY="54" android:scaleX="1.12" android:scaleY="1.12" android:translateY="-1">'
-    web 54 34 0.45 1.4 0.62
-    echo "$ARM"; echo "$HEAD"
-    lockup_icon
+    echo '    <group android:pivotX="54" android:pivotY="54" android:scaleX="1.3" android:scaleY="1.3">'
+    web 54 37 0.4 1.1 0.62
+    icon_content
     echo '    </group>'
     echo '</vector>'
 } > $R/drawable/kids_icon_legacy.xml
 
-# Leanback banner 320x180
+# Leanback banner 320x180: big shield left, KIDS / PT-PT panel right with the hero peeking over it
 {
     header 320 180
     echo '    <path android:pathData="M0,0h320v180h-320z" android:fillColor="#D32F2F" />'
-    web 80 70 0.4 2 1.8
-    echo '    <group android:translateX="-14" android:translateY="10" android:scaleX="1.75" android:scaleY="1.75">'
-    echo "$ARM"; echo "$HEAD"
-    echo '    </group>'
-    echo '    <path android:pathData="M180,34 h115 a12,12 0 0 1 12,12 v74 a12,12 0 0 1 -12,12 h-115 a12,12 0 0 1 -12,-12 v-74 a12,12 0 0 1 12,-12 z" android:fillColor="#1565C0" android:strokeColor="#FFFFFF" android:strokeWidth="3" />'
-    text "$KIDS" 179 46 4.2 '#FFFFFF' '#B71C1C' 0.9
-    text "$PTPT" 202.5 101 2.0 '#FFFFFF' '#0D47A1' 0.8
+    web 82 90 0.35 2 1.8
+    shield 82 90 64
+    hero 270 46 1.2
+    panel 168 54 139 88 12 '#1565C0' 3
+    gloves 252 289 55 5
+    text "$KIDS" 179 64 4.2 '#FFFFFF' '#B71C1C' 0.9
+    text "$PTPT" 202.5 114 2.0 '#FFFFFF' '#0D47A1' 0.8
     echo '</vector>'
 } > $R/drawable/kids_banner.xml
 
-# Browse badge (title) 240x90, transparent background
+# Browse badge (title) 240x100, transparent: shield left, KIDS / PT-PT panel with the hero peeking over it
 {
-    header 240 90
-    echo '    <group android:translateX="-36" android:translateY="-10" android:scaleX="1.5" android:scaleY="1.5">'
-    echo "$HEAD"
-    echo '    </group>'
-    echo '    <path android:pathData="M96,4 h126 a12,12 0 0 1 12,12 v58 a12,12 0 0 1 -12,12 h-126 a12,12 0 0 1 -12,-12 v-58 a12,12 0 0 1 12,-12 z" android:fillColor="#D32F2F" android:strokeColor="#FFFFFF" android:strokeWidth="2.5" />'
-    text "$KIDS" 102 10 4.0 '#FFFFFF' '#0D47A1' 0.9
-    text "$PTPT" 125.5 60 1.9 '#FFFFFF' '#B71C1C' 0.8
+    header 240 100
+    shield 46 55 40
+    hero 205 22 0.7
+    panel 92 26 142 70 12 '#D32F2F' 2.5
+    gloves 194 216 27 3
+    text "$KIDS" 112 32 3.6 '#FFFFFF' '#0D47A1' 0.9
+    text "$PTPT" 133.75 74 1.7 '#FFFFFF' '#B71C1C' 0.8
     echo '</vector>'
 } > $R/drawable/kids_logo.xml
 
@@ -148,12 +170,9 @@ for name in app_icon app_icon_alt; do
     } > $R/mipmap-anydpi-v26/$name.xml
 done
 
-rm -f $HEAD_FILE $ARM_FILE
-echo done
-
 # Legacy launcher icon, Leanback banner and Browse logo override the upstream PNGs (same names, stkids flavor only)
 cp $R/drawable/kids_icon_legacy.xml $R/mipmap-nodpi/app_icon.xml
 cp $R/drawable/kids_icon_legacy.xml $R/mipmap-nodpi/app_icon_alt.xml
 cp $R/drawable/kids_banner.xml $R/mipmap-nodpi/app_banner.xml
 cp $R/drawable/kids_logo.xml $R/mipmap-nodpi/app_logo.xml
-echo copied
+echo done
