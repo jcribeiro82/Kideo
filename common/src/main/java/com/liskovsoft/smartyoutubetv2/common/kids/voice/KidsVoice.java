@@ -3,13 +3,17 @@ package com.liskovsoft.smartyoutubetv2.common.kids.voice;
 import android.content.Context;
 import android.content.res.AssetFileDescriptor;
 import android.media.MediaPlayer;
+import android.os.Handler;
+import android.os.Looper;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 
 import androidx.annotation.Nullable;
 
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsData;
 
 import java.io.File;
+import java.util.HashMap;
 import java.util.Locale;
 
 /**
@@ -21,6 +25,10 @@ import java.util.Locale;
  *     <li>assets/voice/&lt;key&gt;.ogg - generic phrase bundled at build time (not committed)</li>
  *     <li>Android text-to-speech with the on-screen text, if a pt-PT voice exists; otherwise silent</li>
  * </ol>
+ * {@link Listener} tells when the phrase really starts and ends (clip playback, TTS utterance), so the hero's
+ * movement can start with the voice and the next step waits for its end. Without voice (off, no clip, no TTS)
+ * a timer based on the text length stands in. Every call gets exactly one onStart and one onDone, unless
+ * {@link #stop()} cancels it.
  * The voice pack is made by tools/voice/gen_voice.py (see tools/voice/phrases.txt).
  */
 public final class KidsVoice {
@@ -30,13 +38,79 @@ public final class KidsVoice {
     private final Context mContext;
     private final boolean mEnabled;
     private final boolean mHasName;
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
     @Nullable
     private MediaPlayer mPlayer;
     @Nullable
     private TextToSpeech mTts;
     private boolean mTtsReady;
+    private boolean mTtsUnavailable;
     @Nullable
     private String mPendingTts;
+    @Nullable
+    private Call mPendingTtsCall;
+    private int mGeneration;
+
+    public interface Listener {
+        void onStart();
+
+        void onDone();
+    }
+
+    /**
+     * One phrase: start/done reported once, only while it's still the current phrase
+     */
+    private final class Call {
+        final int generation;
+        @Nullable
+        final Listener listener;
+        final long fallbackMs;
+        boolean started;
+        boolean done;
+
+        Call(@Nullable Listener listener, String text) {
+            this.generation = ++mGeneration;
+            this.listener = listener;
+            this.fallbackMs = estimateMs(text);
+        }
+
+        void start() {
+            mHandler.post(() -> {
+                if (started || generation != mGeneration) {
+                    return;
+                }
+                started = true;
+                if (listener != null) {
+                    listener.onStart();
+                }
+            });
+        }
+
+        void done() {
+            mHandler.post(() -> {
+                if (done || generation != mGeneration) {
+                    return;
+                }
+                if (!started) {
+                    started = true;
+                    if (listener != null) {
+                        listener.onStart();
+                    }
+                }
+                done = true;
+                if (listener != null) {
+                    listener.onDone();
+                }
+            });
+        }
+
+        /**
+         * Safety net: done after this time even if the player/TTS never reports
+         */
+        void doneAfter(long ms) {
+            mHandler.postDelayed(this::done, ms);
+        }
+    }
 
     public KidsVoice(Context context) {
         mContext = context.getApplicationContext();
@@ -50,38 +124,49 @@ public final class KidsVoice {
      * @param key phrase key from tools/voice/phrases.txt, may be null
      */
     public void say(@Nullable String text, @Nullable String key) {
-        if (!mEnabled) {
+        say(text, key, null);
+    }
+
+    public void say(@Nullable String text, @Nullable String key, @Nullable Listener listener) {
+        stop();
+        Call call = new Call(listener, text);
+
+        if (!mEnabled) { // silent: the timer stands in for the phrase
+            call.start();
+            call.doneAfter(call.fallbackMs);
             return;
         }
-
-        stop();
 
         if (key != null) {
             File packDir = new File(mContext.getFilesDir(), DIR);
 
             for (String ext : EXTENSIONS) { // Ogg Vorbis (smaller) or MP3
                 File named = new File(packDir, key + NAME_SUFFIX + ext);
-                if (mHasName && named.isFile() && play(named.getAbsolutePath(), null)) {
+                if (mHasName && named.isFile() && play(named.getAbsolutePath(), null, call)) {
                     return;
                 }
             }
             for (String ext : EXTENSIONS) {
                 File generic = new File(packDir, key + ext);
-                if (generic.isFile() && play(generic.getAbsolutePath(), null)) {
+                if (generic.isFile() && play(generic.getAbsolutePath(), null, call)) {
                     return;
                 }
             }
             for (String ext : EXTENSIONS) {
-                if (play(null, DIR + "/" + key + ext)) {
+                if (play(null, DIR + "/" + key + ext, call)) {
                     return;
                 }
             }
         }
 
-        speakTts(text);
+        speakTts(text, call);
     }
 
     public void stop() {
+        mGeneration++; // pending callbacks of the previous phrase are dropped
+        mHandler.removeCallbacksAndMessages(null);
+        mPendingTts = null;
+        mPendingTtsCall = null;
         if (mPlayer != null) {
             try {
                 mPlayer.release();
@@ -103,7 +188,7 @@ public final class KidsVoice {
         }
     }
 
-    private boolean play(@Nullable String path, @Nullable String asset) {
+    private boolean play(@Nullable String path, @Nullable String asset, Call call) {
         MediaPlayer player = new MediaPlayer();
         try {
             if (path != null) {
@@ -118,10 +203,18 @@ public final class KidsVoice {
                 if (mPlayer == mp) {
                     mPlayer = null;
                 }
+                call.done();
+            });
+            player.setOnErrorListener((mp, what, extra) -> {
+                call.done();
+                return false;
             });
             player.prepare();
             player.start();
             mPlayer = player;
+            call.start();
+            int duration = player.getDuration();
+            call.doneAfter((duration > 0 ? duration : call.fallbackMs) + 1_500);
             return true;
         } catch (Exception e) {
             player.release();
@@ -130,35 +223,97 @@ public final class KidsVoice {
     }
 
     @SuppressWarnings("deprecation")
-    private void speakTts(@Nullable String text) {
-        if (text == null) {
+    private void speakTts(@Nullable String text, Call call) {
+        if (text == null || mTtsUnavailable) {
+            call.start();
+            call.doneAfter(call.fallbackMs);
             return;
         }
 
+        call.doneAfter(call.fallbackMs * 2 + 3_000); // safety net
+
         if (mTts == null) {
             mPendingTts = text;
+            mPendingTtsCall = call;
             mTts = new TextToSpeech(mContext, status -> {
-                if (status != TextToSpeech.SUCCESS || mTts == null) {
+                Locale locale = new Locale("pt", "PT");
+                if (status != TextToSpeech.SUCCESS || mTts == null || mTts.isLanguageAvailable(locale) < TextToSpeech.LANG_AVAILABLE) {
+                    mTtsUnavailable = true; // no pt-PT voice: timers from now on
+                    Call pending = mPendingTtsCall;
+                    mPendingTtsCall = null;
+                    if (pending != null) {
+                        pending.start();
+                        pending.doneAfter(pending.fallbackMs);
+                    }
                     return;
                 }
-                Locale locale = new Locale("pt", "PT");
-                if (mTts.isLanguageAvailable(locale) >= TextToSpeech.LANG_AVAILABLE) {
-                    mTts.setLanguage(locale);
-                    mTtsReady = true;
-                    if (mPendingTts != null) {
-                        mTts.speak(stripEmoji(mPendingTts), TextToSpeech.QUEUE_FLUSH, null);
-                        mPendingTts = null;
+                mTts.setLanguage(locale);
+                mTts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                    @Override
+                    public void onStart(String utteranceId) {
+                        Call current = findCall(utteranceId);
+                        if (current != null) {
+                            current.start();
+                        }
                     }
+
+                    @Override
+                    public void onDone(String utteranceId) {
+                        Call current = findCall(utteranceId);
+                        if (current != null) {
+                            current.done();
+                        }
+                    }
+
+                    @Override
+                    public void onError(String utteranceId) {
+                        onDone(utteranceId);
+                    }
+                });
+                mTtsReady = true;
+                if (mPendingTts != null && mPendingTtsCall != null) {
+                    speakNow(mPendingTts, mPendingTtsCall);
+                    mPendingTts = null;
+                    mPendingTtsCall = null;
                 }
             });
             return;
         }
 
         if (mTtsReady) {
-            mTts.speak(stripEmoji(text), TextToSpeech.QUEUE_FLUSH, null);
+            speakNow(text, call);
         } else {
             mPendingTts = text;
+            mPendingTtsCall = call;
         }
+    }
+
+    private final HashMap<String, Call> mUtterances = new HashMap<>();
+
+    @Nullable
+    private synchronized Call findCall(String utteranceId) {
+        return mUtterances.remove(utteranceId);
+    }
+
+    @SuppressWarnings("deprecation")
+    private synchronized void speakNow(String text, Call call) {
+        String id = "kids_" + call.generation;
+        mUtterances.clear();
+        mUtterances.put(id, call);
+        HashMap<String, String> params = new HashMap<>();
+        params.put(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, id);
+        if (mTts == null || mTts.speak(stripEmoji(text), TextToSpeech.QUEUE_FLUSH, params) != TextToSpeech.SUCCESS) {
+            call.start();
+            call.doneAfter(call.fallbackMs);
+        }
+    }
+
+    /**
+     * Roughly how long a phrase takes when spoken (used without voice)
+     */
+    static long estimateMs(@Nullable String text) {
+        int length = text != null ? text.length() : 0;
+        return Math.max(1_000, Math.min(5_000, 500 + 65L * length));
     }
 
     private static String stripEmoji(String text) {

@@ -18,6 +18,10 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsData;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsFonts;
+import com.liskovsoft.smartyoutubetv2.common.kids.hero.KidsHeroRig;
+import com.liskovsoft.smartyoutubetv2.common.kids.hero.KidsHeroView;
+import com.liskovsoft.smartyoutubetv2.common.kids.voice.KidsScript;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsSfx;
 import com.liskovsoft.smartyoutubetv2.common.kids.voice.KidsVoice;
@@ -40,8 +44,12 @@ public class KidsQuizActivity extends Activity {
     private final View[] mButtons = new View[3];
     private FrameLayout mVisual;
     private TextView mFeedback;
-    private ImageView mHero;
+    private KidsHeroView mHero;
     private KidsVoice mVoice;
+    private KidsScript mScript;
+    private View mAnswersRow;
+    @androidx.annotation.Nullable
+    private KidsShapeView mCountView;
     private int mTries;
     private boolean mDone;
     private boolean mResultSent;
@@ -57,12 +65,15 @@ public class KidsQuizActivity extends Activity {
         showVisual(false);
 
         mVoice = new KidsVoice(this);
-        mHandler.postDelayed(() -> mVoice.say(mQuestion.prompt, mQuestion.clip), 300);
+        mHandler.postDelayed(this::intro, 300);
     }
 
     @Override
     protected void onDestroy() {
         mHandler.removeCallbacksAndMessages(null);
+        if (mScript != null) {
+            mScript.cancel();
+        }
         if (mVoice != null) {
             mVoice.release();
         }
@@ -85,26 +96,25 @@ public class KidsQuizActivity extends Activity {
             root.setBackgroundColor(BLUE);
         }
 
+        // Left: the hero, full body (~70% of the screen height): points, counts, cheers
+        int heroWidth = (int) (getResources().getDisplayMetrics().widthPixels * 0.32f);
+        mHero = new KidsHeroView(this);
+        root.addView(mHero, new FrameLayout.LayoutParams(heroWidth, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.START));
+
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
-        column.setPadding(dp(16), dp(8), dp(16), dp(8));
-        root.addView(column, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        column.setPadding(dp(8), dp(8), dp(16), dp(8));
+        FrameLayout.LayoutParams columnParams = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        columnParams.leftMargin = heroWidth;
+        root.addView(column, columnParams);
 
-        // Top: hero (>= 120 dp) + question
+        // Top: the question (secondary: the voice says it)
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
         column.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        mHero = new ImageView(this);
-        int hero = getResources().getIdentifier("kids_hero", "drawable", getPackageName());
-        if (hero != 0) {
-            mHero.setImageResource(hero);
-        }
-        mHero.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        top.addView(mHero, new LinearLayout.LayoutParams(dp(110), dp(130)));
-
-        TextView prompt = text(mQuestion.prompt, 34, Color.WHITE);
+        TextView prompt = text(mQuestion.prompt, 28, Color.WHITE);
         prompt.setGravity(Gravity.CENTER_VERTICAL);
         prompt.setPadding(dp(16), 0, dp(16), 0);
         top.addView(prompt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -125,6 +135,7 @@ public class KidsQuizActivity extends Activity {
         LinearLayout answers = new LinearLayout(this);
         answers.setOrientation(LinearLayout.HORIZONTAL);
         column.addView(answers, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(150)));
+        mAnswersRow = answers;
 
         for (int i = 0; i < 3; i++) {
             View button = createAnswer(i);
@@ -207,7 +218,8 @@ public class KidsQuizActivity extends Activity {
                     view = new KidsHandView(this, mQuestion.visualA);
                     break;
                 case KidsQuestion.VISUAL_OBJECTS:
-                    view = new KidsShapeView(this, mQuestion.visualB, mQuestion.visualA);
+                    mCountView = new KidsShapeView(this, mQuestion.visualB, mQuestion.visualA);
+                    view = mCountView;
                     break;
                 case KidsQuestion.VISUAL_DOMINO_HALF:
                     view = new KidsDominoView(this, mQuestion.visualA, -1);
@@ -223,9 +235,56 @@ public class KidsQuizActivity extends Activity {
         mVisual.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
     }
 
+    /**
+     * The question: the voice asks while the hero points at what to look at (the picture, or the answers).
+     * Optionally (parents) the hero counts the objects first.
+     */
+    private void intro() {
+        mScript = new KidsScript(mVoice, mHero);
+        mScript.say(mQuestion.prompt, mQuestion.clip, this::pointAtQuestion, 600);
+        if (mData.isQuizDemoEnabled() && canCountTogether()) {
+            addCountTogether(mScript);
+        }
+        mScript.run(() -> mHero.play(KidsHeroRig.IDLE)).start();
+    }
+
+    /**
+     * Counting questions: the hero points at each object in turn while the voice counts
+     */
+    private boolean canCountTogether() {
+        return mCountView != null && mQuestion.visualA >= 1 && mQuestion.visualA <= 20;
+    }
+
+    private void addCountTogether(KidsScript script) {
+        String together = getString(com.liskovsoft.smartyoutubetv2.common.R.string.kids_count_together);
+        script.say(together, "q_conta_comigo", () -> mHero.play(KidsHeroRig.IDLE), 300);
+        for (int i = 0; i < mQuestion.visualA; i++) {
+            final int index = i;
+            script.say(NUMBER_WORDS[i + 1], "n_" + (i + 1), () -> {
+                mCountView.setHighlight(index);
+                float[] c = mCountView.getObjectCenter(index);
+                mHero.pointAt(mCountView, c[0], c[1]);
+            }, 750);
+        }
+        script.run(() -> mCountView.setHighlight(-1));
+        script.say(mQuestion.prompt, mQuestion.clip, () -> mHero.pointAt(mAnswersRow), 400);
+    }
+
+    private void pointAtQuestion() {
+        View visual = mVisual.getChildCount() > 0 ? mVisual : null;
+        mHero.pointAt(visual != null ? visual : mAnswersRow);
+    }
+
     private void onAnswer(int index) {
         if (mDone) {
             return;
+        }
+
+        if (mScript != null) {
+            mScript.cancel(); // the child answered: the hero stops talking
+        }
+        if (mCountView != null) {
+            mCountView.setHighlight(-1);
         }
 
         if (index == mQuestion.correct) {
@@ -238,22 +297,34 @@ public class KidsQuizActivity extends Activity {
         KidsSfx.play(this, KidsSfx.WRONG);
         shake(mButtons[index]);
 
+        mScript = new KidsScript(mVoice, mHero);
+
         if (mTries >= 3) { // never block: show the answer and continue
             mDone = true;
             mButtons[mQuestion.correct].setBackground(rounded(YELLOW, dp(24)));
             mFeedback.setText("É este!");
-            mVoice.say("É este!", "r_e_este");
-            mHandler.postDelayed(this::finishPassed, 2_000);
+            mScript.say("É este!", "r_e_este", () -> mHero.pointAt(mButtons[mQuestion.correct]), 1_800)
+                    .onFinished(this::finishPassed)
+                    .start();
             return;
         }
 
+        // Kind "no": the hero shakes his head, then shows again (counts with the child, or points and repeats)
         sLastRetry = pick(RETRY.length, sLastRetry);
         mFeedback.setText(RETRY[sLastRetry]);
-        mVoice.say(RETRY[sLastRetry], "r_tenta_" + (sLastRetry + 1));
-
-        if (mTries >= 2) { // hint: the right answer wiggles
-            wiggle(mButtons[mQuestion.correct]);
+        mScript.say(RETRY[sLastRetry], "r_tenta_" + (sLastRetry + 1), () -> mHero.play(KidsHeroRig.SHAKE_HEAD), 1_200);
+        if (canCountTogether()) {
+            addCountTogether(mScript);
+        } else {
+            mScript.say(mQuestion.prompt, mQuestion.clip, this::pointAtQuestion, 600);
         }
+        if (mTries >= 2) { // hint: the right answer wiggles and the hero points at it
+            mScript.run(() -> {
+                wiggle(mButtons[mQuestion.correct]);
+                mHero.pointAt(mButtons[mQuestion.correct]);
+            });
+        }
+        mScript.start();
     }
 
     private void celebrate() {
@@ -262,13 +333,7 @@ public class KidsQuizActivity extends Activity {
         sLastPraise = pick(PRAISE.length, sLastPraise);
         String praise = KidsManager.withName(this, PRAISE[sLastPraise]);
         mFeedback.setText(praise);
-        mVoice.say(praise, "p_praise_" + (sLastPraise + 1));
-
-        if (mData.isFunAnimationsEnabled()) {
-            mHero.animate().scaleX(1.25f).scaleY(1.25f).translationY(-dp(12)).setDuration(250)
-                    .withEndAction(() -> mHero.animate().scaleX(1f).scaleY(1f).translationY(0).setDuration(250).start())
-                    .start();
-        }
+        mFeedback.setTypeface(KidsFonts.fun(this));
 
         long delay = 1_300;
         if (mQuestion.reinforceFingers > 0) { // link the number with fingers
@@ -276,8 +341,16 @@ public class KidsQuizActivity extends Activity {
             delay = 2_600;
         }
 
-        mHandler.postDelayed(this::finishPassed, delay);
+        // The hero jumps and cheers while the voice praises; the video starts after the praise
+        mScript = new KidsScript(mVoice, mHero);
+        mScript.say(praise, "p_praise_" + (sLastPraise + 1), () -> mHero.play(KidsHeroRig.CHEER), delay)
+                .onFinished(this::finishPassed)
+                .start();
     }
+
+    private static final String[] NUMBER_WORDS = {"Zero!", "Um!", "Dois!", "Três!", "Quatro!", "Cinco!", "Seis!", "Sete!",
+            "Oito!", "Nove!", "Dez!", "Onze!", "Doze!", "Treze!", "Catorze!", "Quinze!", "Dezasseis!", "Dezassete!",
+            "Dezoito!", "Dezanove!", "Vinte!"};
 
     // Variants (same order as p_praise_N / r_tenta_N in tools/voice/phrases.txt), never the same twice in a row
     private static final String[] PRAISE = {"Boa, {name}!", "Muito bem, {name}!", "Conseguiste, {name}!",
@@ -329,7 +402,7 @@ public class KidsQuizActivity extends Activity {
         view.setText(value);
         view.setTextColor(color);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp);
-        view.setTypeface(Typeface.DEFAULT_BOLD);
+        view.setTypeface(KidsFonts.bold(this));
         return view;
     }
 

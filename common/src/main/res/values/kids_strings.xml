@@ -85,9 +85,9 @@
     <string name="kids_time_over">That\'s all for today, {name}! See you tomorrow!</string>
     <string name="kids_time_over_sub">Shall we go and play?</string>
     <string name="kids_break_title">Time for a break, {name}!</string>
-    <string name="kids_move_stretch">Stretch your arms!</string>
+    <string name="kids_move_stretch">Stretch your arms up high!</string>
     <string name="kids_move_jump">Jump!</string>
-    <string name="kids_move_toes">Touch your toes!</string>
+    <string name="kids_move_toes">Touch your toes with your hands!</string>
     <string name="kids_move_turn">Turn around!</string>
     <string name="kids_parents_button">Parents</string>
     <string name="kids_time">Screen time</string>
@@ -141,4 +141,13 @@
     <string name="kids_favorite_removed">Removed from favourites</string>
     <string name="kids_balloons">balloons: %d</string>
     <string name="kids_videos_today">Videos today: %d</string>
+    <string name="kids_move_clap">Clap your hands!</string>
+    <string name="kids_move_shake">Shake your arms!</string>
+    <string name="kids_move_march">March on the spot!</string>
+    <string name="kids_break_end">Well done, {name}! Now let\'s watch the video!</string>
+    <string name="kids_bedtime_goodbye">Time for bed, {name}! Good night!</string>
+    <string name="kids_blocked">This video can\'t be played! Let\'s pick another one!</string>
+    <string name="kids_blocked_back">Tap here to go back!</string>
+    <string name="kids_count_together">Let\'s count together!</string>
+    <string name="kids_quiz_demo">The hero counts first (counting questions)</string>
 </resources>

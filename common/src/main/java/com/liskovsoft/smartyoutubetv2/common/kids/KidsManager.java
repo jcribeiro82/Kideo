@@ -983,6 +983,18 @@ public final class KidsManager {
      * Friendly full-screen message when a video isn't allowed (no technical text)
      */
     public static void showBlockedMessage(Context context) {
+        // The hero shrugs and points at a big back button (spoken: the child can't read)
+        try {
+            android.content.Intent intent = new android.content.Intent(context, KidsTimeActivity.class);
+            intent.putExtra(KidsTimeActivity.EXTRA_MODE, KidsTimeActivity.MODE_BLOCKED);
+            if (!(context instanceof android.app.Activity)) {
+                intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            }
+            context.startActivity(intent);
+            return;
+        } catch (Exception e) {
+            // not declared: the dialog below
+        }
         Utils.postDelayed(() -> {
             AppDialogPresenter dialog = AppDialogPresenter.instance(context);
             dialog.appendSingleButton(UiOptionItem.from(context.getString(R.string.kids_back), option -> dialog.closeDialog()));

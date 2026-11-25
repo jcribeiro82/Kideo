@@ -453,6 +453,8 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
                         option -> mKidsData.setQuizCategoryEnabled(category, option.isSelected()),
                         mKidsData.isQuizCategoryEnabled(category)));
             }
+            categories.add(UiOptionItem.from(getContext().getString(R.string.kids_quiz_demo),
+                    option -> mKidsData.setQuizDemoEnabled(option.isSelected()), mKidsData.isQuizDemoEnabled()));
             categories.add(UiOptionItem.from(getContext().getString(R.string.kids_quiz_reverse),
                     option -> mKidsData.setQuizReverseEnabled(option.isSelected()), mKidsData.isQuizReverseEnabled()));
             dialog.appendCheckedCategory(getContext().getString(R.string.kids_quiz_categories), categories);

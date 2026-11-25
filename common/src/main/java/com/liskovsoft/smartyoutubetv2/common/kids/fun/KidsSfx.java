@@ -22,8 +22,9 @@ public final class KidsSfx {
     public static final int CONFETTI = 1;
     public static final int CORRECT = 2;
     public static final int WRONG = 3;
+    public static final int CLAP = 4;
     private static final int SAMPLE_RATE = 22050;
-    private static final AudioTrack[] sTracks = new AudioTrack[4];
+    private static final AudioTrack[] sTracks = new AudioTrack[5];
     private static ExecutorService sExecutor;
 
     private KidsSfx() {
@@ -80,6 +81,8 @@ public final class KidsSfx {
                 return notes(new double[]{659, 880}, 0.11, 0.16); // E5 -> A5 "ding ding"
             case WRONG:
                 return wrong();
+            case CLAP:
+                return clap();
             default:
                 return new short[0];
         }
@@ -100,6 +103,25 @@ public final class KidsSfx {
             phase += 2 * Math.PI * freq / SAMPLE_RATE;
             double value = 0.55 * (random.nextDouble() * 2 - 1) * Math.exp(-t * 14) + 0.45 * Math.sin(phase);
             pcm[i] = (short) (value * env * 0.6 * Short.MAX_VALUE);
+        }
+        return pcm;
+    }
+
+    /**
+     * A hand clap: two very short noise bursts (the second one softer), ~90 ms
+     */
+    private static short[] clap() {
+        int n = (int) (SAMPLE_RATE * 0.09);
+        short[] pcm = new short[n];
+        Random random = new Random(11);
+        double last = 0;
+        for (int i = 0; i < n; i++) {
+            double t = (double) i / SAMPLE_RATE;
+            double env = Math.exp(-t * 90) + (t > 0.012 ? 0.6 * Math.exp(-(t - 0.012) * 60) : 0);
+            double noise = random.nextDouble() * 2 - 1;
+            double high = noise - last; // brighter, more "clappy"
+            last = noise;
+            pcm[i] = (short) (Math.max(-1, Math.min(1, high * env * 0.7)) * Short.MAX_VALUE);
         }
         return pcm;
     }

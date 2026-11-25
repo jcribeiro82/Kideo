@@ -28,6 +28,7 @@ public class KidsShapeView extends View {
     private final RectF mRect = new RectF();
     private final int mType;
     private final int mCount;
+    private int mHighlight = -1;
 
     public KidsShapeView(Context context, int type, int count) {
         super(context);
@@ -53,8 +54,32 @@ public class KidsShapeView extends View {
         for (int i = 0; i < mCount; i++) {
             float cx = left + (i % 5) * cell + cell / 2;
             float cy = top + (i / 5) * cell + cell / 2;
+            if (i == mHighlight) { // the object the hero is counting now
+                mFill.setColor(0xFFFFD54F);
+                canvas.drawCircle(cx, cy, cell * 0.5f, mFill);
+            }
             drawObject(canvas, cx, cy, size / 2);
         }
+    }
+
+    /**
+     * Highlights one object (-1 = none), used while the hero counts
+     */
+    public void setHighlight(int index) {
+        mHighlight = index;
+        invalidate();
+    }
+
+    /**
+     * Centre of object i, in this view's coordinates
+     */
+    public float[] getObjectCenter(int i) {
+        int columns = Math.min(5, mCount);
+        int rows = (mCount + 4) / 5;
+        float cell = Math.min(getWidth() / (float) columns, getHeight() / (float) rows);
+        float left = (getWidth() - columns * cell) / 2;
+        float top = (getHeight() - rows * cell) / 2;
+        return new float[] {left + (i % 5) * cell + cell / 2, top + (i / 5) * cell + cell / 2};
     }
 
     private void drawObject(Canvas canvas, float cx, float cy, float r) {

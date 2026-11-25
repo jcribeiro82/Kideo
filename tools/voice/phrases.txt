@@ -25,6 +25,21 @@ move_stretch | Estica os braços!
 move_jump | Salta!
 move_toes | Toca nos pés!
 move_turn | Dá uma volta!
+# Pausas: um exercício de cada vez (a voz começa com o movimento do herói)
+ex_stretch | Estica os braços para cima!
+ex_jump | Salta!
+ex_toes | Toca com as mãos nos pés!
+ex_turn | Dá uma volta!
+ex_clap | Bate palmas!
+ex_shake | Abana os braços!
+ex_march | Marcha sem sair do lugar!
+break_end | Muito bem! Agora vamos ver o vídeo! | Muito bem {nome}! Agora vamos ver o vídeo!
+# Ecrãs de fim e de vídeo bloqueado
+bedtime | Está na hora de dormir! Boa noite! | Está na hora de dormir {nome}! Boa noite!
+blocked | Este vídeo não dá para ver! Vamos escolher outro!
+blocked_back | Toca aqui para voltar!
+# Desafios: o herói conta com a criança
+q_conta_comigo | Vamos contar juntos!
 loading | Estou a carregar os vídeos! | Espera um bocadinho, {nome}! Estou a carregar os vídeos!
 fav_added | Guardado nos favoritos! | Guardei nos favoritos, {nome}!
 

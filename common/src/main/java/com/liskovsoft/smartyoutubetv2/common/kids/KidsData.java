@@ -387,6 +387,18 @@ public class KidsData {
         mPrefs.putBoolean("kids_quiz_reverse", enabled);
     }
 
+    /**
+     * Counting questions: the hero counts the objects with the child before the first answer (off by default:
+     * he always counts after a wrong answer)
+     */
+    public boolean isQuizDemoEnabled() {
+        return mPrefs.getBoolean("kids_quiz_demo", false);
+    }
+
+    public void setQuizDemoEnabled(boolean enabled) {
+        mPrefs.putBoolean("kids_quiz_demo", enabled);
+    }
+
     public boolean isQuizCategoryEnabled(String category) {
         // Default: forward counting questions only (count what you see, pick the number)
         boolean defaultValue = QUIZ_COUNT.equals(category) || QUIZ_FINGERS.equals(category) || QUIZ_DOMINO.equals(category);

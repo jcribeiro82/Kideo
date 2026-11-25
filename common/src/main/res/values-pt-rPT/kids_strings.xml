@@ -85,9 +85,9 @@
     <string name="kids_time_over">Por hoje chega, {name}! Até amanhã!</string>
     <string name="kids_time_over_sub">Vamos brincar lá fora?</string>
     <string name="kids_break_title">Hora de uma pausa, {name}!</string>
-    <string name="kids_move_stretch">Estica os braços!</string>
+    <string name="kids_move_stretch">Estica os braços para cima!</string>
     <string name="kids_move_jump">Salta!</string>
-    <string name="kids_move_toes">Toca nos pés!</string>
+    <string name="kids_move_toes">Toca com as mãos nos pés!</string>
     <string name="kids_move_turn">Dá uma volta!</string>
     <string name="kids_parents_button">Pais</string>
     <string name="kids_time">Tempo de ecrã</string>
@@ -141,4 +141,13 @@
     <string name="kids_favorite_removed">Tirado dos favoritos</string>
     <string name="kids_balloons">balões: %d</string>
     <string name="kids_videos_today">Vídeos hoje: %d</string>
+    <string name="kids_move_clap">Bate palmas!</string>
+    <string name="kids_move_shake">Abana os braços!</string>
+    <string name="kids_move_march">Marcha sem sair do lugar!</string>
+    <string name="kids_break_end">Muito bem, {name}! Agora vamos ver o vídeo!</string>
+    <string name="kids_bedtime_goodbye">Está na hora de dormir, {name}! Boa noite!</string>
+    <string name="kids_blocked">Este vídeo não dá para ver! Vamos escolher outro!</string>
+    <string name="kids_blocked_back">Toca aqui para voltar!</string>
+    <string name="kids_count_together">Vamos contar juntos!</string>
+    <string name="kids_quiz_demo">O herói conta primeiro (desafios de contar)</string>
 </resources>
