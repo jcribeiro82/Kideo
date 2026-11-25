@@ -80,6 +80,11 @@ public final class KidsVideoCache {
         // the video cache needs direct URLs; "Arranque rÃ¡pido" uses them for speed (no JS challenge, prefetch)
         boolean enabled = isEnabled(context) || (data.isKidsBuild() && data.isFastStartEnabled());
         UrlFormatsOption.setEnabled(enabled);
+        // Timing breakdown of the player data request (client requests, PoToken, player JS, n/sig, formats)
+        com.liskovsoft.youtubeapi.service.PlayerDataTrace.setListener(data.isKidsBuild() ? message -> {
+            KidsPerf.log("player data: %s", message);
+            return kotlin.Unit.INSTANCE;
+        } : null);
         UrlFormatsOption.setListener(enabled ? (client, hasUrls, ms) -> {
             KidsPerf.log("player data from %s: %s (%d ms)", client,
                     hasUrls ? "direct URLs" : "no URLs, normal clients", ms);
