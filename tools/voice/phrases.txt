@@ -26,6 +26,7 @@ move_jump | Salta!
 move_toes | Toca nos pés!
 move_turn | Dá uma volta!
 loading | Estou a carregar os vídeos! | Espera um bocadinho, {nome}! Estou a carregar os vídeos!
+fav_added | Guardado nos favoritos! | Guardei nos favoritos, {nome}!
 
 # Contar
 q_quantos_macas | Quantas maçãs há?

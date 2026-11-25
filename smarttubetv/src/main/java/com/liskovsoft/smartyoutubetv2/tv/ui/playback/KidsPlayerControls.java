@@ -13,13 +13,18 @@ import android.widget.ImageView;
 
 import androidx.annotation.Nullable;
 
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsFavorites;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
+import com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsHeartView;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 /**
  * SmartTubeKids player exits for small children (touch):<br/>
  * 1) a big round "back" button (top-left), shown for a few seconds on any tap;<br/>
- * 2) swipe down on the video (vertical fling, at least 25% of the screen height) closes the player.<br/>
+ * 2) swipe down on the video (vertical fling, at least 25% of the screen height) closes the player;<br/>
+ * 3) a heart (top-right, shown with the back button) for the child's 'Favoritos'.<br/>
  * The system Back button keeps working as before. Only active in the kids build.
  */
 final class KidsPlayerControls {
@@ -27,6 +32,8 @@ final class KidsPlayerControls {
     private static final float SWIPE_MIN_SCREEN_FRACTION = 0.25f;
     private final Activity mActivity;
     private final ImageView mBackButton;
+    @Nullable
+    private final KidsHeartView mHeart;
     private final GestureDetector mGestureDetector;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final Runnable mHideBackButton;
@@ -49,7 +56,23 @@ final class KidsPlayerControls {
         params.setMargins(margin, margin, margin, margin);
         ((ViewGroup) activity.findViewById(android.R.id.content)).addView(mBackButton, params);
 
-        mHideBackButton = () -> mBackButton.setVisibility(View.GONE);
+        // Heart for the child's 'Favoritos' (top-right), shown together with the back button
+        if (KidsFavorites.isEnabled(activity)) {
+            mHeart = new KidsHeartView(activity);
+            mHeart.setVisibility(View.GONE);
+            FrameLayout.LayoutParams heartParams = new FrameLayout.LayoutParams(size, size, Gravity.TOP | Gravity.END);
+            heartParams.setMargins(margin, margin, margin, margin);
+            ((ViewGroup) activity.findViewById(android.R.id.content)).addView(mHeart, heartParams);
+        } else {
+            mHeart = null;
+        }
+
+        mHideBackButton = () -> {
+            mBackButton.setVisibility(View.GONE);
+            if (mHeart != null) {
+                mHeart.setVisibility(View.GONE);
+            }
+        };
 
         mGestureDetector = new GestureDetector(activity, new GestureDetector.SimpleOnGestureListener() {
             @Override
@@ -84,6 +107,11 @@ final class KidsPlayerControls {
     boolean onTouchEvent(MotionEvent event) {
         if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
             mBackButton.setVisibility(View.VISIBLE);
+            if (mHeart != null) {
+                Video video = PlaybackPresenter.instance(mActivity).getVideo();
+                mHeart.setVideo(video);
+                mHeart.setVisibility(video != null && video.hasVideo() ? View.VISIBLE : View.GONE);
+            }
             mHandler.removeCallbacks(mHideBackButton);
             mHandler.postDelayed(mHideBackButton, HIDE_DELAY_MS);
         }

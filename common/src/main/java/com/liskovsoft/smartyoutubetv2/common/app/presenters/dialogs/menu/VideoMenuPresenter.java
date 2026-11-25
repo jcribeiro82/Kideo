@@ -28,6 +28,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.provide
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelUploadsView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsData;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsFavorites;
+import com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsFun;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.StreamReminderService;
@@ -193,6 +195,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             }
         }
 
+        appendKidsFavoriteButton();
         appendKidsAllowChannelButton();
 
         if (!mDialogPresenter.isEmpty()) {
@@ -216,6 +219,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             }
         }
 
+        appendKidsFavoriteButton();
         appendKidsAllowChannelButton();
 
         if (!mDialogPresenter.isEmpty()) {
@@ -486,6 +490,30 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                     }
                     mDialogPresenter.closeDialog();
                     showHideBlockedChannelsSection(blockedChannelData);
+                }));
+    }
+
+    /**
+     * SmartTubeKids: the child's 'Favoritos' (no PIN)
+     */
+    private void appendKidsFavoriteButton() {
+        if (mVideo == null || mVideo.isChapter || !mVideo.hasVideo() || !KidsFavorites.isEnabled(getContext())) {
+            return;
+        }
+
+        Video video = mVideo;
+        boolean isFavorite = KidsFavorites.isFavorite(getContext(), video.videoId);
+
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(isFavorite ? R.string.kids_favorite_remove : R.string.kids_favorite_add), optionItem -> {
+                    mDialogPresenter.closeDialog();
+                    if (KidsFavorites.toggle(getContext(), video)) {
+                        String text = getContext().getString(R.string.kids_favorite_added);
+                        MessageHelpers.showMessage(getContext(), text);
+                        KidsFun.say(getContext(), KidsManager.withName(getContext(), text), "fav_added");
+                    } else {
+                        MessageHelpers.showMessage(getContext(), R.string.kids_favorite_removed);
+                    }
                 }));
     }
 

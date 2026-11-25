@@ -12,6 +12,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsCandidateData;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsCandidateData.Candidate;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsData;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsFavorites;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsLockManager;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoCache;
@@ -67,6 +68,7 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
         appendTimeCategory(settingsPresenter);
         appendHighlightsCategory(settingsPresenter);
         appendQuizCategory(settingsPresenter);
+        appendFunCategory(settingsPresenter);
         appendVideoCacheCategory(settingsPresenter);
         appendSearchCategory(settingsPresenter);
         appendMiscCategory(settingsPresenter);
@@ -460,6 +462,31 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
             dialog.appendCheckedCategory(getContext().getString(R.string.kids_other), fun);
 
             dialog.showDialog(title);
+        }));
+    }
+
+    /**
+     * Balloons, tools, hero wave, confetti, sounds and the child's favourites
+     */
+    private void appendFunCategory(AppDialogPresenter settingsPresenter) {
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_fun), optionItem -> {
+            AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+
+            dialog.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.kids_fun_animations),
+                    getContext().getString(R.string.kids_fun_desc),
+                    option -> mKidsData.setFunAnimationsEnabled(option.isSelected()), mKidsData.isFunAnimationsEnabled()));
+            dialog.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.kids_sounds),
+                    option -> mKidsData.setSoundsEnabled(option.isSelected()), mKidsData.isSoundsEnabled()));
+            dialog.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.kids_favorites),
+                    option -> mKidsData.setFavoritesEnabled(option.isSelected()), mKidsData.isFavoritesEnabled()));
+            dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_favorites_clear,
+                    KidsFavorites.getCount(getContext())), option -> {
+                KidsFavorites.clear(getContext());
+                MessageHelpers.showMessage(getContext(), R.string.kids_favorites_cleared);
+                dialog.closeDialog();
+            }));
+
+            dialog.showDialog(getContext().getString(R.string.kids_fun));
         }));
     }
 

@@ -11,6 +11,7 @@ import android.util.Pair;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -24,7 +25,9 @@ import com.bumptech.glide.request.target.Target;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsFavorites;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
+import com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsHeartView;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -96,7 +99,36 @@ public class VideoCardPresenter extends LongClickPresenter {
         if (KidsManager.isKidsUiEnabled() && VERSION.SDK_INT >= 21) { // SmartTubeKids: rounded cards
             roundCorners(cardView, 16 * context.getResources().getDisplayMetrics().density);
         }
+        if (KidsFavorites.isEnabled(context)) { // SmartTubeKids: heart for the child's 'Favoritos'
+            addKidsHeart(cardView);
+        }
         return new ViewHolder(cardView);
+    }
+
+    private static final String KIDS_HEART_TAG = "kids_heart";
+
+    private static void addKidsHeart(ComplexImageCardView cardView) {
+        View wrapper = cardView.findViewById(R.id.main_image_wrapper);
+        if (!(wrapper instanceof RelativeLayout)) {
+            return;
+        }
+        float density = cardView.getResources().getDisplayMetrics().density;
+        KidsHeartView heart = new KidsHeartView(cardView.getContext());
+        heart.setTag(KIDS_HEART_TAG);
+        RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams((int) (42 * density), (int) (42 * density));
+        params.addRule(RelativeLayout.ALIGN_PARENT_TOP);
+        params.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
+        params.setMargins(0, (int) (6 * density), (int) (6 * density), 0);
+        ((RelativeLayout) wrapper).addView(heart, params);
+    }
+
+    private static void bindKidsHeart(ComplexImageCardView cardView, Video video) {
+        View heart = cardView.findViewWithTag(KIDS_HEART_TAG);
+        if (heart instanceof KidsHeartView) {
+            boolean visible = video.hasVideo() && KidsFavorites.isEnabled(cardView.getContext());
+            heart.setVisibility(visible ? View.VISIBLE : View.GONE);
+            ((KidsHeartView) heart).setVideo(visible ? video : null);
+        }
     }
 
     @TargetApi(21)
@@ -162,6 +194,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         }
 
         cardView.setMainImageDimensions(mWidth, mHeight);
+        bindKidsHeart(cardView, video); // SmartTubeKids
 
         if (context instanceof Activity && ((Activity) context).isDestroyed()) {
             // Glide.with(context): IllegalArgumentException: You cannot start a load for a destroyed activity

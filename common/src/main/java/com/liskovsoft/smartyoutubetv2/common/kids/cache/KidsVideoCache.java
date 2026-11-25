@@ -340,7 +340,7 @@ public final class KidsVideoCache {
     }
 
     /**
-     * Keeps the most watched videos: evicts first the videos watched only once / least plays, then the oldest.
+     * Keeps the favourites and the most watched videos: evicts first the videos watched only once / least plays, then the oldest.
      * Never evicts the playing video. The limit shrinks when the device's free space would drop below 1 GB.
      */
     private static final class MostWatchedEvictor implements CacheEvictor {
@@ -412,7 +412,7 @@ public final class KidsVideoCache {
                 }
                 String videoId = key.contains("_") ? key.substring(0, key.lastIndexOf('_')) : key;
                 KidsVideoStats.Stat stat = KidsVideoStats.peek(sContext, videoId);
-                double score = stat != null ? stat.score() : -1;
+                double score = KidsVideoStats.keepScore(sContext, stat); // favourites are kept longest
                 if (score < victimScore) {
                     victimScore = score;
                     victim = key;

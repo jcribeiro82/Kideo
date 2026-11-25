@@ -279,7 +279,15 @@ public final class KidsManager {
             List<MediaGroup> fetchedRows = Collections.synchronizedList(new ArrayList<>());
             Set<String> fetchedNow = Collections.synchronizedSet(new HashSet<>());
 
-            Observable<List<MediaGroup>> cachedObs = head.isEmpty() ? Observable.empty() : Observable.just(head);
+            // 'Favoritos' right after 'Destaques' (or first, before anything is saved)
+            List<MediaGroup> first = new ArrayList<>(head);
+            MediaGroup favorites = KidsFavorites.createRow(appContext);
+            if (favorites != null) {
+                boolean afterHighlights = !first.isEmpty() && appContext.getString(R.string.kids_highlights).equals(first.get(0).getTitle());
+                first.add(afterHighlights ? 1 : 0, favorites);
+            }
+
+            Observable<List<MediaGroup>> cachedObs = first.isEmpty() ? Observable.empty() : Observable.just(first);
 
             // Sections with nothing saved: a few channels now, concerts last
             List<String> fetchOrder = new ArrayList<>();

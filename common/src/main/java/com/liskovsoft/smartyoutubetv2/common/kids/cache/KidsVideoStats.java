@@ -6,6 +6,7 @@ import androidx.annotation.Nullable;
 
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsFavorites;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -56,6 +57,16 @@ public final class KidsVideoStats {
         }
     }
 
+    /**
+     * Cache priority: the child's favourites ('Favoritos') count as the most watched, then {@link Stat#score()}
+     */
+    public static double keepScore(Context context, @Nullable Stat stat) {
+        if (stat == null) {
+            return -1;
+        }
+        return stat.score() + (KidsFavorites.isFavorite(context, stat.videoId) ? 1e6 : 0);
+    }
+
     private KidsVideoStats() {
     }
 
@@ -76,7 +87,7 @@ public final class KidsVideoStats {
     }
 
     /**
-     * Fully cached videos, most watched first
+     * Fully cached videos, favourites and most watched first
      */
     public static synchronized List<Stat> getFullyCached(Context context) {
         ensureLoaded(context);
@@ -86,7 +97,7 @@ public final class KidsVideoStats {
                 result.add(stat);
             }
         }
-        Collections.sort(result, (a, b) -> Double.compare(b.score(), a.score()));
+        Collections.sort(result, (a, b) -> Double.compare(keepScore(context, b), keepScore(context, a)));
         return result;
     }
 
