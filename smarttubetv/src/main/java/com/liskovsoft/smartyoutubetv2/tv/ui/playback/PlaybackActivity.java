@@ -11,6 +11,7 @@ import android.view.MotionEvent;
 import androidx.fragment.app.Fragment;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsBalloonLayer;
 import com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsFun;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerEngine;
@@ -76,7 +77,8 @@ public class PlaybackActivity extends LeanbackActivity {
             return true;
         }
 
-        if (mPlaybackFragment != null) {
+        // SmartTubeKids: while balloons are shown over the player, taps don't open the player controls
+        if (mPlaybackFragment != null && !(mKidsControls != null && KidsBalloonLayer.isPlayerLayerActive())) {
             mPlaybackFragment.onDispatchTouchEvent(event);
         }
 

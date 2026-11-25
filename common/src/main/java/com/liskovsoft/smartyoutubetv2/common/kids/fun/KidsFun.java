@@ -234,7 +234,7 @@ public final class KidsFun {
         TextView sticker = new TextView(context);
         sticker.setText(text);
         sticker.setTextSize(22);
-        sticker.setTypeface(Typeface.DEFAULT_BOLD);
+        sticker.setTypeface(com.liskovsoft.smartyoutubetv2.common.kids.KidsFonts.bold(context));
         sticker.setTextColor(0xFF0D3C8C);
         sticker.setPadding((int) (18 * density), (int) (6 * density), (int) (18 * density), (int) (6 * density));
         GradientDrawable background = new GradientDrawable();

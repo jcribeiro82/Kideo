@@ -24,12 +24,24 @@ import java.util.Random;
  * SmartTubeKids "rebenta os balões" while waiting (Home loading, video buffering).<br/>
  * A full screen, see-through layer: only the balloons take touches, everything else goes to the views below,
  * so it never blocks nor delays anything. At most {@link #MAX_BALLOONS} balloons, one {@link ValueAnimator} each
- * (property changes only, no redraw while floating); everything stops when the layer is hidden or detached.
+ * (property changes only, no redraw while floating); everything stops when the layer is hidden or detached.<br/>
+ * Over the player ({@link #setConsumeTouches}) every tap inside the layer is taken (no player controls popping up),
+ * except the top-left corner where the big back button is.<br/>
+ * With {@link #setAvoidLeft} the balloons stay right of the hero loader (bottom-left corner), and a web line is drawn
+ * from the top-left corner down to the hero.
  */
 public final class KidsBalloonLayer extends FrameLayout {
     private static final int MAX_BALLOONS = 5;
     private static final int[] COLORS = {0xFFE53935, 0xFF1E88E5, 0xFFFDD835, 0xFF43A047, 0xFFFB8C00, 0xFF8E24AA};
     private static int sPopped; // this app session
+    private static java.lang.ref.WeakReference<KidsBalloonLayer> sPlayerLayer = new java.lang.ref.WeakReference<>(null);
+    private boolean mConsumeTouches;
+    private int mAvoidLeft;
+    @androidx.annotation.Nullable
+    private View mAnchor; // the hero loader hanging from the web line
+    @androidx.annotation.Nullable
+    private Runnable mOnPop;
+    private final android.graphics.Paint mWebPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
     private final Random mRandom = new Random();
     private final BalloonView[] mBalloons = new BalloonView[MAX_BALLOONS];
     private final TextView mCounter;
@@ -39,6 +51,9 @@ public final class KidsBalloonLayer extends FrameLayout {
         super(context);
         setClickable(false);
         setFocusable(false);
+        setWillNotDraw(false);
+        mWebPaint.setColor(0xDDFFFFFF);
+        mWebPaint.setStrokeWidth(Math.max(2, 3 * getResources().getDisplayMetrics().density));
 
         for (int i = 0; i < MAX_BALLOONS; i++) {
             BalloonView balloon = new BalloonView(context);
@@ -49,7 +64,7 @@ public final class KidsBalloonLayer extends FrameLayout {
 
         mCounter = new TextView(context);
         mCounter.setTextSize(20);
-        mCounter.setTypeface(Typeface.DEFAULT_BOLD);
+        mCounter.setTypeface(com.liskovsoft.smartyoutubetv2.common.kids.KidsFonts.bold(context));
         mCounter.setTextColor(0xFF0D3C8C);
         mCounter.setPadding(dp(14), dp(4), dp(14), dp(4));
         GradientDrawable background = new GradientDrawable();
@@ -61,6 +76,62 @@ public final class KidsBalloonLayer extends FrameLayout {
         LayoutParams counterParams = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);
         counterParams.setMargins(dp(16), dp(16), dp(16), dp(16));
         addView(mCounter, counterParams);
+    }
+
+    /**
+     * Over the player: take every tap (balloons and empty space) except the back button corner
+     */
+    public void setConsumeTouches(boolean consume) {
+        mConsumeTouches = consume;
+        if (consume) {
+            sPlayerLayer = new java.lang.ref.WeakReference<>(this);
+        }
+    }
+
+    /**
+     * True while balloons are shown over the player (the player must not show its controls on taps)
+     */
+    public static boolean isPlayerLayerActive() {
+        KidsBalloonLayer layer = sPlayerLayer.get();
+        return layer != null && layer.mRunning && layer.isShown();
+    }
+
+    /**
+     * Balloons start right of this x (the hero loader is on the left)
+     */
+    public void setAvoidLeft(int px) {
+        mAvoidLeft = px;
+    }
+
+    /**
+     * The hero loader: a web line goes from the top-left corner to its top
+     */
+    public void setWebAnchor(@androidx.annotation.Nullable View anchor) {
+        mAnchor = anchor;
+        invalidate();
+    }
+
+    public void setOnPopListener(@androidx.annotation.Nullable Runnable onPop) {
+        mOnPop = onPop;
+    }
+
+    @Override
+    public boolean onTouchEvent(android.view.MotionEvent event) {
+        if (!mConsumeTouches) {
+            return super.onTouchEvent(event);
+        }
+        int corner = (int) (120 * getResources().getDisplayMetrics().density);
+        return !(event.getX() < corner && event.getY() < corner); // the back button corner stays free
+    }
+
+    @Override
+    protected void onDraw(android.graphics.Canvas canvas) {
+        super.onDraw(canvas);
+        if (mAnchor != null && mAnchor.getVisibility() == View.VISIBLE && mAnchor.getWidth() > 0) {
+            float x = mAnchor.getLeft() + mAnchor.getWidth() / 2f;
+            float y = mAnchor.getTop() + mAnchor.getHeight() * 0.12f;
+            canvas.drawLine(x * 0.35f, 0, x, y, mWebPaint);
+        }
     }
 
     @Override
@@ -114,6 +185,9 @@ public final class KidsBalloonLayer extends FrameLayout {
         mCounter.setText(getContext().getString(R.string.kids_balloons, sPopped));
         mCounter.setVisibility(View.VISIBLE);
         KidsSfx.play(getContext(), KidsSfx.POP);
+        if (mOnPop != null) {
+            mOnPop.run();
+        }
     }
 
     private int dp(int value) {
@@ -142,7 +216,8 @@ public final class KidsBalloonLayer extends FrameLayout {
 
             int width = KidsBalloonLayer.this.getWidth();
             int height = KidsBalloonLayer.this.getHeight();
-            int baseX = mRandom.nextInt(Math.max(1, width - getLayoutParams().width));
+            int minX = Math.min(mAvoidLeft, Math.max(0, width - getLayoutParams().width - 1));
+            int baseX = minX + mRandom.nextInt(Math.max(1, width - getLayoutParams().width - minX));
             float sway = dp(14);
             float phase = mRandom.nextFloat() * 6.28f;
             setTranslationX(baseX);

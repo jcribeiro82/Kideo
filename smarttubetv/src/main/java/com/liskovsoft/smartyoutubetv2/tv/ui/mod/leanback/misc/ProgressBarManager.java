@@ -11,6 +11,7 @@ import androidx.leanback.app.BrowseFragment;
 import androidx.leanback.app.VerticalGridFragment;
 
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
+import com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsBalloonLayer;
 import com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsFun;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -43,7 +44,7 @@ public final class ProgressBarManager {
 
             if (mIsShowing) {
                 if (mProgressBarView == null) {
-                    mProgressBarView = createProgressBar(rootView, mPosition);
+                    mProgressBarView = createProgressBar(rootView, mPosition, false);
                 } else if (mUserProvidedProgressBar) {
                     mProgressBarView.setVisibility(View.VISIBLE);
                 }
@@ -63,7 +64,7 @@ public final class ProgressBarManager {
         }
     };
 
-    private static View createProgressBar(ViewGroup rootView, int position) {
+    private static View createProgressBar(ViewGroup rootView, int position, boolean player) {
         if (KidsManager.isKidsUiEnabled()) { // SmartTubeKids: big animated hero loader with a caption
             View loaderView = new KidsLoaderView(rootView.getContext());
             FrameLayout.LayoutParams loaderParams = new FrameLayout.LayoutParams(
@@ -71,12 +72,26 @@ public final class ProgressBarManager {
                     FrameLayout.LayoutParams.WRAP_CONTENT);
             loaderParams.gravity = position;
 
-            // Balloons to pop while waiting (full screen, see-through, behind the hero); off with "Animações divertidas"
+            // Balloons to pop while waiting (full screen); off with "Animações divertidas" (then the hero stays centred)
             View balloons = KidsFun.createBalloonLayer(rootView.getContext());
-            if (balloons == null) {
+            if (!(balloons instanceof KidsBalloonLayer)) {
                 rootView.addView(loaderView, loaderParams);
                 return loaderView;
             }
+
+            // The swinging hero moves to the bottom-left corner, hanging from a web line from the top-left corner;
+            // the balloons use the rest of the screen and the hero bounces when one pops
+            KidsBalloonLayer layer = (KidsBalloonLayer) balloons;
+            float density = rootView.getResources().getDisplayMetrics().density;
+            int screenW = rootView.getResources().getDisplayMetrics().widthPixels;
+            loaderParams.gravity = Gravity.BOTTOM | Gravity.START;
+            loaderParams.leftMargin = (int) (16 * density);
+            loaderParams.bottomMargin = (int) (8 * density);
+            layer.setAvoidLeft(Math.min(screenW / 3, (int) (250 * density)));
+            layer.setWebAnchor(loaderView);
+            layer.setConsumeTouches(player);
+            layer.setOnPopListener(() -> loaderView.animate().scaleX(1.12f).scaleY(1.12f).setDuration(120)
+                    .withEndAction(() -> loaderView.animate().scaleX(1f).scaleY(1f).setDuration(160).start()).start());
 
             FrameLayout container = new FrameLayout(rootView.getContext());
             container.addView(balloons, new FrameLayout.LayoutParams(
@@ -174,7 +189,7 @@ public final class ProgressBarManager {
 
     public static void setup(androidx.leanback.app.ProgressBarManager manager, ViewGroup rootView) {
         if (rootView != null) {
-            manager.setProgressBarView(createProgressBar(rootView, Gravity.CENTER));
+            manager.setProgressBarView(createProgressBar(rootView, Gravity.CENTER, true));
         }
     }
 }
