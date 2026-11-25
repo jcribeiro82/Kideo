@@ -27,7 +27,8 @@ import java.util.concurrent.TimeUnit;
 import io.reactivex.schedulers.Schedulers;
 
 /**
- * SmartTubeKids: kids Home rows persisted to disk (filesDir, survives the process being killed and cache cleanups).
+ * SmartTubeKids: kids Home rows persisted to disk (filesDir, survives the process being killed and cache cleanups),
+ * with their thumbnails saved next to them (filesDir/kids_home/thumbs). Cards of saved rows load the local files.
  */
 final class KidsHomeCache {
     private static final String TAG = KidsHomeCache.class.getSimpleName();
@@ -35,6 +36,12 @@ final class KidsHomeCache {
     private static final int MAX_ITEMS_PER_ROW = 40;
     private static Map<String, Row> sRows;
     private static boolean sSavePending;
+    private static File sThumbsDir;
+    // Original thumbnail URLs of the rows loaded from disk (their cards use the local file)
+    private static final Map<String, String> sOriginalUrls = new HashMap<>();
+    // One row at a time, its thumbnails 3 at a time
+    private static final java.util.concurrent.ExecutorService sThumbJobs = java.util.concurrent.Executors.newSingleThreadExecutor();
+    private static final java.util.concurrent.ExecutorService sThumbDownloads = java.util.concurrent.Executors.newFixedThreadPool(3);
 
     static final class Row {
         final long timeMs;
@@ -59,6 +66,116 @@ final class KidsHomeCache {
         ensureLoaded(context);
         sRows.put(channelId, new Row(System.currentTimeMillis(), items));
         scheduleSave(context);
+    }
+
+    /**
+     * Downloads the row's thumbnails into filesDir/kids_home/thumbs/<videoId>.jpg (same URL as the cards, 3 at a time,
+     * paused while a video plays) and then saves the row, so the saved Home always has its pictures.
+     */
+    static void putWithThumbnails(Context context, String channelId, List<MediaItem> items) {
+        Context appContext = context.getApplicationContext();
+        sThumbJobs.execute(() -> {
+            long startMs = android.os.SystemClock.elapsedRealtime();
+            int quality = com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.instance(appContext).getThumbQuality();
+            File dir = getThumbsDir(appContext);
+            dir.mkdirs();
+            List<java.util.concurrent.Callable<Boolean>> tasks = new ArrayList<>();
+
+            for (MediaItem item : items) {
+                if (item == null || item.getVideoId() == null || tasks.size() >= MAX_ITEMS_PER_ROW) {
+                    continue;
+                }
+                File target = new File(dir, item.getVideoId() + ".jpg");
+                if (target.length() > 0) {
+                    continue; // already saved
+                }
+                String url = com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover.updateThumbnail(Video.from(item), quality);
+                if (url == null || url.startsWith("/")) {
+                    continue;
+                }
+                tasks.add(() -> download(url, target));
+            }
+
+            int saved = 0;
+            try {
+                for (java.util.concurrent.Future<Boolean> result : sThumbDownloads.invokeAll(tasks)) {
+                    if (Boolean.TRUE.equals(result.get())) {
+                        saved++;
+                    }
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "Thumbnails error: %s", e.getMessage());
+            }
+
+            KidsPerf.log("channel %s: %d thumbnails saved in %d ms", channelId, saved,
+                    android.os.SystemClock.elapsedRealtime() - startMs);
+            put(appContext, channelId, items);
+        });
+    }
+
+    private static boolean download(String url, File target) {
+        java.net.HttpURLConnection connection = null;
+        InputStream is = null;
+        java.io.OutputStream os = null;
+        File tmp = new File(target.getPath() + ".tmp");
+        try {
+            while (KidsScreenTime.isPlaying()) { // don't compete with the video
+                Thread.sleep(2_000);
+            }
+            connection = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+            connection.setConnectTimeout(10_000);
+            connection.setReadTimeout(15_000);
+            if (connection.getResponseCode() != 200) {
+                return false;
+            }
+            is = connection.getInputStream();
+            os = new FileOutputStream(tmp);
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = is.read(buffer)) > 0) {
+                os.write(buffer, 0, read);
+            }
+            os.close();
+            os = null;
+            return tmp.renameTo(target);
+        } catch (Exception e) {
+            return false;
+        } finally {
+            FileHelpers.closeStream(is);
+            FileHelpers.closeStream(os);
+            if (connection != null) {
+                connection.disconnect();
+            }
+            if (tmp.exists()) {
+                tmp.delete();
+            }
+        }
+    }
+
+    private static File getThumbsDir(Context context) {
+        return new File(new File(context.getFilesDir(), "kids_home"), "thumbs");
+    }
+
+    /**
+     * Thumbnails not used by any saved row are deleted
+     */
+    private static void pruneThumbnails(Context context) {
+        java.util.Set<String> used = new java.util.HashSet<>();
+        for (Row row : sRows.values()) {
+            for (MediaItem item : row.items) {
+                if (item.getVideoId() != null) {
+                    used.add(item.getVideoId() + ".jpg");
+                }
+            }
+        }
+        File[] files = getThumbsDir(context).listFiles();
+        if (files != null) {
+            for (File file : files) {
+                if (!used.contains(file.getName())) {
+                    file.delete();
+                }
+            }
+        }
     }
 
     /**
@@ -90,6 +207,7 @@ final class KidsHomeCache {
 
         sRows = new HashMap<>();
         File file = getFile(context);
+        sThumbsDir = getThumbsDir(context);
 
         if (!file.exists()) {
             return;
@@ -149,6 +267,7 @@ final class KidsHomeCache {
                 FileHelpers.delete(file);
                 tmp.renameTo(file);
             }
+            pruneThumbnails(context);
         } catch (Exception e) {
             Log.e(TAG, "Save error: %s", e.getMessage());
         }
@@ -160,7 +279,11 @@ final class KidsHomeCache {
         json.putOpt("t", item.getTitle());
         json.putOpt("a", item.getAuthor());
         json.putOpt("c", item.getChannelId());
-        json.putOpt("i", item.getCardImageUrl());
+        String image = item.getCardImageUrl();
+        if (image != null && image.startsWith("/")) { // local thumbnail: keep the original URL
+            image = sOriginalUrls.get(item.getVideoId());
+        }
+        json.putOpt("i", image);
         json.putOpt("b", item.getBackgroundImageUrl());
         json.putOpt("d", item.getBadgeText());
         json.put("p", item.getPublishedDate());
@@ -175,6 +298,13 @@ final class KidsHomeCache {
         video.author = json.optString("a", null);
         video.channelId = json.optString("c", null);
         video.cardImageUrl = json.optString("i", null);
+        if (video.videoId != null && video.cardImageUrl != null) {
+            sOriginalUrls.put(video.videoId, video.cardImageUrl);
+        }
+        File thumb = sThumbsDir != null && video.videoId != null ? new File(sThumbsDir, video.videoId + ".jpg") : null;
+        if (thumb != null && thumb.length() > 0) {
+            video.cardImageUrl = thumb.getAbsolutePath(); // local file: no network, survives cache cleanups
+        }
         video.bgImageUrl = json.optString("b", null);
         video.badge = json.optString("d", null);
         video.isLive = json.optBoolean("l", false);

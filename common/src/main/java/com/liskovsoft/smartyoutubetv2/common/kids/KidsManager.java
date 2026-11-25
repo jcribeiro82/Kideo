@@ -77,7 +77,7 @@ public final class KidsManager {
     private static final String KEY_KIDS_UI_V1 = "kids_ui_v1";
     private static final String KEY_KIDS_UI_V2 = "kids_ui_v2";
     // Row label for channels without dialogue (clapper board emoji)
-    private static final String WORDLESS_PREFIX = "\uD83C\uDFAC ";
+    private static final String WORDLESS_PREFIX = ""; // emoji not available on all Android 5 devices
     private static final String KEY_SEED_SEEN = "kids_seed_seen";
     private static final long HOME_CACHE_TTL_MS = 3 * 60 * 60 * 1_000; // stale-while-revalidate
     private static final int HOME_FETCH_CONCURRENCY = 3;
@@ -161,6 +161,8 @@ public final class KidsManager {
     public static Observable<List<MediaGroup>> getHomeRowsObserve(Context context) {
         Context appContext = context.getApplicationContext();
         return Observable.<List<MediaGroup>>defer(() -> {
+            long homeOpenMs = SystemClock.elapsedRealtime();
+            int[] homeRows = {0};
             Map<String, List<AllowedChannelData.Entry>> sections = groupBySection(
                     AllowedChannelData.instance(appContext).getEnabledEntries());
 
@@ -213,7 +215,6 @@ public final class KidsManager {
             }
 
             List<MediaGroup> fetchedRows = Collections.synchronizedList(new ArrayList<>());
-            List<MediaGroup> shownRows = Collections.synchronizedList(new ArrayList<>());
             Set<String> fetchedNow = Collections.synchronizedSet(new HashSet<>());
 
             Observable<List<MediaGroup>> cachedObs = head.isEmpty() ? Observable.empty() : Observable.just(head);
@@ -266,9 +267,16 @@ public final class KidsManager {
             return Observable.concat(cachedObs, fetchedObs, tail)
                     .doOnNext(rows -> KidsPerf.onFirstRow(head.isEmpty() ? "network" : "disk cache"))
                     .doOnNext(rows -> greetOnce(appContext))
-                    .doOnNext(shownRows::addAll)
+                    .doOnNext(rows -> {
+                        if (homeRows[0] == 0) {
+                            KidsPerf.log("Home open -> first rows shown: %d ms (%s)", SystemClock.elapsedRealtime() - homeOpenMs,
+                                    head.isEmpty() ? "network" : "disk cache");
+                        }
+                        homeRows[0] += rows.size();
+                    })
+                    .doOnComplete(() -> KidsPerf.log("Home open -> complete: %d ms, %d rows",
+                            SystemClock.elapsedRealtime() - homeOpenMs, homeRows[0]))
                     .doOnComplete(() -> {
-                        KidsThumbnailPrefetcher.prefetch(appContext, shownRows); // all Home thumbnails into the disk cache
                         List<AllowedChannelData.Entry> later = new ArrayList<>();
                         for (AllowedChannelData.Entry channel : background) {
                             if (!fetchedNow.contains(channel.channelId)) {
@@ -338,7 +346,8 @@ public final class KidsManager {
         }
 
         String channelId = channels.size() == 1 ? channels.get(0).channelId : null;
-        return new KidsChannelGroup(items, sectionEmoji(section, channels) + section, channelId);
+        // No emoji in the title: Android 5 devices may lack a colour emoji font
+        return new KidsChannelGroup(items, section, channelId);
     }
 
     private static String sectionEmoji(String section, List<AllowedChannelData.Entry> channels) {
@@ -387,7 +396,9 @@ public final class KidsManager {
         KidsPerf.onChannelFetched(channel.channelId, SystemClock.elapsedRealtime() - startMs, items.size());
 
         if (!items.isEmpty()) {
-            KidsHomeCache.put(context, channel.channelId, items);
+            // Thumbnails are downloaded right away (3 at a time) and stored next to the saved list;
+            // the list is saved together with them. The row is shown now with the network URLs.
+            KidsHomeCache.putWithThumbnails(context, channel.channelId, items);
         }
 
         return items;
@@ -655,6 +666,16 @@ public final class KidsManager {
         }
 
         return template.replace("{name}", name);
+    }
+
+    /**
+     * 'Bom dia, José!' (06-12h), 'Boa tarde, José!' (12-20h), 'Boa noite, José!' (20-06h); without a name: 'Bom dia!'
+     */
+    public static String getGreeting(Context context) {
+        int hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+        int resId = hour >= 6 && hour < 12 ? R.string.kids_greet_morning :
+                hour >= 12 && hour < 20 ? R.string.kids_greet_afternoon : R.string.kids_greet_night;
+        return withName(context, context.getString(resId));
     }
 
     /**
