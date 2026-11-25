@@ -23,7 +23,19 @@ public class GlideCachingModule extends AppGlideModule {
 
         // Limit cache size
         // SmartTubeKids: bigger thumbnail cache (the same channels are browsed again and again)
-        builder.setDiskCache(new InternalCacheDiskCacheFactory(context,
-                context.getResources().getBoolean(com.liskovsoft.smartyoutubetv2.tv.R.bool.kids_build) ? KIDS_CACHE_SIZE : CACHE_SIZE));
+        boolean kids = context.getResources().getBoolean(com.liskovsoft.smartyoutubetv2.tv.R.bool.kids_build);
+        builder.setDiskCache(new InternalCacheDiskCacheFactory(context, kids ? KIDS_CACHE_SIZE : CACHE_SIZE));
+
+        // SmartTubeKids: small memory caches on 1 GB devices (the disk cache keeps the thumbnails anyway):
+        // ~1.5 screens of bitmaps in memory and 1 screen of reusable bitmaps (defaults are 2 and 4 screens)
+        if (kids) {
+            com.bumptech.glide.load.engine.cache.MemorySizeCalculator calculator =
+                    new com.bumptech.glide.load.engine.cache.MemorySizeCalculator.Builder(context)
+                            .setMemoryCacheScreens(1.5f)
+                            .setBitmapPoolScreens(1f)
+                            .build();
+            builder.setMemoryCache(new com.bumptech.glide.load.engine.cache.LruResourceCache(calculator.getMemoryCacheSize()));
+            builder.setBitmapPool(new com.bumptech.glide.load.engine.bitmap_recycle.LruBitmapPool(calculator.getBitmapPoolSize()));
+        }
     }
 }

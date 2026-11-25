@@ -48,6 +48,27 @@ public final class KidsSfx {
         sExecutor.execute(() -> playInt(sound));
     }
 
+    /**
+     * Frees the audio tracks (memory pressure / app in the background); they are rebuilt on the next sound
+     */
+    public static void release() {
+        if (sExecutor == null) {
+            return;
+        }
+        sExecutor.execute(() -> {
+            for (int i = 0; i < sTracks.length; i++) {
+                if (sTracks[i] != null) {
+                    try {
+                        sTracks[i].release();
+                    } catch (Exception e) {
+                        // ignore
+                    }
+                    sTracks[i] = null;
+                }
+            }
+        });
+    }
+
     private static void playInt(int sound) {
         try {
             AudioTrack track = sTracks[sound];

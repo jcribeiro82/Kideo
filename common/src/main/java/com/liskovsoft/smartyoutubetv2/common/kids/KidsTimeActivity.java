@@ -359,6 +359,8 @@ public class KidsTimeActivity extends Activity {
     private static final class ProgressRing extends View {
         private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF mRect = new RectF();
+        private final Paint mFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path mStar = new android.graphics.Path();
         private float mProgress;
         private ValueAnimator mAnimator;
 
@@ -397,10 +399,11 @@ public class KidsTimeActivity extends Activity {
             mPaint.setColor(YELLOW);
             canvas.drawArc(mRect, -90, 360 * mProgress, false, mPaint);
             // A star in the middle that grows as the ring fills
-            Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+            Paint fill = mFill;
             fill.setColor(YELLOW);
             float r = getWidth() * (0.12f + 0.14f * mProgress);
-            android.graphics.Path star = new android.graphics.Path();
+            android.graphics.Path star = mStar;
+            star.reset();
             for (int i = 0; i < 10; i++) {
                 double a = -Math.PI / 2 + Math.PI * i / 5;
                 float k = i % 2 == 0 ? 1 : 0.45f;
