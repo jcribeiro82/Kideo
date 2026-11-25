@@ -52,6 +52,38 @@ Foi pensada para equipamentos modestos, como o Alcatel Pixi 3 (10): Android 5.0.
 Todas as ilustrações (ícone adaptativo e clássico, banner, logótipo e fundo com teias) são **originais**, desenhadas como VectorDrawable. São geradas por `tools/kids_art/gen_kids_art.sh`, que escreve os ficheiros em `smarttubetv/src/stkids/res/`.
 O tema é inspirado no género "super-herói com teias", mas **não é afiliado, patrocinado nem aprovado pela Marvel, pela Disney nem por qualquer outro titular de direitos**. Não usa nomes, logótipos, emblemas, máscaras nem personagens de terceiros. A personagem tem cabelo visível, máscara-faixa azul com olhos redondos, estrela amarela, fato azul e capa vermelha.
 
+### Nomes da criança e do herói
+
+Nas definições dos pais escolhe-se o **nome da criança** (vazio por omissão) e o **nome do herói** ("Herói" por omissão). Aparecem nos textos ("Olá, Ana! Eu sou o Herói 👋") e no pack de voz.
+Os nomes ficam **só nas preferências da app**: não vão para o repositório nem são enviados para lado nenhum.
+Quem usa a app escolhe estes nomes e é responsável pela escolha. O projeto só traz valores neutros.
+
+## Início, desafios, tempo de ecrã e voz
+
+- **Início por secções**:
+  - Há uma linha por secção da lista de canais: os cabeçalhos `# Secção` do ficheiro (canções, contos, ciência…), com um emoji.
+  - Cada linha mistura os vídeos mais recentes dos canais da secção, alternando entre canais para nenhum dominar.
+  - A ordem é "⭐ Destaques" primeiro e os concertos no fim.
+  - Os vídeos guardados no disco aparecem logo. Os canais desatualizados (mais de 3 h) e os que ainda não estão guardados são pedidos em segundo plano, aos poucos.
+  - `adb logcat -s KidsPerf` mostra os tempos: arranque até à primeira linha, tempo de cada canal, toque até começar o vídeo e tamanho da cache de miniaturas.
+- **Desafio antes do próximo vídeo**:
+  - É uma pergunta rápida: contar objetos, contar dedos (a mão do herói), dominó, números, "onde há mais?", letras, cores ou formas.
+  - Tem 3 botões grandes, ajuda à 2.ª tentativa, e à 3.ª mostra a resposta e segue. Nunca bloqueia.
+  - Por omissão só faz perguntas de contar, com números até 5.
+  - Os pais configuram a frequência, os tipos de perguntas, a dificuldade e as "perguntas ao contrário".
+- **Tempo de ecrã**:
+  - Limite diário: só conta o tempo a ver vídeos. É de 45 min por omissão.
+  - Hora de dormir: desligada por omissão.
+  - Ao chegar ao limite aparece "Por hoje chega! Até amanhã 👋" e o vídeo pára. Os pais (PIN) podem dar +15 min, +30 min ou tirar o limite até amanhã.
+  - 5 minutos antes do fim aparece o aviso "Mais 5 minutos!".
+- **Pausas para mexer**: depois de 3 vídeos seguidos ou 20 minutos, aparece um ecrã de 60 s com o herói a esticar os braços, saltar e tocar nos pés. A criança não o pode saltar; os pais (PIN) podem.
+- **Voz do herói**:
+  - São frases pt-PT inteiras, pré-geradas por `tools/voice/gen_voice.py` (voz `pt-PT-DuarteNeural`, rate +15%, pitch +35Hz), a partir de `tools/voice/phrases.txt`.
+  - As frases com o nome da criança ou do herói são geradas inteiras, por exemplo "Muito bem, Ana!".
+  - O áudio **não é guardado no repositório**.
+  - Para o meter no aparelho: `python tools/voice/gen_voice.py --name Ana --hero Herói --zip`, copiar `voz.zip` para `Download/` e usar *Importar pack de voz*. Em alternativa, `--bundle` mete as frases genéricas dentro do APK.
+  - Se faltar uma frase, usa a voz pt-PT do Android, se existir; senão fica em silêncio.
+
 ## Lista de canais: formato do ficheiro
 
 Um canal por linha. As linhas começadas por `#` são comentários.

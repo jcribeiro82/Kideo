@@ -39,6 +39,7 @@ public class KidsData {
     private static final String KEY_HIGHLIGHTS = "kids_highlights";
     private static final String KEY_HIGHLIGHT_KEYWORDS = "kids_highlight_keywords";
     public static final String DEFAULT_HIGHLIGHT_KEYWORDS = "Spidey";
+    public static final String DEFAULT_HERO_NAME = "Herói";
     @SuppressLint("StaticFieldLeak")
     private static KidsData sInstance;
     private final AppPrefs mPrefs;
@@ -126,6 +127,177 @@ public class KidsData {
     public void setSearchMode(int mode) {
         mSearchMode = mode;
         mPrefs.putInt(KEY_SEARCH, mode);
+    }
+
+    /**
+     * Child's first name for friendly texts ("Olá, José!"). Stored only in the app preferences, never sent anywhere.
+     */
+    public String getChildName() {
+        return mPrefs.getString("kids_child_name", "");
+    }
+
+    public void setChildName(String name) {
+        mPrefs.putString("kids_child_name", name != null ? name.trim() : "");
+    }
+
+    /**
+     * Name of the hero character used in texts and in the voice pack (neutral default)
+     */
+    public String getHeroName() {
+        String name = mPrefs.getString("kids_hero_name", "");
+        return name == null || name.trim().isEmpty() ? DEFAULT_HERO_NAME : name.trim();
+    }
+
+    public void setHeroName(String name) {
+        mPrefs.putString("kids_hero_name", name != null ? name.trim() : "");
+    }
+
+    // Screen time ("Tempo de ecrã") and breaks ("Pausas")
+
+    /**
+     * Daily playback limit in minutes, 0 = off (default 45)
+     */
+    public int getDailyLimitMin() {
+        return mPrefs.getInt("kids_daily_limit", 45);
+    }
+
+    public void setDailyLimitMin(int minutes) {
+        mPrefs.putInt("kids_daily_limit", minutes);
+    }
+
+    public boolean isBedtimeEnabled() {
+        return mPrefs.getBoolean("kids_bedtime", false);
+    }
+
+    public void setBedtimeEnabled(boolean enabled) {
+        mPrefs.putBoolean("kids_bedtime", enabled);
+    }
+
+    /**
+     * Minutes from midnight (default 20:30)
+     */
+    public int getBedtimeStart() {
+        return mPrefs.getInt("kids_bedtime_start", 20 * 60 + 30);
+    }
+
+    public void setBedtimeStart(int minutes) {
+        mPrefs.putInt("kids_bedtime_start", minutes);
+    }
+
+    /**
+     * Minutes from midnight (default 07:30)
+     */
+    public int getBedtimeEnd() {
+        return mPrefs.getInt("kids_bedtime_end", 7 * 60 + 30);
+    }
+
+    public void setBedtimeEnd(int minutes) {
+        mPrefs.putInt("kids_bedtime_end", minutes);
+    }
+
+    /**
+     * Break after N videos in a row, 0 = off (default 3)
+     */
+    public int getBreakEveryVideos() {
+        return mPrefs.getInt("kids_break_videos", 3);
+    }
+
+    public void setBreakEveryVideos(int videos) {
+        mPrefs.putInt("kids_break_videos", videos);
+    }
+
+    /**
+     * Break after N minutes of watching, 0 = off (default 20)
+     */
+    public int getBreakEveryMinutes() {
+        return mPrefs.getInt("kids_break_minutes", 20);
+    }
+
+    public void setBreakEveryMinutes(int minutes) {
+        mPrefs.putInt("kids_break_minutes", minutes);
+    }
+
+    /**
+     * Break duration in seconds (default 60)
+     */
+    public int getBreakDurationSec() {
+        return mPrefs.getInt("kids_break_duration", 60);
+    }
+
+    public void setBreakDurationSec(int seconds) {
+        mPrefs.putInt("kids_break_duration", seconds);
+    }
+
+    /**
+     * Today's counters (reset at midnight, persisted across restarts and reboots)
+     */
+    private void checkDay() {
+        String today = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.ROOT).format(new java.util.Date());
+        if (!today.equals(mPrefs.getString("kids_time_day", ""))) {
+            mPrefs.putString("kids_time_day", today);
+            mPrefs.putLong("kids_watched_ms", 0);
+            mPrefs.putLong("kids_extra_ms", 0);
+            mPrefs.putBoolean("kids_unlimited_today", false);
+            mPrefs.putBoolean("kids_warned_today", false);
+        }
+    }
+
+    public long getWatchedMsToday() {
+        checkDay();
+        return mPrefs.getLong("kids_watched_ms", 0);
+    }
+
+    public void addWatchedMs(long ms) {
+        checkDay();
+        mPrefs.putLong("kids_watched_ms", mPrefs.getLong("kids_watched_ms", 0) + ms);
+        mPrefs.putLong("kids_since_break_ms", mPrefs.getLong("kids_since_break_ms", 0) + ms);
+    }
+
+    public long getExtraMsToday() {
+        checkDay();
+        return mPrefs.getLong("kids_extra_ms", 0);
+    }
+
+    public void addExtraMsToday(long ms) {
+        checkDay();
+        mPrefs.putLong("kids_extra_ms", mPrefs.getLong("kids_extra_ms", 0) + ms);
+        mPrefs.putBoolean("kids_warned_today", false);
+    }
+
+    public boolean isUnlimitedToday() {
+        checkDay();
+        return mPrefs.getBoolean("kids_unlimited_today", false);
+    }
+
+    public void setUnlimitedToday() {
+        checkDay();
+        mPrefs.putBoolean("kids_unlimited_today", true);
+    }
+
+    public boolean isWarnedToday() {
+        checkDay();
+        return mPrefs.getBoolean("kids_warned_today", false);
+    }
+
+    public void setWarnedToday() {
+        mPrefs.putBoolean("kids_warned_today", true);
+    }
+
+    public long getMsSinceBreak() {
+        return mPrefs.getLong("kids_since_break_ms", 0);
+    }
+
+    public int getVideosSinceBreak() {
+        return mPrefs.getInt("kids_since_break_videos", 0);
+    }
+
+    public void incVideosSinceBreak() {
+        mPrefs.putInt("kids_since_break_videos", getVideosSinceBreak() + 1);
+    }
+
+    public void resetBreakCounters() {
+        mPrefs.putInt("kids_since_break_videos", 0);
+        mPrefs.putLong("kids_since_break_ms", 0);
     }
 
     // Learning challenge before the next video ("Desafio")

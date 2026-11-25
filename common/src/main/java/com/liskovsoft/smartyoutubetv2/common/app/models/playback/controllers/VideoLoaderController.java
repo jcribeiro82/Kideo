@@ -15,7 +15,7 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
-import com.liskovsoft.smartyoutubetv2.common.kids.quiz.KidsQuiz;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsScreenTime;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
@@ -112,10 +112,17 @@ public class VideoLoaderController extends BasePlayerController {
     @Override
     public void onPlay() {
         KidsPerf.onFirstFrame(getVideo() != null ? getVideo().videoId : null); // SmartTubeKids: timing log
+        KidsScreenTime.onPlay(getContext()); // SmartTubeKids: count playback time
+    }
+
+    @Override
+    public void onPause() {
+        KidsScreenTime.onStop(); // SmartTubeKids
     }
 
     @Override
     public void onEngineReleased() {
+        KidsScreenTime.onStop(); // SmartTubeKids
         disposeActions();
     }
 
@@ -180,6 +187,7 @@ public class VideoLoaderController extends BasePlayerController {
 
     @Override
     public void onPlayEnd() {
+        KidsScreenTime.onStop(); // SmartTubeKids
         if (getPlayer() == null) {
             return;
         }
@@ -384,8 +392,8 @@ public class VideoLoaderController extends BasePlayerController {
             return;
         }
 
-        // SmartTubeKids: learning challenge before the next video (autoplay / next / previous)
-        if (item.hasVideo() && KidsQuiz.intercept(getContext(), true, () -> openVideoInt(item))) {
+        // SmartTubeKids: screen time, breaks and learning challenge before the next video (autoplay / next / previous)
+        if (item.hasVideo() && KidsScreenTime.intercept(getContext(), true, () -> openVideoInt(item))) {
             return;
         }
 

@@ -14,6 +14,7 @@ import com.liskovsoft.smartyoutubetv2.common.kids.KidsCandidateData.Candidate;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsData;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsLockManager;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsScreenTime;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AllowedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
@@ -61,6 +62,8 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
         appendSuggestionsButton(settingsPresenter);
         appendLanguagesCategory(settingsPresenter);
         appendUnknownCategory(settingsPresenter);
+        appendChildCategory(settingsPresenter);
+        appendTimeCategory(settingsPresenter);
         appendHighlightsCategory(settingsPresenter);
         appendQuizCategory(settingsPresenter);
         appendSearchCategory(settingsPresenter);
@@ -238,6 +241,113 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
                         return true;
                     });
         }));
+    }
+
+    /**
+     * Child's name (texts and voice pack) - stored only in the app preferences
+     */
+    private void appendChildCategory(AppDialogPresenter settingsPresenter) {
+        String name = mKidsData.getChildName();
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_child_name, name.isEmpty() ? "-" : name),
+                optionItem -> {
+                    settingsPresenter.closeDialog();
+                    SimpleEditDialog.show(getContext(), getContext().getString(R.string.kids_child_name_hint), name, newValue -> {
+                        mKidsData.setChildName(newValue);
+                        return true;
+                    });
+                }));
+
+        String hero = mKidsData.getHeroName();
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_hero_name, hero),
+                optionItem -> {
+                    settingsPresenter.closeDialog();
+                    SimpleEditDialog.show(getContext(), getContext().getString(R.string.kids_hero_name_hint), hero, newValue -> {
+                        mKidsData.setHeroName(newValue);
+                        return true;
+                    });
+                }));
+
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_voice_import), optionItem -> {
+            int count = KidsManager.importVoicePack(getContext());
+            MessageHelpers.showLongMessage(getContext(), count > 0 ?
+                    getContext().getString(R.string.kids_voice_import_ok, count) : getContext().getString(R.string.kids_voice_import_missing));
+        }));
+    }
+
+    /**
+     * Screen time: daily limit, bedtime, breaks
+     */
+    private void appendTimeCategory(AppDialogPresenter settingsPresenter) {
+        long remaining = KidsScreenTime.getRemainingMs(mKidsData);
+        String status = getContext().getString(R.string.kids_time_status, mKidsData.getWatchedMsToday() / 60_000,
+                remaining < 0 ? getContext().getString(R.string.kids_time_no_limit) :
+                        getContext().getString(R.string.kids_minutes, remaining / 60_000));
+        String title = getContext().getString(R.string.kids_time);
+
+        settingsPresenter.appendSingleButton(UiOptionItem.from(title, status, optionItem -> {
+            AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+
+            List<OptionItem> limits = new ArrayList<>();
+            for (int minutes : new int[] {0, 15, 30, 45, 60, 90, 120, 180}) {
+                limits.add(UiOptionItem.from(minutes == 0 ? getContext().getString(R.string.kids_off) :
+                                getContext().getString(R.string.kids_minutes, minutes),
+                        option -> mKidsData.setDailyLimitMin(minutes), mKidsData.getDailyLimitMin() == minutes));
+            }
+            dialog.appendRadioCategory(getContext().getString(R.string.kids_time_limit), limits);
+
+            dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_time_add_15),
+                    option -> mKidsData.addExtraMsToday(15 * 60_000L)));
+            dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_time_add_30),
+                    option -> mKidsData.addExtraMsToday(30 * 60_000L)));
+            dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_time_unlock_day),
+                    option -> mKidsData.setUnlimitedToday()));
+
+            dialog.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.kids_bedtime),
+                    option -> mKidsData.setBedtimeEnabled(option.isSelected()), mKidsData.isBedtimeEnabled()));
+
+            List<OptionItem> starts = new ArrayList<>();
+            for (int minutes : new int[] {19 * 60, 19 * 60 + 30, 20 * 60, 20 * 60 + 30, 21 * 60, 21 * 60 + 30}) {
+                starts.add(UiOptionItem.from(time(minutes), option -> mKidsData.setBedtimeStart(minutes),
+                        mKidsData.getBedtimeStart() == minutes));
+            }
+            dialog.appendRadioCategory(getContext().getString(R.string.kids_bedtime_start), starts);
+
+            List<OptionItem> ends = new ArrayList<>();
+            for (int minutes : new int[] {6 * 60 + 30, 7 * 60, 7 * 60 + 30, 8 * 60, 8 * 60 + 30}) {
+                ends.add(UiOptionItem.from(time(minutes), option -> mKidsData.setBedtimeEnd(minutes),
+                        mKidsData.getBedtimeEnd() == minutes));
+            }
+            dialog.appendRadioCategory(getContext().getString(R.string.kids_bedtime_end), ends);
+
+            List<OptionItem> breakVideos = new ArrayList<>();
+            for (int videos : new int[] {0, 2, 3, 4, 5}) {
+                breakVideos.add(UiOptionItem.from(videos == 0 ? getContext().getString(R.string.kids_off) :
+                                getContext().getString(R.string.kids_videos, videos),
+                        option -> mKidsData.setBreakEveryVideos(videos), mKidsData.getBreakEveryVideos() == videos));
+            }
+            dialog.appendRadioCategory(getContext().getString(R.string.kids_break_videos), breakVideos);
+
+            List<OptionItem> breakMinutes = new ArrayList<>();
+            for (int minutes : new int[] {0, 15, 20, 30, 45}) {
+                breakMinutes.add(UiOptionItem.from(minutes == 0 ? getContext().getString(R.string.kids_off) :
+                                getContext().getString(R.string.kids_minutes, minutes),
+                        option -> mKidsData.setBreakEveryMinutes(minutes), mKidsData.getBreakEveryMinutes() == minutes));
+            }
+            dialog.appendRadioCategory(getContext().getString(R.string.kids_break_minutes), breakMinutes);
+
+            List<OptionItem> durations = new ArrayList<>();
+            for (int seconds : new int[] {30, 60, 90, 120}) {
+                durations.add(UiOptionItem.from(getContext().getString(R.string.kids_seconds, seconds),
+                        option -> mKidsData.setBreakDurationSec(seconds), mKidsData.getBreakDurationSec() == seconds));
+            }
+            dialog.appendRadioCategory(getContext().getString(R.string.kids_break_duration), durations);
+
+            dialog.showDialog(title);
+        }));
+    }
+
+    private static String time(int minutes) {
+        return String.format(Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60);
     }
 
     /**

@@ -14,6 +14,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.locale.LocaleUpdater;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
@@ -30,6 +31,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarServi
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.GeneralSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
+import com.liskovsoft.smartyoutubetv2.common.kids.voice.KidsVoice;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AllowedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -79,6 +81,8 @@ public final class KidsManager {
     private static final String KEY_SEED_SEEN = "kids_seed_seen";
     private static final long HOME_CACHE_TTL_MS = 3 * 60 * 60 * 1_000; // stale-while-revalidate
     private static final int HOME_FETCH_CONCURRENCY = 3;
+    private static boolean sGreeted;
+    private static KidsVoice sGreetingVoice;
     private static final int CHANNELS_PER_SECTION_NOW = 3;
     private static final int MAX_SECTION_ITEMS = 40;
     private static final String OTHERS_SECTION = "Outros canais";
@@ -260,6 +264,7 @@ public final class KidsManager {
 
             return Observable.concat(cachedObs, fetchedObs, tail)
                     .doOnNext(rows -> KidsPerf.onFirstRow(head.isEmpty() ? "network" : "disk cache"))
+                    .doOnNext(rows -> greetOnce(appContext))
                     .doOnComplete(() -> {
                         List<AllowedChannelData.Entry> later = new ArrayList<>();
                         for (AllowedChannelData.Entry channel : background) {
@@ -560,6 +565,110 @@ public final class KidsManager {
             }
 
             dialog.showDialog(context.getString(R.string.header_settings));
+        });
+    }
+
+    /**
+     * Voice pack (made by tools/voice/gen_voice.py) from Download/voz.zip or Download/voz/ into files/voice/.
+     * It can also be pushed directly: adb push voice/. /data/data/org.smarttube.kids/files/voice/ (debug build: run-as).
+     * @return number of imported .ogg phrases
+     */
+    public static int importVoicePack(Context context) {
+        File target = new File(context.getFilesDir(), "voice");
+        target.mkdirs();
+        File download = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+        int count = 0;
+
+        File zip = new File(download, "voz.zip");
+        if (zip.isFile()) {
+            java.util.zip.ZipInputStream zis = null;
+            try {
+                zis = new java.util.zip.ZipInputStream(new FileInputStream(zip));
+                java.util.zip.ZipEntry entry;
+                byte[] buffer = new byte[8192];
+                while ((entry = zis.getNextEntry()) != null) {
+                    String name = new File(entry.getName()).getName(); // no paths (zip slip)
+                    if (entry.isDirectory() || !name.endsWith(".ogg")) {
+                        continue;
+                    }
+                    OutputStream os = new FileOutputStream(new File(target, name));
+                    try {
+                        int read;
+                        while ((read = zis.read(buffer)) > 0) {
+                            os.write(buffer, 0, read);
+                        }
+                    } finally {
+                        os.close();
+                    }
+                    count++;
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "Voice zip error: %s", e.getMessage());
+            } finally {
+                FileHelpers.closeStream(zis);
+            }
+        }
+
+        File[] files = new File(download, "voz").listFiles();
+        if (files != null) {
+            for (File file : files) {
+                if (file.isFile() && file.getName().endsWith(".ogg")) {
+                    InputStream is = null;
+                    try {
+                        is = new FileInputStream(file);
+                        OutputStream os = new FileOutputStream(new File(target, file.getName()));
+                        try {
+                            byte[] buffer = new byte[8192];
+                            int read;
+                            while ((read = is.read(buffer)) > 0) {
+                                os.write(buffer, 0, read);
+                            }
+                        } finally {
+                            os.close();
+                        }
+                        count++;
+                    } catch (Exception e) {
+                        Log.e(TAG, "Voice copy error: %s", e.getMessage());
+                    } finally {
+                        FileHelpers.closeStream(is);
+                    }
+                }
+            }
+        }
+
+        return count;
+    }
+
+    /**
+     * Puts the child's name into a text with a '{name}' token ("Olá, {name}!" -> "Olá, José!" or "Olá!")
+     */
+    public static String withName(Context context, String template) {
+        KidsData data = KidsData.instance(context);
+        template = template.replace("{hero}", data.getHeroName());
+        String name = data.getChildName();
+
+        if (name == null || name.isEmpty()) {
+            return template.replace(", {name}", "").replace(" {name}", "").replace("{name}", "");
+        }
+
+        return template.replace("{name}", name);
+    }
+
+    /**
+     * Hello when the Home is ready (once per app start)
+     */
+    private static void greetOnce(Context context) {
+        if (sGreeted) {
+            return;
+        }
+        sGreeted = true;
+        Utils.post(() -> {
+            String text = withName(context, context.getString(R.string.kids_hello));
+            MessageHelpers.showMessage(context, text);
+            if (sGreetingVoice == null) {
+                sGreetingVoice = new KidsVoice(context);
+            }
+            sGreetingVoice.say(text, "hello");
         });
     }
 

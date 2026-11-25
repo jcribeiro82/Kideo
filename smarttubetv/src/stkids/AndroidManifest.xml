@@ -32,6 +32,15 @@
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
 
+        <!-- Screen time limit / bedtime and movement breaks -->
+        <activity
+            android:name="com.liskovsoft.smartyoutubetv2.common.kids.KidsTimeActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
+
         <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity" android:screenOrientation="sensorLandscape" tools:replace="android:screenOrientation" />
         <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity" android:screenOrientation="sensorLandscape" tools:replace="android:screenOrientation" />
         <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity" android:screenOrientation="sensorLandscape" tools:replace="android:screenOrientation" />

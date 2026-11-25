@@ -71,3 +71,7 @@ tmp/
 fabric.properties
 *BAK.java
 hs_err_pid*.log
+
+# SmartTubeKids: generated voice clips (not committed, see tools/voice/gen_voice.py)
+smarttubetv/src/stkids/assets/voice/
+tools/voice/out/

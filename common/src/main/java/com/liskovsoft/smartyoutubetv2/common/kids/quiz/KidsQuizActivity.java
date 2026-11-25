@@ -8,7 +8,6 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.speech.tts.TextToSpeech;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -19,8 +18,9 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsData;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
+import com.liskovsoft.smartyoutubetv2.common.kids.voice.KidsVoice;
 
-import java.util.Locale;
 import java.util.Random;
 
 /**
@@ -40,8 +40,7 @@ public class KidsQuizActivity extends Activity {
     private FrameLayout mVisual;
     private TextView mFeedback;
     private ImageView mHero;
-    private TextToSpeech mTts;
-    private boolean mTtsReady;
+    private KidsVoice mVoice;
     private int mTries;
     private boolean mDone;
     private boolean mResultSent;
@@ -56,16 +55,15 @@ public class KidsQuizActivity extends Activity {
         setContentView(buildLayout());
         showVisual(false);
 
-        if (mData.isSpeechEnabled()) {
-            initSpeech();
-        }
+        mVoice = new KidsVoice(this);
+        mHandler.postDelayed(() -> mVoice.say(mQuestion.prompt, mQuestion.clip), 300);
     }
 
     @Override
     protected void onDestroy() {
         mHandler.removeCallbacksAndMessages(null);
-        if (mTts != null) {
-            mTts.shutdown();
+        if (mVoice != null) {
+            mVoice.release();
         }
         sendResult(false); // closed without finishing (back etc): no video
         super.onDestroy();
@@ -233,13 +231,14 @@ public class KidsQuizActivity extends Activity {
             mDone = true;
             mButtons[mQuestion.correct].setBackground(rounded(YELLOW, dp(24)));
             mFeedback.setText("É este! ⭐");
-            speak("É este!");
+            mVoice.say("É este!", "r_e_este");
             mHandler.postDelayed(this::finishPassed, 2_000);
             return;
         }
 
-        mFeedback.setText("Tenta outra vez!");
-        speak("Tenta outra vez!");
+        sLastRetry = pick(RETRY.length, sLastRetry);
+        mFeedback.setText(RETRY[sLastRetry]);
+        mVoice.say(RETRY[sLastRetry], "r_tenta_" + (sLastRetry + 1));
 
         if (mTries >= 2) { // hint: the right answer wiggles
             wiggle(mButtons[mQuestion.correct]);
@@ -248,8 +247,10 @@ public class KidsQuizActivity extends Activity {
 
     private void celebrate() {
         mButtons[mQuestion.correct].setBackground(rounded(YELLOW, dp(24)));
-        mFeedback.setText("Muito bem! ⭐⭐⭐");
-        speak("Muito bem!");
+        sLastPraise = pick(PRAISE.length, sLastPraise);
+        String praise = KidsManager.withName(this, PRAISE[sLastPraise]);
+        mFeedback.setText(praise + " ⭐⭐⭐");
+        mVoice.say(praise, "p_praise_" + (sLastPraise + 1));
 
         if (mData.isFunAnimationsEnabled()) {
             mHero.animate().scaleX(1.25f).scaleY(1.25f).translationY(-dp(12)).setDuration(250)
@@ -264,6 +265,22 @@ public class KidsQuizActivity extends Activity {
         }
 
         mHandler.postDelayed(this::finishPassed, delay);
+    }
+
+    // Variants (same order as p_praise_N / r_tenta_N in tools/voice/phrases.txt), never the same twice in a row
+    private static final String[] PRAISE = {"Boa, {name}!", "Muito bem, {name}!", "Conseguiste, {name}!",
+            "És um campeão, {name}!", "Fantástico, {name}!"};
+    private static final String[] RETRY = {"Opa! Tenta outra vez!", "Ui! Quase! Tenta outra vez!", "Oh, oh! Tenta outra vez!",
+            "Ai, ai! Não foi desta! Tenta outra vez!", "Hmm... quase! Tenta outra vez!"};
+    private static int sLastPraise = -1;
+    private static int sLastRetry = -1;
+
+    private static int pick(int size, int previous) {
+        int index;
+        do {
+            index = new Random().nextInt(size);
+        } while (size > 1 && index == previous);
+        return index;
     }
 
     private void finishPassed() {
@@ -293,27 +310,6 @@ public class KidsQuizActivity extends Activity {
         view.animate().rotation(6).scaleX(1.06f).scaleY(1.06f).setDuration(120).withEndAction(() ->
                 view.animate().rotation(-6).setDuration(120).withEndAction(() ->
                         view.animate().rotation(0).scaleX(1f).scaleY(1f).setDuration(120).start()).start()).start();
-    }
-
-    private void initSpeech() {
-        mTts = new TextToSpeech(getApplicationContext(), status -> {
-            if (status != TextToSpeech.SUCCESS || mTts == null) {
-                return;
-            }
-            Locale locale = new Locale("pt", "PT");
-            if (mTts.isLanguageAvailable(locale) >= TextToSpeech.LANG_AVAILABLE) {
-                mTts.setLanguage(locale);
-                mTtsReady = true;
-                speak(mQuestion.speech);
-            }
-        });
-    }
-
-    @SuppressWarnings("deprecation")
-    private void speak(String text) {
-        if (mTtsReady && mTts != null && text != null) {
-            mTts.speak(text, TextToSpeech.QUEUE_FLUSH, null);
-        }
     }
 
     private TextView text(String value, int sizeSp, int color) {

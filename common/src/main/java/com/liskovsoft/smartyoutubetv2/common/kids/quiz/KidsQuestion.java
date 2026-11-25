@@ -23,6 +23,10 @@ public final class KidsQuestion {
 
     public String prompt;
     public String speech;
+    /**
+     * Voice clip key (whole phrase), see tools/voice/phrases.txt
+     */
+    public String clip;
     public int visual = VISUAL_NONE;
     public String visualText;
     public int visualA;
@@ -38,8 +42,18 @@ public final class KidsQuestion {
 
     // Emoji available on Android 5 (Unicode 6)
     private static final String[][] OBJECTS = {
-            {"🍎", "maçãs", "Quantas"}, {"⭐", "estrelas", "Quantas"}, {"🎈", "balões", "Quantos"},
-            {"🐟", "peixes", "Quantos"}, {"🌼", "flores", "Quantas"}, {"🚗", "carros", "Quantos"}};
+            {"🍎", "maçãs", "Quantas", "macas"}, {"⭐", "estrelas", "Quantas", "estrelas"}, {"🎈", "balões", "Quantos", "baloes"},
+            {"🐟", "peixes", "Quantos", "peixes"}, {"🌼", "flores", "Quantas", "flores"}, {"🚗", "carros", "Quantos", "carros"}};
+
+    /**
+     * 'no círculo' -> 'no_circulo' (voice clip keys)
+     */
+    static String slug(String text) {
+        return java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(java.util.Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "_");
+    }
     private static final String[][] WORDS = {
             {"🐝", "Abelha"}, {"⚽", "Bola"}, {"🏠", "Casa"}, {"🎲", "Dado"},
             {"🐘", "Elefante"}, {"🐱", "Gato"}, {"🌙", "Lua"}, {"🍎", "Maçã"},
@@ -102,6 +116,7 @@ public final class KidsQuestion {
         KidsQuestion q = new KidsQuestion();
         q.prompt = object[2] + " " + object[1] + " há?";
         q.speech = q.prompt;
+        q.clip = "q_quantos_" + object[3];
         q.visual = VISUAL_TEXT;
         StringBuilder text = new StringBuilder();
         for (int i = 0; i < n; i++) {
@@ -121,6 +136,7 @@ public final class KidsQuestion {
         KidsQuestion q = new KidsQuestion();
         q.prompt = "Quantos dedos?";
         q.speech = q.prompt;
+        q.clip = "q_quantos_dedos";
         q.visual = VISUAL_HAND;
         q.visualA = n;
         q.numberOptions(n, 1, Math.min(Math.max(max, 3), 10), random);
@@ -133,6 +149,7 @@ public final class KidsQuestion {
         KidsQuestion q = new KidsQuestion();
         q.prompt = "Qual mão mostra " + n + "?";
         q.speech = q.prompt;
+        q.clip = "q_qual_mao_mostra_" + n;
         q.optionType = OPTION_HAND;
         q.numberOptions(n, 1, top, random);
         return q;
@@ -162,6 +179,7 @@ public final class KidsQuestion {
             q.reinforceFingers = n;
         }
         q.speech = q.prompt;
+        q.clip = q.visual == VISUAL_DOMINO_TILE ? "q_bolinhas_peca" : "q_bolinhas_pretas";
         return q;
     }
 
@@ -170,6 +188,7 @@ public final class KidsQuestion {
         KidsQuestion q = new KidsQuestion();
         q.prompt = "Qual peça tem " + n + " bolinhas?";
         q.speech = q.prompt;
+        q.clip = "q_qual_peca_tem_" + n;
         q.optionType = OPTION_DOMINO;
         q.numberOptions(n, 1, 6, random);
         return q;
@@ -180,6 +199,7 @@ public final class KidsQuestion {
         KidsQuestion q = new KidsQuestion();
         q.prompt = "Toca no " + n;
         q.speech = q.prompt;
+        q.clip = "q_toca_no_" + n;
         q.numberOptions(n, 0, max, random);
         return q;
     }
@@ -191,6 +211,7 @@ public final class KidsQuestion {
         KidsQuestion q = new KidsQuestion();
         q.prompt = "Onde há mais " + object[1] + "?";
         q.speech = q.prompt;
+        q.clip = "q_onde_ha_mais_" + object[3];
         int best = 0;
         for (int i = 0; i < 3; i++) {
             StringBuilder text = new StringBuilder();
@@ -217,6 +238,7 @@ public final class KidsQuestion {
         }
         q.prompt = "Toca no " + q.optionTexts[q.correct];
         q.speech = "Toca na letra " + q.optionTexts[q.correct];
+        q.clip = "q_toca_na_letra_" + q.optionTexts[q.correct].toLowerCase();
         return q;
     }
 
@@ -226,6 +248,7 @@ public final class KidsQuestion {
         KidsQuestion q = new KidsQuestion();
         q.prompt = word[1] + " começa com que letra?";
         q.speech = q.prompt;
+        q.clip = "q_comeca_" + slug(word[1]);
         q.visual = VISUAL_TEXT;
         q.visualText = word[0];
         List<Character> letters = new ArrayList<>();
@@ -257,6 +280,7 @@ public final class KidsQuestion {
         }
         q.prompt = "Toca no " + q.optionTexts[q.correct];
         q.speech = q.prompt;
+        q.clip = "q_toca_no_" + q.optionTexts[q.correct];
         return q;
     }
 
@@ -269,6 +293,7 @@ public final class KidsQuestion {
         }
         q.prompt = "Toca " + SHAPES[picks.get(q.correct)][1];
         q.speech = q.prompt;
+        q.clip = "q_toca_" + slug(SHAPES[picks.get(q.correct)][1]);
         return q;
     }
 
