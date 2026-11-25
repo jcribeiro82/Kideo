@@ -10,6 +10,8 @@ mkdir -p $R/drawable $R/mipmap-anydpi-v26 $R/mipmap-nodpi $R/values
 KIDS='M0,0h2.2v10h-2.2z M2,4L5.2,0H7.6L3.2,5.5z M3.2,4.6L7.6,10H5.2L2,6z M8.8,0h2.2v10h-2.2z M12.2,0h5L20.2,3v4L17.2,10h-5z M14.4,2.2V7.8H16.6L18.2,6.2V3.8L16.6,2.2z M21.4,0h7v2h-7z M21.4,0h2.2v6h-2.2z M21.4,4h7v2h-7z M26.2,4h2.2v6h-2.2z M21.4,8h7v2h-7z'
 PTPT='M0,0h2.2v10h-2.2z M0,0h6.5v6h-6.5z M2.2,2V4H4.3V2z M7.5,0h7v2.2h-7z M9.9,0h2.2v10h-2.2z M15.5,4h4v2.2h-4z M20.5,0h2.2v10h-2.2z M20.5,0h6.5v6h-6.5z M22.7,2V4H24.8V2z M28,0h7v2.2h-7z M30.4,0h2.2v10h-2.2z'
 
+p() { awk "BEGIN { print $1 }"; }
+
 # text <path> <x> <y> <scale> <fill> <outline> <outlineWidth>
 text() {
     echo "    <group android:translateX=\"$2\" android:translateY=\"$3\" android:scaleX=\"$4\" android:scaleY=\"$4\">"
@@ -105,10 +107,25 @@ mark() {
     text "$KIDS" $(p "$1 - 15 * $f") $(p "$2 - 5.75 * $f") $(p "1.155 * $f") '#1565C0' '#B71C1C' 0.9
 }
 
+# Simplified Portuguese flag (3:2): green 2/5 (hoist), red 3/5, yellow sphere with a red/white shield on the border.
+# flag <x> <y> <height>
+flag() {
+    echo "    <group android:translateX=\"$1\" android:translateY=\"$2\" android:scaleX=\"$(p "$3 / 20")\" android:scaleY=\"$(p "$3 / 20")\">"
+    echo '        <path android:pathData="M-1,-1h32v22h-32z" android:fillColor="#FFFFFF" />'
+    echo '        <path android:pathData="M0,0h12v20h-12z" android:fillColor="#006600" />'
+    echo '        <path android:pathData="M12,0h18v20h-18z" android:fillColor="#FF0000" />'
+    echo '        <path android:pathData="M6.5,10 A5.5,5.5 0 1,1 17.5,10 A5.5,5.5 0 1,1 6.5,10 Z" android:fillColor="#FFDD00" />'
+    echo '        <path android:pathData="M8.2,10 A3.8,3.8 0 1,1 15.8,10 A3.8,3.8 0 1,1 8.2,10 Z" android:fillColor="#FF0000" />'
+    echo '        <path android:pathData="M9.6,7.6 h4.8 v3.4 a2.4,2.4 0 0 1 -4.8,0 z" android:fillColor="#FFFFFF" />'
+    echo '        <path android:pathData="M11.4,8.5 h1.2 v1.2 h-1.2 z M11.4,10.5 h1.2 v1.2 h-1.2 z M10.3,9.5 h1 v1 h-1 z M12.7,9.5 h1 v1 h-1 z" android:fillColor="#0033A0" />'
+    echo '    </group>'
+}
+
 # Icon content (108x108, adaptive safe zone = circle r33 around 54,54)
 icon_content() {
     mark 54 50 27
-    text "$PTPT" 43.5 79 0.6 '#FFFFFF' '#0D47A1' 0.9
+    flag 39.5 79 6
+    text "$PTPT" 49.5 79 0.6 '#FFFFFF' '#0D47A1' 0.9
 }
 
 header() {
@@ -149,7 +166,8 @@ header() {
     echo '    <path android:pathData="M0,0h320v180h-320z" android:fillColor="#D32F2F" />'
     web 90 92 0.35 2 1.8
     mark 90 94 70
-    text "$PTPT" 192 76 3.4 '#FFFFFF' '#0D47A1' 0.6
+    text "$PTPT" 192 66 3.4 '#FFFFFF' '#0D47A1' 0.6
+    flag 223 110 32
     echo '</vector>'
 } > $R/drawable/kids_banner.xml
 
@@ -157,7 +175,8 @@ header() {
 {
     header 240 100
     mark 50 54 44
-    text "$PTPT" 110 40 3.4 '#FFFFFF' '#0D47A1' 0.6
+    text "$PTPT" 110 32 3.4 '#FFFFFF' '#0D47A1' 0.6
+    flag 150 72 20
     echo '</vector>'
 } > $R/drawable/kids_logo.xml
 
@@ -221,9 +240,17 @@ EOF
     web 640 0 0.28 0.9 4.2
     web 0 400 0.22 1.5 2.0
     mark 320 185 105
-    text "$PTPT" 262 318 3.3 '#FFFFFF' '#0D47A1' 0.6
+    flag 237 318 33
+    text "$PTPT" 294.5 318 3.3 '#FFFFFF' '#0D47A1' 0.6
     echo '</vector>'
 } > $R/drawable/kids_splash.xml
+
+# Mini flag (parent settings title)
+{
+    header 30 20
+    flag 0 0 20
+    echo '</vector>'
+} > $R/drawable/kids_flag_pt.xml
 
 # Adaptive icon wrappers (API 26+)
 for name in app_icon app_icon_alt; do
