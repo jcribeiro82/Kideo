@@ -52,6 +52,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -77,6 +79,9 @@ public final class KidsManager {
     private static final String KEY_SEED_SEEN = "kids_seed_seen";
     private static final long HOME_CACHE_TTL_MS = 3 * 60 * 60 * 1_000; // stale-while-revalidate
     private static final int HOME_FETCH_CONCURRENCY = 3;
+    private static final int CHANNELS_PER_SECTION_NOW = 3;
+    private static final int MAX_SECTION_ITEMS = 40;
+    private static final String OTHERS_SECTION = "Outros canais";
     // Glide default disk cache dir (InternalCacheDiskCacheFactory)
     public static final String THUMBNAIL_CACHE_DIR = "image_manager_disk_cache";
     private static final AtomicBoolean sRefreshRunning = new AtomicBoolean();
@@ -139,77 +144,228 @@ public final class KidsManager {
     }
 
     /**
-     * Kids Home: one row per allowed channel (row title = channel name), 'Destaques' at the top.<br/>
-     * 1) Rows saved on disk are shown immediately (stale-while-revalidate: old rows are refreshed in the background
-     * for the next time). 2) Channels without saved rows are fetched up to 3 at a time and shown as they arrive.
+     * Kids Home: one row per SECTION of the allow-list ('# Canções e cantigas' headers in the seed), mixing the newest
+     * videos of the section's channels (round-robin), 'Destaques' first, concerts towards the end.<br/>
+     * Fast and gentle on a 1 GB device:
+     * <ul>
+     *     <li>rows are built from the per channel disk cache and shown immediately (stale channels refreshed in the
+     *     background for the next opening)</li>
+     *     <li>sections without any saved channel fetch only a few channels now (3 sections at a time) and the rest
+     *     in the background</li>
+     * </ul>
      */
     public static Observable<List<MediaGroup>> getHomeRowsObserve(Context context) {
         Context appContext = context.getApplicationContext();
         return Observable.<List<MediaGroup>>defer(() -> {
-            List<AllowedChannelData.Entry> channels = AllowedChannelData.instance(appContext).getEnabledEntries();
+            Map<String, List<AllowedChannelData.Entry>> sections = groupBySection(
+                    AllowedChannelData.instance(appContext).getEnabledEntries());
 
-            if (channels.isEmpty()) {
+            if (sections.isEmpty()) {
                 return Observable.empty();
             }
 
-            List<MediaGroup> cachedRows = new ArrayList<>();
-            List<AllowedChannelData.Entry> missing = new ArrayList<>();
-            List<AllowedChannelData.Entry> stale = new ArrayList<>();
+            List<MediaGroup> firstBatch = new ArrayList<>();
+            List<String> toFetch = new ArrayList<>();
+            List<AllowedChannelData.Entry> background = new ArrayList<>();
+            MediaGroup concerts = null;
 
-            for (AllowedChannelData.Entry channel : channels) {
-                KidsHomeCache.Row row = KidsHomeCache.get(appContext, channel.channelId);
-                if (row != null && !row.items.isEmpty()) {
-                    cachedRows.add(createRow(channel, row.items));
-                    if (System.currentTimeMillis() - row.timeMs > HOME_CACHE_TTL_MS) {
-                        stale.add(channel);
+            for (Map.Entry<String, List<AllowedChannelData.Entry>> section : sections.entrySet()) {
+                List<List<MediaItem>> cached = new ArrayList<>();
+                for (AllowedChannelData.Entry channel : section.getValue()) {
+                    KidsHomeCache.Row row = KidsHomeCache.get(appContext, channel.channelId);
+                    if (row != null && !row.items.isEmpty()) {
+                        cached.add(row.items);
+                        if (System.currentTimeMillis() - row.timeMs > HOME_CACHE_TTL_MS) {
+                            background.add(channel); // stale-while-revalidate
+                        }
+                    } else {
+                        background.add(channel); // not saved yet: fetched later (or now, see below)
                     }
+                }
+
+                if (cached.isEmpty()) {
+                    toFetch.add(section.getKey());
                 } else {
-                    missing.add(channel);
+                    MediaGroup row = createSectionRow(section.getKey(), section.getValue(), cached);
+                    if (isConcerts(section.getKey())) {
+                        concerts = row;
+                    } else {
+                        firstBatch.add(row);
+                    }
                 }
             }
 
-            List<MediaGroup> firstBatch = new ArrayList<>();
-            if (!cachedRows.isEmpty()) {
-                MediaGroup highlights = createHighlightsRow(appContext, cachedRows);
-                if (highlights != null) {
-                    firstBatch.add(highlights); // 'Destaques' at the top
+            List<MediaGroup> head = new ArrayList<>();
+            if (!firstBatch.isEmpty() || concerts != null) {
+                List<MediaGroup> all = new ArrayList<>(firstBatch);
+                if (concerts != null) {
+                    all.add(concerts);
                 }
-                firstBatch.addAll(cachedRows);
+                MediaGroup highlights = createHighlightsRow(appContext, all);
+                if (highlights != null) {
+                    head.add(highlights); // 'Destaques' at the top
+                }
+                head.addAll(firstBatch);
             }
 
             List<MediaGroup> fetchedRows = Collections.synchronizedList(new ArrayList<>());
+            Set<String> fetchedNow = Collections.synchronizedSet(new HashSet<>());
 
-            Observable<List<MediaGroup>> cached = firstBatch.isEmpty() ? Observable.empty() : Observable.just(firstBatch);
+            Observable<List<MediaGroup>> cachedObs = head.isEmpty() ? Observable.empty() : Observable.just(head);
 
-            Observable<List<MediaGroup>> fetched = Observable.fromIterable(missing)
-                    .concatMapEager(channel -> Observable.fromCallable(() -> createRow(channel, fetchAndSave(appContext, channel)))
+            // Sections with nothing saved: a few channels now, concerts last
+            List<String> fetchOrder = new ArrayList<>();
+            String concertsKey = null;
+            for (String key : toFetch) {
+                if (isConcerts(key)) {
+                    concertsKey = key;
+                } else {
+                    fetchOrder.add(key);
+                }
+            }
+            if (concertsKey != null) {
+                fetchOrder.add(concertsKey);
+            }
+
+            Observable<List<MediaGroup>> fetchedObs = Observable.fromIterable(fetchOrder)
+                    .concatMapEager(key -> Observable.fromCallable(() -> {
+                                List<AllowedChannelData.Entry> channels = sections.get(key);
+                                List<List<MediaItem>> lists = new ArrayList<>();
+                                for (int i = 0; i < channels.size() && i < CHANNELS_PER_SECTION_NOW; i++) {
+                                    lists.add(fetchAndSave(appContext, channels.get(i)));
+                                    fetchedNow.add(channels.get(i).channelId);
+                                }
+                                return createSectionRow(key, channels, lists);
+                            })
                             .subscribeOn(Schedulers.io())
                             .onErrorResumeNext(Observable.empty()), HOME_FETCH_CONCURRENCY, 1)
+                    .filter(row -> !row.isEmpty())
                     .doOnNext(fetchedRows::add)
                     .map(Collections::singletonList);
 
-            // First run (nothing saved yet): 'Destaques' comes after the rows
-            Observable<List<MediaGroup>> highlightsTail = Observable.defer(() -> {
-                if (!firstBatch.isEmpty()) {
-                    return Observable.empty();
+            MediaGroup concertsRow = concerts;
+            Observable<List<MediaGroup>> tail = Observable.defer(() -> {
+                List<MediaGroup> result = new ArrayList<>();
+                if (concertsRow != null) {
+                    result.add(concertsRow); // concerts towards the end
                 }
-                MediaGroup highlights = createHighlightsRow(appContext, fetchedRows);
-                return highlights != null ? Observable.just(Collections.singletonList(highlights)) : Observable.empty();
+                if (head.isEmpty()) { // first run: 'Destaques' after the rows
+                    MediaGroup highlights = createHighlightsRow(appContext, fetchedRows);
+                    if (highlights != null) {
+                        result.add(highlights);
+                    }
+                }
+                return result.isEmpty() ? Observable.empty() : Observable.just(result);
             });
 
-            return Observable.concat(cached, fetched, highlightsTail)
-                    .doOnNext(rows -> KidsPerf.onFirstRow(firstBatch.isEmpty() ? "network" : "disk cache"))
-                    .doOnComplete(() -> refreshInBackground(appContext, stale));
+            return Observable.concat(cachedObs, fetchedObs, tail)
+                    .doOnNext(rows -> KidsPerf.onFirstRow(head.isEmpty() ? "network" : "disk cache"))
+                    .doOnComplete(() -> {
+                        List<AllowedChannelData.Entry> later = new ArrayList<>();
+                        for (AllowedChannelData.Entry channel : background) {
+                            if (!fetchedNow.contains(channel.channelId)) {
+                                later.add(channel);
+                            }
+                        }
+                        refreshInBackground(appContext, later);
+                    });
         })
         .subscribeOn(Schedulers.io())
         .observeOn(AndroidSchedulers.mainThread());
     }
 
-    private static MediaGroup createRow(AllowedChannelData.Entry channel, List<MediaItem> items) {
-        for (MediaItem item : items) {
-            KidsContentFilter.rememberAllowed(item.getVideoId()); // fetched from an allowed channel
+    /**
+     * Sections in seed order; channels without a section (added by the parent) go to 'Outros canais'
+     */
+    private static Map<String, List<AllowedChannelData.Entry>> groupBySection(List<AllowedChannelData.Entry> channels) {
+        Map<String, List<AllowedChannelData.Entry>> result = new LinkedHashMap<>();
+        List<AllowedChannelData.Entry> others = new ArrayList<>();
+
+        for (AllowedChannelData.Entry channel : channels) {
+            if (channel.section == null) {
+                others.add(channel);
+                continue;
+            }
+            List<AllowedChannelData.Entry> list = result.get(channel.section);
+            if (list == null) {
+                list = new ArrayList<>();
+                result.put(channel.section, list);
+            }
+            list.add(channel);
         }
-        return new KidsChannelGroup(items, (channel.wordless ? WORDLESS_PREFIX : "") + channel.channelName, channel.channelId);
+
+        if (!others.isEmpty()) {
+            result.put(OTHERS_SECTION, others);
+        }
+
+        return result;
+    }
+
+    private static boolean isConcerts(String section) {
+        return section != null && section.toLowerCase(Locale.ROOT).contains("concertos");
+    }
+
+    /**
+     * Round-robin mix of the channels' newest videos, so a prolific channel doesn't take the whole row
+     */
+    private static MediaGroup createSectionRow(String section, List<AllowedChannelData.Entry> channels, List<List<MediaItem>> lists) {
+        List<MediaItem> items = new ArrayList<>();
+        Set<String> videoIds = new HashSet<>();
+        int index = 0;
+        boolean added = true;
+
+        while (added && items.size() < MAX_SECTION_ITEMS) {
+            added = false;
+            for (List<MediaItem> list : lists) {
+                if (index < list.size() && items.size() < MAX_SECTION_ITEMS) {
+                    MediaItem item = list.get(index);
+                    if (item.getVideoId() != null && videoIds.add(item.getVideoId())) {
+                        items.add(item);
+                        KidsContentFilter.rememberAllowed(item.getVideoId()); // from an allowed channel
+                    }
+                    added = true;
+                }
+            }
+            index++;
+        }
+
+        String channelId = channels.size() == 1 ? channels.get(0).channelId : null;
+        return new KidsChannelGroup(items, sectionEmoji(section, channels) + section, channelId);
+    }
+
+    private static String sectionEmoji(String section, List<AllowedChannelData.Entry> channels) {
+        String s = section.toLowerCase(Locale.ROOT);
+        if (s.contains("sem di") || (channels.size() == 1 && channels.get(0).wordless)) {
+            return "🎬 "; // clapper board
+        }
+        if (s.contains("clássica") || s.contains("classica") || s.contains("concerto")) {
+            return "🎻 "; // violin
+        }
+        if (s.contains("canç") || s.contains("cantiga") || s.contains("música") || s.contains("musica")) {
+            return "🎵 "; // notes
+        }
+        if (s.contains("desenhos")) {
+            return "📺 "; // tv
+        }
+        if (s.contains("contos") || s.contains("hist")) {
+            return "📖 "; // book
+        }
+        if (s.contains("teatro") || s.contains("marioneta")) {
+            return "🎭 "; // masks
+        }
+        if (s.contains("ciência") || s.contains("ciencia") || s.contains("natureza")) {
+            return "🔬 "; // microscope
+        }
+        if (s.contains("aprender")) {
+            return "✏ "; // pencil
+        }
+        if (s.contains("desporto") || s.contains("yoga") || s.contains("movimento")) {
+            return "⚽ "; // ball
+        }
+        if (s.contains("preferidos")) {
+            return "🎈 "; // balloon
+        }
+        return "📌 "; // pin
     }
 
     private static List<MediaItem> fetchAndSave(Context context, AllowedChannelData.Entry channel) {
@@ -645,7 +801,7 @@ public final class KidsManager {
                 }
                 // Aliases (VEVO/Topic channels) are always merged, they don't change the parent's choice
                 allowedChannelData.addAliases(channel.channelId, channel.aliases);
-                allowedChannelData.setWordless(channel.channelId, channel.wordless);
+                allowedChannelData.setSeedInfo(channel.channelId, channel.wordless, channel.section);
             }
 
             if (changed) {

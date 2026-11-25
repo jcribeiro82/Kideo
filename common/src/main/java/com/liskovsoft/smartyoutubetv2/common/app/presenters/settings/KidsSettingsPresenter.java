@@ -103,7 +103,7 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
             List<OptionItem> channels = new ArrayList<>();
             for (AllowedChannelData.Entry channel : mAllowedChannelData.getEntries()) {
                 String name = channel.channelName != null ? channel.channelName : channel.channelId;
-                channels.add(UiOptionItem.from(name, channel.channelName != null ? channel.channelId : null,
+                channels.add(UiOptionItem.from(name, channel.section != null ? channel.section : channel.channelId,
                         option -> mAllowedChannelData.setChannelEnabled(channel.channelId, null, option.isSelected()),
                         channel.enabled));
             }

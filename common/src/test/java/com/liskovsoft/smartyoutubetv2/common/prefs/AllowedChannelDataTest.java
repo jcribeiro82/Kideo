@@ -83,5 +83,34 @@ public class AllowedChannelDataTest {
 
         assertTrue(enabled >= 15);
         assertTrue(disabled >= 2);
+
+        // Sections from the '# Header' lines
+        java.util.Set<String> sections = new java.util.LinkedHashSet<>();
+        for (Entry entry : entries) {
+            if (entry.enabled && entry.section != null) {
+                sections.add(entry.section);
+            }
+        }
+        System.out.println("Sections: " + sections);
+        assertTrue(sections.contains("Os preferidos"));
+        assertTrue(sections.contains("Sem diálogos"));
+    }
+
+    @Test
+    public void testSections() {
+        List<Entry> entries = AllowedChannelData.parseText(
+                "# Title\n# Format line\n\n" +
+                "# Canções e cantigas\n" +
+                "UC8FVkqHpH3z7aDMgfE78sNw | A | notes\n" +
+                "# a comment\n# second line\n" +
+                "- UCC6wGz6GgAPuEs8vO_dRwVA | B | 7+\n\n" +
+                "# ===== Added =====\n\n" +
+                "# Sem diálogos (servem em qualquer língua), canais oficiais\n" +
+                "UCdFnXETzOn-BQT_ZtQE1nTw | C | sem diálogos\n");
+
+        assertEquals("Canções e cantigas", entries.get(0).section);
+        assertEquals("Canções e cantigas", entries.get(1).section); // multi-line comment isn't a header
+        assertEquals("Sem diálogos", entries.get(2).section);
+        assertTrue(entries.get(2).wordless);
     }
 }

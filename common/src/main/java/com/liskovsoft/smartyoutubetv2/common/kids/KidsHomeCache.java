@@ -22,6 +22,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
+
+import io.reactivex.schedulers.Schedulers;
 
 /**
  * SmartTubeKids: kids Home rows persisted to disk (filesDir, survives the process being killed and cache cleanups).
@@ -31,6 +34,7 @@ final class KidsHomeCache {
     private static final String FILE_NAME = "kids_home_cache.json";
     private static final int MAX_ITEMS_PER_ROW = 40;
     private static Map<String, Row> sRows;
+    private static boolean sSavePending;
 
     static final class Row {
         final long timeMs;
@@ -54,7 +58,24 @@ final class KidsHomeCache {
     static synchronized void put(Context context, String channelId, List<MediaItem> items) {
         ensureLoaded(context);
         sRows.put(channelId, new Row(System.currentTimeMillis(), items));
-        save(context);
+        scheduleSave(context);
+    }
+
+    /**
+     * Many channels may be saved in a row: write the file once, a few seconds after the last change
+     */
+    private static void scheduleSave(Context context) {
+        if (sSavePending) {
+            return;
+        }
+
+        sSavePending = true;
+        Schedulers.single().scheduleDirect(() -> {
+            synchronized (KidsHomeCache.class) {
+                sSavePending = false;
+                save(context);
+            }
+        }, 3, TimeUnit.SECONDS);
     }
 
     static synchronized void clear(Context context) {

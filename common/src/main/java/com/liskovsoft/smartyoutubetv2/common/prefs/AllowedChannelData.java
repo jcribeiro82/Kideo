@@ -5,6 +5,7 @@ import android.content.Context;
 
 import androidx.annotation.Nullable;
 
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import org.json.JSONArray;
@@ -46,6 +47,10 @@ public class AllowedChannelData {
          * No dialogue (works in any language), e.g. 'sem diálogos' in the notes column
          */
         public boolean wordless;
+        /**
+         * Section from the seed file ('# Section' header above the channel), used for the kids Home rows. May be null.
+         */
+        public String section;
         /**
          * Other channels of the same artist/brand (e.g. VEVO or '- Topic' channels that own the music videos)
          */
@@ -199,15 +204,55 @@ public class AllowedChannelData {
     /**
      * Cosmetic flag from the seed (row label), doesn't change the parent's choice
      */
-    public synchronized void setWordless(String channelId, boolean wordless) {
+    public synchronized void setSeedInfo(String channelId, boolean wordless, String section) {
         Entry entry = channelId != null ? mChannels.get(channelId) : null;
 
-        if (entry == null || entry.wordless == wordless) {
+        if (entry == null || (entry.wordless == wordless && Helpers.equals(entry.section, section))) {
             return;
         }
 
         entry.wordless = wordless;
+        entry.section = section;
         persistState();
+    }
+
+    /**
+     * '# Sem diálogos (servem em qualquer língua), canais oficiais' -> 'Sem diálogos'
+     */
+    @Nullable
+    static String cleanSection(String header) {
+        if (header.contains("====")) {
+            return null;
+        }
+
+        String result = header;
+
+        // Drop explanations in brackets, but keep a single word, e.g. 'Música clássica (concertos)'
+        int open = result.indexOf('(');
+        if (open > 0) {
+            int close = result.indexOf(')', open);
+            String inside = close > open ? result.substring(open + 1, close).trim() : "";
+            result = inside.isEmpty() || inside.contains(" ") || inside.contains(",") ?
+                    result.substring(0, open) : result.substring(0, close + 1);
+        }
+
+        for (String separator : new String[] {":", " - "}) {
+            int idx = result.indexOf(separator);
+            if (idx > 0) {
+                result = result.substring(0, idx);
+            }
+        }
+        result = result.trim();
+
+        if (result.length() > 40 && result.indexOf(',') > 0) {
+            result = result.substring(0, result.indexOf(',')).trim();
+        }
+
+        if (result.startsWith("Confirmados")) {
+            return "Os preferidos";
+        }
+
+        return result.isEmpty() || result.length() > 40 ? null : result;
     }
 
     /**
@@ -301,7 +346,7 @@ public class AllowedChannelData {
         for (Entry entry : parseText(text)) {
             if (addChannelIfNew(entry.channelId, entry.channelName, entry.enabled)) {
                 added++;
-                setWordless(entry.channelId, entry.wordless);
+                setSeedInfo(entry.channelId, entry.wordless, entry.section);
             } else {
                 updateNameIfNeeded(entry.channelId, entry.channelName);
             }
@@ -321,12 +366,33 @@ public class AllowedChannelData {
             return result;
         }
 
-        for (String rawLine : text.split("[\\r\\n]+")) {
+        String section = null;
+        String headerCandidate = null;
+        boolean previousIsComment = false;
+
+        for (String rawLine : text.split("\\r?\\n")) {
             String line = rawLine.trim();
 
-            if (line.isEmpty() || line.startsWith("#")) {
+            if (line.isEmpty()) {
+                previousIsComment = false;
                 continue;
             }
+
+            if (line.startsWith("#")) {
+                // A single-line comment right above the channels is a section header ('# Canções e cantigas')
+                headerCandidate = previousIsComment ? null : line.substring(1).trim();
+                previousIsComment = true;
+                continue;
+            }
+
+            if (headerCandidate != null) {
+                String cleaned = cleanSection(headerCandidate);
+                if (cleaned != null) {
+                    section = cleaned;
+                }
+                headerCandidate = null;
+            }
+            previousIsComment = false;
 
             boolean enabled = true;
 
@@ -366,6 +432,7 @@ public class AllowedChannelData {
                 if (entry == null) {
                     entry = new Entry(matcher.group(1), name, enabled);
                     entry.wordless = wordless;
+                    entry.section = section;
                 } else if (!entry.aliases.contains(matcher.group(1))) {
                     entry.aliases.add(matcher.group(1));
                 }
@@ -479,6 +546,7 @@ public class AllowedChannelData {
                     if (id != null) {
                         Entry entry = new Entry(id, name, enabled);
                         entry.wordless = item.optBoolean("wordless", false);
+                        entry.section = item.has("section") ? item.optString("section", null) : null;
                         JSONArray aliases = item.optJSONArray("aliases");
                         if (aliases != null) {
                             for (int j = 0; j < aliases.length(); j++) {
@@ -515,6 +583,9 @@ public class AllowedChannelData {
                 }
                 if (entry.wordless) {
                     item.put("wordless", true);
+                }
+                if (entry.section != null) {
+                    item.put("section", entry.section);
                 }
                 if (!entry.aliases.isEmpty()) {
                     item.put("aliases", new JSONArray(entry.aliases));
