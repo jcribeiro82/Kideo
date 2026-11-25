@@ -80,6 +80,17 @@ public final class KidsVideoCache {
         // the video cache needs direct URLs; "Arranque rÃ¡pido" uses them for speed (no JS challenge, prefetch)
         boolean enabled = isEnabled(context) || (data.isKidsBuild() && data.isFastStartEnabled());
         UrlFormatsOption.setEnabled(enabled);
+        // The client that gave direct URLs is remembered for ~24 h (tried first after a restart)
+        com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs prefs = com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.instance(context);
+        String winner = prefs.getString("kids_url_client", null);
+        long winnerTime = prefs.getLong("kids_url_client_time", 0);
+        UrlFormatsOption.setSavedWinner(winner != null && System.currentTimeMillis() - winnerTime < 24 * 60 * 60 * 1000L ? winner : null);
+        UrlFormatsOption.setOnWinner(enabled ? name -> {
+            prefs.putString("kids_url_client", name);
+            prefs.putLong("kids_url_client_time", System.currentTimeMillis());
+            KidsPerf.log("player data: %s remembered as the direct-URL client", name);
+            return kotlin.Unit.INSTANCE;
+        } : null);
         // Timing breakdown of the player data request (client requests, PoToken, player JS, n/sig, formats)
         com.liskovsoft.youtubeapi.service.PlayerDataTrace.setListener(data.isKidsBuild() ? message -> {
             KidsPerf.log("player data: %s", message);
