@@ -26,6 +26,7 @@ import java.util.Locale;
 public final class KidsVoice {
     public static final String NAME_SUFFIX = "__nome";
     private static final String DIR = "voice";
+    private static final String[] EXTENSIONS = {".ogg", ".mp3"};
     private final Context mContext;
     private final boolean mEnabled;
     private final boolean mHasName;
@@ -57,17 +58,23 @@ public final class KidsVoice {
 
         if (key != null) {
             File packDir = new File(mContext.getFilesDir(), DIR);
-            File named = new File(packDir, key + NAME_SUFFIX + ".ogg");
-            File generic = new File(packDir, key + ".ogg");
 
-            if (mHasName && named.isFile() && play(named.getAbsolutePath(), null)) {
-                return;
+            for (String ext : EXTENSIONS) { // Ogg Vorbis (smaller) or MP3
+                File named = new File(packDir, key + NAME_SUFFIX + ext);
+                if (mHasName && named.isFile() && play(named.getAbsolutePath(), null)) {
+                    return;
+                }
             }
-            if (generic.isFile() && play(generic.getAbsolutePath(), null)) {
-                return;
+            for (String ext : EXTENSIONS) {
+                File generic = new File(packDir, key + ext);
+                if (generic.isFile() && play(generic.getAbsolutePath(), null)) {
+                    return;
+                }
             }
-            if (play(null, DIR + "/" + key + ".ogg")) {
-                return;
+            for (String ext : EXTENSIONS) {
+                if (play(null, DIR + "/" + key + ext)) {
+                    return;
+                }
             }
         }
 

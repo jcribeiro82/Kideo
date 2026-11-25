@@ -588,7 +588,7 @@ public final class KidsManager {
                 byte[] buffer = new byte[8192];
                 while ((entry = zis.getNextEntry()) != null) {
                     String name = new File(entry.getName()).getName(); // no paths (zip slip)
-                    if (entry.isDirectory() || !name.endsWith(".ogg")) {
+                    if (entry.isDirectory() || !(name.endsWith(".ogg") || name.endsWith(".mp3"))) {
                         continue;
                     }
                     OutputStream os = new FileOutputStream(new File(target, name));
@@ -612,7 +612,7 @@ public final class KidsManager {
         File[] files = new File(download, "voz").listFiles();
         if (files != null) {
             for (File file : files) {
-                if (file.isFile() && file.getName().endsWith(".ogg")) {
+                if (file.isFile() && (file.getName().endsWith(".ogg") || file.getName().endsWith(".mp3"))) {
                     InputStream is = null;
                     try {
                         is = new FileInputStream(file);

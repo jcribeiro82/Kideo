@@ -6,7 +6,8 @@ Every phrase in phrases.txt is synthesised as ONE whole sentence (no concatenati
   <key>.ogg        generic phrase (no names)
   <key>__nome.ogg  same phrase with the child's and/or hero's name inside (only phrases that have a named version)
 
-Requirements: Python 3.8+, `pip install "edge-tts>=7.3"` (6.x fails with HTTP 403), ffmpeg on PATH.
+Requirements: Python 3.8+, `pip install "edge-tts>=7.3"` (6.x fails with HTTP 403).
+Optional: ffmpeg on PATH -> smaller Ogg Vorbis clips; without ffmpeg the clips stay MP3 (the app plays both).
 
 Usage:
   python gen_voice.py --name José --hero SpyD --hero-say Spai-Di   # pack in tools/voice/out/pack (generic + named)
@@ -92,13 +93,17 @@ async def generate(phrases, out_dir, args, named_only=False, generic_only=False)
                 if args.name or "{nome}" not in named:
                     jobs.append((key + NAMED_SUFFIX, text))
             for file_key, text in jobs:
-                ogg = os.path.join(out_dir, file_key + ".ogg")
+                ext = ".ogg" if args.format == "ogg" else ".mp3"
+                ogg = os.path.join(out_dir, file_key + ext)
                 if os.path.exists(ogg) and not args.force:
                     continue
                 mp3 = os.path.join(tmp, file_key + ".mp3")
                 print(f"{file_key}: {text}")
                 await synthesise(text, mp3, args.voice, args.rate, args.pitch)
-                to_ogg(mp3, ogg)
+                if args.format == "ogg":
+                    to_ogg(mp3, ogg)
+                else:
+                    shutil.move(mp3, ogg)
                 count += 1
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -128,11 +133,16 @@ def main():
     parser.add_argument("--zip", action="store_true", help="also write out/voz.zip")
     parser.add_argument("--bundle", action="store_true",
                         help="write the generic phrases into smarttubetv/src/stkids/assets/voice/ (built into the APK)")
+    parser.add_argument("--format", default="auto", choices=["auto", "ogg", "mp3"],
+                        help="ogg (needs ffmpeg) or mp3; auto = ogg if ffmpeg is available")
     parser.add_argument("--force", action="store_true", help="regenerate existing files")
     args = parser.parse_args()
 
-    if shutil.which("ffmpeg") is None:
-        sys.exit("ffmpeg not found on PATH")
+    if args.format == "auto":
+        args.format = "ogg" if shutil.which("ffmpeg") else "mp3"
+    if args.format == "ogg" and shutil.which("ffmpeg") is None:
+        sys.exit("ffmpeg not found on PATH (use --format mp3)")
+    print(f"format: {args.format}")
 
     phrases = read_phrases(args.phrases)
     print(f"{len(phrases)} phrases, voice {args.voice} rate {args.rate} pitch {args.pitch}")
@@ -151,7 +161,7 @@ def main():
         zip_path = os.path.join(os.path.dirname(args.out), "voz.zip")
         with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_STORED) as z:
             for name in sorted(os.listdir(args.out)):
-                if name.endswith(".ogg"):
+                if name.endswith(".ogg") or name.endswith(".mp3"):
                     z.write(os.path.join(args.out, name), name)
         print(f"zip: {zip_path}")
 
