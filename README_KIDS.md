@@ -18,6 +18,9 @@ Foi pensada para equipamentos modestos, como o Alcatel Pixi 3 (10): Android 5.0.
   - **Estrito** (por omissão): só aparecem e só tocam vídeos dos canais permitidos. É **fiável**, porque a comparação é feita pelo ID do canal.
   - **Equilibrado**: os canais permitidos mais as **sugestões** para os pais. Os canais vistos são pontuados por heurísticas pt-PT/pt-BR e pelo idioma das legendas automáticas e da faixa de áudio. Estas heurísticas nunca aprovam um canal sozinhas. Opcionalmente (está desligado por omissão), podem mostrar-se vídeos de outros canais se o idioma parecer permitido; isto é *aproximado*.
   - **Desligado**.
+- **Links para vídeos** (por exemplo `youtube.com/watch?v=…`): tocam se o canal for permitido; senão aparece o herói
+  a encolher os ombros com o botão de voltar. Se nada acontecer em 15 s, aparece também esse ecrã (nunca são
+  ignorados em silêncio). Cada link que chega fica em `kids_perf.log` (`intent: …`, `link: …`).
 - **Onde atua o filtro**:
   - Em todas as listas: Início, Subscrições, Pesquisa, Canal, Sugestões e Histórico.
   - Numa **porta final antes de reproduzir**, que apanha links, intents, a fila e o autoplay.
@@ -105,8 +108,9 @@ Quem usa a app escolhe estes nomes e é responsável pela escolha. O projeto só
 ## Arranque rápido, memória e páginas de canal
 
 - **Arranque rápido** (Definições dos pais → Outros, **ligado** por omissão): os dados do vídeo são pedidos primeiro
-  a clientes que podem dar URLs diretos, por esta ordem: `ANDROID_VR`, `IOS`, `ANDROID`, `MWEB`, `TV_EMBED`,
-  `WEB_EMBED`, `WEB` (5 s cada). O primeiro que der URLs fica escolhido para a sessão. Se nenhum der, usa-se a cadeia
+  a clientes que podem dar URLs diretos, por esta ordem: `ANDROID` (o que funciona no Pixi 3), `ANDROID_VR`, `IOS`,
+  `MWEB`, `TV_EMBED`, `WEB_EMBED`, `WEB` (5 s cada). O primeiro que der URLs fica escolhido e é lembrado durante 24 h
+  (também depois de reiniciar a app). Se nenhum der, usa-se a cadeia
   normal de clientes durante 2 h. Cada tentativa fica em `kids_perf.log` com o motivo (sem resposta, "unplayable: …",
   só SABR, quantos formatos), e o pedido normal fica decomposto em `player data: …` (pedido de cada cliente, PoToken,
   JS do leitor, desafios n/sig, processamento dos formatos).

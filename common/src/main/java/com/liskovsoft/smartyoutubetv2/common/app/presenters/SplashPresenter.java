@@ -276,6 +276,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
                     return true;
                 }
 
+                KidsManager.onLinkVideo(getContext(), videoId); // SmartTubeKids: plays if allowed, else the blocked scene
                 boolean finishOnEnded = IntentExtractor.hasFinishOnEndedFlag(intent);
                 boolean incognito = IntentExtractor.isIncognitoIntent(intent);
                 playbackPresenter.openVideo(videoId, finishOnEnded, timeMs, incognito);
@@ -330,6 +331,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     }
 
     public void applyNewIntent(Intent intent) {
+        KidsManager.logIntent(intent); // SmartTubeKids
         if (intent != null) {
             String oldBridgeName = mBridgePackageName;
             mBridgePackageName = intent.getStringExtra("bridge_package_name");

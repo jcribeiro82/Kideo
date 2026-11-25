@@ -1032,7 +1032,57 @@ public final class KidsManager {
     /**
      * Friendly full-screen message when a video isn't allowed (no technical text)
      */
+    // Links (VIEW intents) to a video: never silently ignored
+    private static final long LINK_WATCH_MS = 15_000;
+    @Nullable
+    private static volatile String sLinkVideoId;
+    private static Context sLinkContext;
+    private static final Runnable sLinkWatch = () -> {
+        String videoId = sLinkVideoId;
+        sLinkVideoId = null;
+        if (videoId != null && sLinkContext != null) {
+            KidsPerf.log("link: nothing started for %s, showing the blocked scene", videoId);
+            showBlockedMessage(sLinkContext);
+        }
+    };
+
+    /**
+     * A link to a video arrived (kids filter on): it plays if its channel is allowed, otherwise the blocked scene shows;
+     * if nothing at all happens within 15 s, the blocked scene shows anyway
+     */
+    public static void onLinkVideo(Context context, String videoId) {
+        if (!KidsData.instance(context).isFilterActive()) {
+            return;
+        }
+        KidsPerf.log("link: open video %s", videoId);
+        sLinkContext = context.getApplicationContext();
+        sLinkVideoId = videoId;
+        Utils.removeCallbacks(sLinkWatch);
+        Utils.postDelayed(sLinkWatch, LINK_WATCH_MS);
+    }
+
+    /**
+     * The link's video started loading, or a kids screen (challenge, break, blocked) took over
+     */
+    public static void onLinkHandled(@Nullable String videoId) {
+        String pending = sLinkVideoId;
+        if (pending != null && (videoId == null || videoId.equals(pending))) {
+            sLinkVideoId = null;
+            Utils.removeCallbacks(sLinkWatch);
+        }
+    }
+
+    /**
+     * Kids logs: every intent that reaches the app (to see if links arrive at all)
+     */
+    public static void logIntent(@Nullable android.content.Intent intent) {
+        if (intent != null && isKidsUiEnabled() && intent.getData() != null) {
+            KidsPerf.log("intent: %s %s", intent.getAction(), intent.getDataString());
+        }
+    }
+
     public static void showBlockedMessage(Context context) {
+        onLinkHandled(null);
         // The hero shrugs and points at a big back button (spoken: the child can't read)
         try {
             android.content.Intent intent = new android.content.Intent(context, KidsTimeActivity.class);

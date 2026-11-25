@@ -86,6 +86,7 @@ public class VideoLoaderController extends BasePlayerController {
 
         item.isShuffled = false;
         KidsPerf.onVideoStart(item.videoId); // SmartTubeKids: timing log
+        KidsManager.onLinkHandled(item.videoId); // SmartTubeKids: a link's video is loading
 
         if (!item.fromQueue && !item.belongsToPlaybackQueue()) {
             mPlaylist.add(item);

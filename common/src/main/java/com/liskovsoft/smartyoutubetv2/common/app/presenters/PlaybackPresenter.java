@@ -117,6 +117,7 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
 
         // SmartTubeKids: screen time, breaks and learning challenge before some videos (starts this video again when done)
         if (KidsScreenTime.intercept(getContext(), false, () -> openVideo(video))) {
+            com.liskovsoft.smartyoutubetv2.common.kids.KidsManager.onLinkHandled(null); // a kids screen took over
             return;
         }
 
