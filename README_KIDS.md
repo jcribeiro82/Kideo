@@ -76,7 +76,25 @@ Quem usa a app escolhe estes nomes e é responsável pela escolha. O projeto só
   - Hora de dormir: desligada por omissão.
   - Ao chegar ao limite aparece "Por hoje chega! Até amanhã 👋" e o vídeo pára. Os pais (PIN) podem dar +15 min, +30 min ou tirar o limite até amanhã.
   - 5 minutos antes do fim aparece o aviso "Mais 5 minutos!".
-- **Pausas para mexer**: depois de 3 vídeos seguidos ou 20 minutos, aparece um ecrã de 60 s com o herói a esticar os braços, saltar e tocar nos pés. A criança não o pode saltar; os pais (PIN) podem.
+- **Pausas para mexer**: depois de 3 vídeos seguidos ou 20 minutos, aparece um ecrã (60 s por omissão) onde o herói faz
+  **um exercício de cada vez**: "Estica os braços para cima!", "Salta!" (três saltos com "um, dois, três"), "Toca com as
+  mãos nos pés!" (visto de lado, para se verem as pernas e as mãos nas botas), "Dá uma volta!", "Bate palmas!" (com som),
+  "Abana os braços!", "Marcha sem sair do lugar!". Cada exercício dura 8–12 s; a frase é dita quando o movimento começa
+  e repetida a meio. À esquerda há um pictograma grande do exercício e à direita um anel que se vai enchendo (sem
+  contador de segundos). A criança não o pode saltar; os pais (PIN) podem.
+- **O herói mostra tudo** (a criança ainda não sabe ler): desenhado em código, corpo inteiro (cerca de 70% da altura
+  do ecrã nas pausas e despedidas, metade nos desafios), com braços e pernas articulados (ombro/cotovelo, anca/joelho),
+  linha do chão e sombra. Os movimentos começam quando a frase começa e o passo seguinte espera pelo fim da frase
+  (`KidsScript`); sem a frase gravada usa a voz do Android ou um tempo estimado.
+  - **Fim do tempo**: o herói acena adeus; à hora de dormir também boceja ("Está na hora de dormir! Boa noite!").
+  - **Vídeo não permitido**: o herói encolhe os ombros e aponta para um botão grande de voltar ("Toca aqui para voltar!").
+  - **Desafios**: ao perguntar, o herói aponta para a imagem ou para as respostas. Se a criança erra, abana a cabeça
+    com simpatia; nas perguntas de contar aponta para cada objeto enquanto a voz conta "um, dois, três…" e repete a
+    pergunta; à 2.ª tentativa aponta para a resposta certa. Ao acertar, salta e festeja. Opção dos pais: "O herói
+    conta primeiro". As respostas são sempre imagens, números ou letras (nunca palavras).
+  - Para ver as poses sem o tablet: `sh tools/hero_snapshots/run.sh` gera `build/hero-snapshots/*.png` (1280x800) com
+    o mesmo código de desenho da app; `KidsHeroRigTest` verifica as poses (mãos acima da cabeça, mãos nos pés, pés
+    fora do chão no salto, figura sempre dentro do ecrã).
 - **Voz do herói**:
   - São frases pt-PT inteiras, pré-geradas por `tools/voice/gen_voice.py` (voz `pt-PT-DuarteNeural`, rate +15%, pitch +35Hz), a partir de `tools/voice/phrases.txt`.
   - As frases com o nome da criança ou do herói são geradas inteiras, por exemplo "Muito bem, Ana!".
@@ -95,7 +113,11 @@ Opção dos pais em **Definições → Vídeos guardados (sem internet)**. **Des
     existir), sempre escolhidas da mesma maneira, para que ver outra vez peça os mesmos bytes.
   - Chave na cache = ID do vídeo + itag (os URLs do YouTube expiram). Um vídeo DASH fica "completo" quando as duas
     faixas estão inteiras; os detalhes dos formatos ficam guardados para o abrir depois sem pedido ao YouTube.
-  - Respostas só em SABR (sem URLs) não se conseguem guardar; fica registado em KidsPerf.
+  - Respostas só em SABR (sem URLs) não se conseguem guardar. Por isso, com a opção ligada, os dados do vídeo são
+    pedidos primeiro ao cliente `ANDROID_VR` (URLs diretos, sem PoToken nem desafio JavaScript); se falhar, ou se o
+    vídeo der erro ao tocar, usa-se a cadeia normal de clientes. Esta opção está no submódulo `MediaServiceCore`
+    (ramo local `kids`, `UrlFormatsOption`, desligada por omissão) e só a versão Kids a liga.
+  - KidsPerf regista o cliente usado, se vieram URLs e o tempo do pedido (`player data from ANDROID_VR`).
   - `adb logcat -s KidsPerf` (ou `kids_perf.log`) mostra os formatos oferecidos (`offered`), o caminho escolhido e
     se a cache foi ligada (`cache attached` / `not cached`).
 - Espaço: 0,5 / 1 / 1,5 (omissão) / 2 / 3 / 4 GB, em `files/kids_video_cache` (não é apagado ao sair).
@@ -118,9 +140,12 @@ Cumprir esses termos é responsabilidade de quem usa a app; por isso a opção v
 Opções dos pais (com PIN) em **Definições → Diversão e favoritos**:
 
 - **Animações divertidas** (ligado por omissão) liga ou desliga tudo isto:
-  - **Balões enquanto espera**: quando aparece o herói a carregar (Início) ou o vídeo está a carregar, sobem balões
-    coloridos sobre o fundo. Um toque rebenta o balão (aumenta e desaparece) e aparece outro. Há um contador
-    "balões: N". Os toques fora dos balões passam para o ecrã de baixo: nunca bloqueia nem atrasa nada.
+  - **Balões enquanto espera**: quando aparece o herói a carregar (Início) ou o vídeo está a carregar, o herói passa
+    para o canto inferior esquerdo, pendurado numa teia que vem do canto superior esquerdo, e sobem balões coloridos no
+    resto do ecrã. Um toque rebenta o balão (aumenta e desaparece), o herói dá um pulinho e aparece outro balão.
+    Há um contador "balões: N". No Início, os toques fora dos balões passam para o ecrã de baixo. No leitor, a camada
+    dos balões fica com todos os toques (não aparecem os controlos do leitor), exceto no canto do botão de voltar;
+    deslizar para baixo continua a fechar o leitor. Com as animações desligadas, o herói fica ao centro como antes.
   - **Ferramentas** ao tocar num vídeo (até 600 ms, ao mesmo tempo que o pedido do vídeo): ao acaso, um martelo
     bate no cartão, uma chave abre um cadeado no cartão, ou o herói (mais de 1/3 da altura do ecrã) lança uma teia
     que puxa o cartão.
@@ -214,6 +239,19 @@ O que pode ajudar:
 - Itens sem ID nem nome de canal (por exemplo, algumas playlists) são escondidos no modo Estrito.
 - A compilação `-PkidsSingleTask` e o modo bloqueado não foram testados num aparelho.
 - O PIN só é pedido nas definições e no menu "Permitir canal". Sem PIN definido, as definições ficam abertas até o primeiro acesso ao ecrã dos pais criar um.
+
+## Tipos de letra
+
+A versão Kids traz dois tipos de letra (só no flavor `stkids`, em `smarttubetv/src/stkids/assets/fonts/`):
+
+- **Fredoka** (SemiBold e Bold), © The Fredoka Project Authors, licença **SIL Open Font License 1.1**
+  (`tools/fonts/OFL-Fredoka.txt`): títulos das linhas, cartões, menu lateral, saudação, botões, números e letras dos
+  desafios, ecrãs de pausa e de despedida, definições.
+- **Luckiest Guy**, © Astigmatic, licença **Apache 2.0** (`tools/fonts/LICENSE-LuckiestGuy.txt`): só a saudação grande
+  e as palavras de festejo.
+
+Vêm do repositório oficial `google/fonts` e são reduzidos a Latin + Latin-1 + Latin Extended-A (todos os acentos pt-PT)
+por `tools/fonts/make_fonts.py` (`pip install fonttools`), ~120 KB no total. As licenças vão também dentro da app.
 
 ## Licença e créditos
 
