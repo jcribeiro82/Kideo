@@ -174,6 +174,7 @@ public final class KidsManager {
         if (!data.isInitialized()) {
             applyFirstRunDefaults(context);
             data.setInitialized();
+            KidsSetup.markPending(context); // new install: country/language and names on the first Home
         }
         data.migrateToTimeBasedLimits(); // once: breaks and challenges by playback time
 
@@ -250,7 +251,8 @@ public final class KidsManager {
         InputStream languageIs = null;
         try { // language guess words, variant markers, section keywords: built-in + the pack's language.json
             languageIs = context.getResources().openRawResource(R.raw.kids_language);
-            KidsLanguageDetector.load(Helpers.toString(languageIs), country != null ? country.readText(country.manifest.language) : null);
+            KidsLanguageDetector.load(Helpers.toString(languageIs), country != null ? country.readText(country.manifest.language) : null,
+                    country != null ? country.manifest.locale : null);
         } catch (Exception e) {
             Log.e(TAG, "Language data: %s", e.getMessage());
         } finally {
@@ -972,6 +974,9 @@ public final class KidsManager {
         Utils.post(() -> {
             // The hero greets with a few sentences and movements (KidsChatter); "Só o essencial": the short hello
             android.app.Activity home = KidsFun.getHomeActivity();
+            if (home != null && KidsSetup.showIfPending(home)) {
+                return; // first run: the parent picks the language and names first
+            }
             if (home != null && com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsChatter.greet(home)) {
                 KidsFun.onHomeReady(context, false); // calm time only, no extra wave
                 return;

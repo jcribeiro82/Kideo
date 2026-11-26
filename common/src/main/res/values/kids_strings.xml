@@ -220,4 +220,5 @@
     <string name="kids_name_voice_note">Uses Microsoft\'s online voice service (unofficial, may stop working)</string>
     <string name="kids_hero_default">Hero</string>
     <string name="kids_quiz_videos_today">Videos today: %1$d</string>
+    <string name="kids_setup_country">Country and language</string>
 </resources>

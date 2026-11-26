@@ -52,8 +52,10 @@ public class KidsLanguageDataTest {
         assertEquals(0, KidsLanguageDetector.variantScore("autocarro")); // the pt markers are replaced
         assertEquals("learn", KidsLanguageDetector.sectionType("Phonics & ABC"));
         // the flat language.json form ({"positive": [...], "negative": [...]}) works too
-        KidsLanguageDetector.load(builtin(), "{\"positive\":[\"nappy\"],\"negative\":[\"diaper\"]}");
+        KidsLanguageDetector.load(builtin(), "{\"positive\":[\"nappy\"],\"negative\":[\"diaper\"]}", "en-GB");
         assertTrue(KidsLanguageDetector.variantScore("nappy time") > 0);
+        assertEquals("en-GB", KidsLanguageDetector.getVariantLocale());
+        assertEquals(0, KidsLanguageDetector.variantScore("autocarro"));
     }
 
     @Test

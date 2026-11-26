@@ -46,9 +46,24 @@ public final class KidsLanguageDetector {
      * "sections"/"stopWords" are added)
      */
     public static synchronized void load(String builtinJson, @Nullable String packJson) {
+        load(builtinJson, packJson, null);
+    }
+
+    /**
+     * @param packLocale the country pack's locale (its variant when language.json doesn't say)
+     */
+    public static synchronized void load(String builtinJson, @Nullable String packJson, @Nullable String packLocale) {
         STOP_WORDS.clear();
         SECTIONS.clear();
         apply(builtinJson, true);
+        if (packLocale != null) {
+            sLocale = packLocale;
+            sOther = "";
+            POSITIVE.clear();
+            NEGATIVE.clear();
+            POSITIVE_PATTERNS.clear();
+            NEGATIVE_PATTERNS.clear();
+        }
         if (packJson != null) {
             apply(packJson, false);
         }

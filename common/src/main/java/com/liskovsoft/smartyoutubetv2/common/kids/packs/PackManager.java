@@ -48,7 +48,7 @@ public final class PackManager {
         public final PackManifest manifest;
         public final File dir;
 
-        Pack(PackManifest manifest, File dir) {
+        public Pack(PackManifest manifest, File dir) {
             this.manifest = manifest;
             this.dir = dir;
         }
