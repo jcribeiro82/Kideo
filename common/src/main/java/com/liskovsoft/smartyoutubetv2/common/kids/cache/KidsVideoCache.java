@@ -59,6 +59,8 @@ public final class KidsVideoCache {
     private static volatile String sLocalManifestVideoId;
     @Nullable
     private static String sStatsVideoId;
+    @Nullable
+    private static volatile String sLastMissReason;
 
     private KidsVideoCache() {
     }
@@ -130,7 +132,7 @@ public final class KidsVideoCache {
         sLocalManifestVideoId = null;
         if (isEnabled(context)) {
             KidsPerf.setVideoSource("network");
-            KidsPerf.log("video cache: MISS %s (network)", videoId);
+            KidsPerf.log("video cache: MISS %s (network: %s)", videoId, sLastMissReason != null ? sLastMissReason : "?");
             KidsDashCache.logOffered(videoId, formatInfo);
         }
     }
@@ -183,15 +185,36 @@ public final class KidsVideoCache {
      * @return true if the playback started from the cache
      */
     public static boolean tryPlayFromCache(Context context, @Nullable PlaybackView player, @Nullable Video video) {
-        if (player == null || video == null || video.videoId == null || !isFullyCached(context, video.videoId)) {
-            return false;
-        }
-
-        if (!KidsContentFilter.allowPlayback(video, null)) { // the same gate as for network videos
+        sLastMissReason = null;
+        if (player == null || video == null || video.videoId == null || !isEnabled(context)) {
             return false;
         }
 
         KidsVideoStats.Stat stat = KidsVideoStats.peek(context, video.videoId);
+        String reason = KidsVideoStats.cacheMissReason(stat, (videoId, itag) -> checkFullyCached(context, videoId, itag));
+        if (reason != null) {
+            sLastMissReason = reason;
+            return false;
+        }
+
+        // The same gate as for network videos. Links, autoplay and the test hook don't carry the channel:
+        // the channel saved when this video was allowed and cached is used then.
+        if (!KidsContentFilter.allowPlayback(video, null)) {
+            Video saved = new Video();
+            saved.videoId = video.videoId;
+            saved.channelId = stat.channelId;
+            saved.author = stat.author;
+            saved.title = stat.title;
+            if (stat.channelId == null || !KidsContentFilter.allowPlayback(saved, null)) {
+                sLastMissReason = "blocked by the filter (channel " + stat.channelId + ")";
+                return false;
+            }
+            video.channelId = stat.channelId;
+            if (video.author == null) {
+                video.author = stat.author;
+            }
+        }
+
         setCurrentVideo(video.videoId);
         sCurrentItag = stat.itag;
         sCurrentAudioItag = stat.audioItag;
@@ -255,6 +278,25 @@ public final class KidsVideoCache {
      */
     public static DataSource.Factory wrap(Context context, DataSource.Factory upstream) {
         return new CacheDataSourceFactory(getCache(context), upstream, CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR);
+    }
+
+    /**
+     * Start of the app: how many videos the stats say are complete, and how many the cache really has
+     */
+    public static void logState(Context context) {
+        if (!isEnabled(context)) {
+            return;
+        }
+        int flagged = 0;
+        int verified = 0;
+        for (KidsVideoStats.Stat stat : KidsVideoStats.getFullyCached(context)) {
+            flagged++;
+            if (KidsVideoStats.cacheMissReason(stat, (videoId, itag) -> checkFullyCached(context, videoId, itag)) == null) {
+                verified++;
+            }
+        }
+        KidsPerf.log("video cache: %d fully cached videos (%d verified in the cache, %d MB used)", flagged, verified,
+                getUsedBytes(context) / (1024 * 1024));
     }
 
     public static boolean isFullyCached(Context context, String videoId) {

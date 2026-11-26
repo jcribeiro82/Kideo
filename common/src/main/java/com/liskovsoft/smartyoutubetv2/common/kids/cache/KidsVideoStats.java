@@ -273,6 +273,65 @@ public final class KidsVideoStats {
         }
     }
 
+    /**
+     * One entry of kids_video_stats.json (all versions: missing fields get their defaults)
+     */
+    static Stat fromJson(JSONObject json) throws org.json.JSONException {
+        Stat stat = new Stat(json.getString("v"));
+        stat.plays = json.optInt("p");
+        stat.completed = json.optInt("c");
+        stat.lastPlayedMs = json.optLong("l");
+        stat.itag = json.has("i") ? json.optString("i", null) : null;
+        stat.audioItag = json.has("ai") ? json.optString("ai", null) : null;
+        stat.formats = json.has("fm") ? json.optString("fm", null) : null;
+        stat.bytes = json.optLong("b");
+        stat.fullyCached = json.optBoolean("f");
+        stat.title = json.has("t") ? json.optString("t", null) : null;
+        stat.author = json.has("a") ? json.optString("a", null) : null;
+        stat.channelId = json.has("ch") ? json.optString("ch", null) : null;
+        stat.thumbUrl = json.has("th") ? json.optString("th", null) : null;
+        stat.durationMs = json.optLong("d");
+        stat.errors = json.optInt("e");
+        stat.lastErrorMs = json.optLong("el");
+        stat.lastErrorReason = json.has("er") ? json.optString("er", null) : null;
+        stat.hadErrors = json.optBoolean("he", stat.errors > 0);
+        stat.permanent = json.optBoolean("pp", false);
+        return stat;
+    }
+
+    /**
+     * Bytes of a complete file in the cache (0 = not complete or missing)
+     */
+    public interface CacheLength {
+        long fullLength(String videoId, String itag);
+    }
+
+    /**
+     * Why a video can't start from the cache, or null if it can (HIT)
+     */
+    @Nullable
+    public static String cacheMissReason(@Nullable Stat stat, CacheLength cache) {
+        if (stat == null) {
+            return "not in stats";
+        }
+        if (stat.itag == null) {
+            return "no itag saved";
+        }
+        if (!stat.fullyCached) {
+            return "not fully cached";
+        }
+        if (cache.fullLength(stat.videoId, stat.itag) <= 0) {
+            return "file missing or incomplete (key " + stat.videoId + "_" + stat.itag + ")";
+        }
+        if (stat.audioItag != null && cache.fullLength(stat.videoId, stat.audioItag) <= 0) {
+            return "audio file missing or incomplete (key " + stat.videoId + "_" + stat.audioItag + ")";
+        }
+        if (stat.audioItag != null && stat.formats == null) {
+            return "DASH formats not saved";
+        }
+        return null;
+    }
+
     private static void ensureLoaded(Context context) {
         if (sStats != null) {
             return;
@@ -290,26 +349,7 @@ public final class KidsVideoStats {
             is = new FileInputStream(file);
             JSONArray array = new JSONArray(Helpers.toString(is));
             for (int i = 0; i < array.length(); i++) {
-                JSONObject json = array.getJSONObject(i);
-                Stat stat = new Stat(json.getString("v"));
-                stat.plays = json.optInt("p");
-                stat.completed = json.optInt("c");
-                stat.lastPlayedMs = json.optLong("l");
-                stat.itag = json.has("i") ? json.optString("i", null) : null;
-                stat.audioItag = json.has("ai") ? json.optString("ai", null) : null;
-                stat.formats = json.has("fm") ? json.optString("fm", null) : null;
-                stat.bytes = json.optLong("b");
-                stat.fullyCached = json.optBoolean("f");
-                stat.title = json.has("t") ? json.optString("t", null) : null;
-                stat.author = json.has("a") ? json.optString("a", null) : null;
-                stat.channelId = json.has("ch") ? json.optString("ch", null) : null;
-                stat.thumbUrl = json.has("th") ? json.optString("th", null) : null;
-                stat.durationMs = json.optLong("d");
-                stat.errors = json.optInt("e");
-                stat.lastErrorMs = json.optLong("el");
-                stat.lastErrorReason = json.has("er") ? json.optString("er", null) : null;
-                stat.hadErrors = json.optBoolean("he", stat.errors > 0);
-                stat.permanent = json.optBoolean("pp", false);
+                Stat stat = fromJson(array.getJSONObject(i));
                 sStats.put(stat.videoId, stat);
             }
         } catch (Exception e) {
