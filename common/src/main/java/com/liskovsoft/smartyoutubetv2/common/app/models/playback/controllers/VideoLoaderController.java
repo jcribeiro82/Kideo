@@ -167,6 +167,45 @@ public class VideoLoaderController extends BasePlayerController {
         return null;
     }
 
+    // SmartTubeKids: a start from the cache must show a picture: no video track (with a size) in 5 s -> network
+    private Video mKidsCachedVideo;
+    private boolean mKidsCachedVideoTrack;
+    private final Runnable mKidsCachedNoVideo = () -> {
+        Video video = mKidsCachedVideo;
+        if (video == null || mKidsCachedVideoTrack || getPlayer() == null || getVideo() != video) {
+            return;
+        }
+        KidsPerf.log("video cache: cached start of %s shows no video track in 5 s, falling back to the network", video.videoId);
+        KidsVideoCache.skipCacheStart(video.videoId);
+        mKidsCachedVideo = null;
+        loadFormatInfo(video);
+    };
+
+    private void kidsWatchCachedVideo(Video video) {
+        Utils.removeCallbacks(mKidsCachedNoVideo);
+        mKidsCachedVideo = KidsVideoCache.takeCacheStart() != null ? video : null;
+        mKidsCachedVideoTrack = false;
+        if (mKidsCachedVideo != null) {
+            Utils.postDelayed(mKidsCachedNoVideo, 5_000);
+        }
+    }
+
+    /**
+     * Track log for every start (compare cache and network starts); a cached start with a video track is fine
+     */
+    @Override
+    public void onTrackChanged(com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem track) {
+        if (track == null || !KidsManager.isKidsUiEnabled()) {
+            return;
+        }
+        KidsPerf.log("track %s: type %d, %s, %dx%d (%s)", getVideo() != null ? getVideo().videoId : "?", track.getType(),
+                track.getFormatId(), track.getWidth(), track.getHeight(), mKidsCachedVideo != null ? "cache" : "network");
+        if (track.getType() == com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem.TYPE_VIDEO) {
+            mKidsCachedVideoTrack = true;
+            Utils.removeCallbacks(mKidsCachedNoVideo);
+        }
+    }
+
     // SmartTubeKids: per-video error penalty (rows push failing videos back, 3+ errors hide them, no prefetch)
     private Video mKidsWatchedVideo;
     private boolean mKidsErrorRecorded; // one error per load attempt (the error fixer may retry several times)
@@ -408,6 +447,7 @@ public class VideoLoaderController extends BasePlayerController {
 
         // SmartTubeKids: fully cached video - start from the cache right away (no player request)
         if (KidsVideoCache.tryPlayFromCache(getContext(), getPlayer(), video)) {
+            kidsWatchCachedVideo(video);
             return;
         }
 

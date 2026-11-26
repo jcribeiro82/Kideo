@@ -61,6 +61,26 @@ public final class KidsVideoCache {
     private static String sStatsVideoId;
     @Nullable
     private static volatile String sLastMissReason;
+    @Nullable
+    private static volatile String sCacheStartVideoId; // the current video started from the cache
+    private static final java.util.Set<String> sNoCacheStart = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+
+    /**
+     * @return the video that started from the cache (and forgets it), or null
+     */
+    @Nullable
+    public static String takeCacheStart() {
+        String videoId = sCacheStartVideoId;
+        sCacheStartVideoId = null;
+        return videoId;
+    }
+
+    /**
+     * A cached start showed no picture: the next start of this video goes to the network (this app session)
+     */
+    public static void skipCacheStart(String videoId) {
+        sNoCacheStart.add(videoId);
+    }
 
     private KidsVideoCache() {
     }
@@ -210,6 +230,11 @@ public final class KidsVideoCache {
             return false;
         }
 
+        if (sNoCacheStart.contains(video.videoId)) {
+            sLastMissReason = "cached start showed no picture before";
+            return false;
+        }
+
         KidsVideoStats.Stat stat = KidsVideoStats.peek(context, video.videoId);
         String reason = KidsVideoStats.cacheMissReason(stat, (videoId, itag) -> checkFullyCached(context, videoId, itag));
         if (reason != null) {
@@ -259,6 +284,8 @@ public final class KidsVideoCache {
                     stat.audioItag, stat.bytes / 1024);
             player.openDash(mpd);
             player.showProgressBar(false);
+            player.showBackground(null); // show the video surface (opening hid it), like the network path does
+            sCacheStartVideoId = video.videoId;
             return true;
         }
 
@@ -266,6 +293,10 @@ public final class KidsVideoCache {
         KidsPerf.log("video cache: HIT %s (start from cache, %d KB)", video.videoId, stat.bytes / 1024);
         player.openUrlList(java.util.Collections.singletonList(OFFLINE_URL + stat.itag));
         player.showProgressBar(false);
+        // Opening a media source hides the video surface (to mask the previous video's last frame); the network path
+        // shows it again after the player data. Without this the cached video played with sound and a black picture.
+        player.showBackground(null);
+        sCacheStartVideoId = video.videoId;
         return true;
     }
 
