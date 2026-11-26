@@ -258,3 +258,5 @@ c_gosto_brincar | Gosto muito de brincar contigo! | Gosto muito de brincar conti
 c_super | Tu és super! | Tu és super {nome}!
 c_autocolante | Ganhaste um autocolante! Vai ver o teu álbum!
 c_album_bonito | O teu álbum está a ficar tão bonito!
+# The parent PIN prompt closed by itself (a child opened it)
+parents_only | Isso é para os crescidos!

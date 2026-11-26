@@ -268,3 +268,5 @@ c_gosto_brincar | I love playing with you! | I love playing with you {nome}!
 c_super | You're super! | You're super {nome}!
 c_autocolante | You won a sticker! Go and look at your album!
 c_album_bonito | Your album is looking so lovely!
+# The parent PIN prompt closed by itself (a child opened it)
+parents_only | That's for grown-ups!

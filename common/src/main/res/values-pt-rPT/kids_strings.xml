@@ -221,4 +221,6 @@
     <string name="kids_hero_default">Herói</string>
     <string name="kids_quiz_videos_today">Vídeos hoje: %1$d</string>
     <string name="kids_setup_country">País e língua</string>
+    <string name="kids_parent_closing">A fechar o modo pais…</string>
+    <string name="kids_parent_timeout">Fechar o modo pais após</string>
 </resources>

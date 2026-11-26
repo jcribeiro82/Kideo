@@ -87,6 +87,7 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
         appendMiscCategory(settingsPresenter);
         appendLockCategory(settingsPresenter);
         appendPacksAndConfig(settingsPresenter);
+        appendParentTimeout(settingsPresenter);
 
         settingsPresenter.showDialog(withFlag(getContext().getString(R.string.kids_settings_title)), () -> {
             if (mRestartApp) {
@@ -735,6 +736,18 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
     /**
      * Packs (hero, country) and the configuration export/import
      */
+    private void appendParentTimeout(AppDialogPresenter settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
+        int current = com.liskovsoft.smartyoutubetv2.common.kids.KidsParentSession.getTimeoutSec(getContext());
+        for (int seconds : com.liskovsoft.smartyoutubetv2.common.kids.KidsParentSession.TIMEOUTS_SEC) {
+            String title = seconds < 60 ? seconds + " s" : seconds / 60 + " min";
+            options.add(UiOptionItem.from(title,
+                    option -> com.liskovsoft.smartyoutubetv2.common.kids.KidsParentSession.setTimeoutSec(getContext(), seconds),
+                    current == seconds));
+        }
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.kids_parent_timeout), options);
+    }
+
     private void appendPacksAndConfig(AppDialogPresenter settingsPresenter) {
         settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_packs), option -> {
             settingsPresenter.closeDialog();

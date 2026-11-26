@@ -787,6 +787,9 @@ public final class KidsManager {
      * Parent entry when the Settings section is hidden (long-press on the logo): PIN, then the settings list.
      */
     public static void openParentSettings(Context context) {
+        if (KidsParentSession.isCoolingDown()) {
+            return; // after 3 wrong PINs: nothing for a while (no hint)
+        }
         checkParentPin(context, () -> {
             AppDialogPresenter dialog = AppDialogPresenter.instance(context);
 
@@ -1021,11 +1024,11 @@ public final class KidsManager {
         GeneralData generalData = GeneralData.instance(context);
         String password = generalData.getSettingsPassword();
 
+        // The prompt closes by itself (15 s without input, 3 wrong PINs) and starts the parent session (KidsParentSession)
         if (password == null) {
-            SimpleEditDialog.showPassword(
+            KidsParentSession.askPin(
                     context,
                     KidsStrings.get(context, R.string.kids_create_pin),
-                    null,
                     newValue -> {
                         if (newValue == null || newValue.trim().length() < 4) {
                             return false;
@@ -1035,10 +1038,9 @@ public final class KidsManager {
                         return true;
                     });
         } else {
-            SimpleEditDialog.showPassword(
+            KidsParentSession.askPin(
                     context,
                     KidsStrings.get(context, R.string.kids_enter_pin),
-                    null,
                     newValue -> {
                         if (Utils.passwordMatch(password, newValue)) {
                             onSuccess.run();

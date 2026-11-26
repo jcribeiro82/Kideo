@@ -227,11 +227,32 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mGlobalDate.showDate(true);
 
         if (KidsManager.isKidsUiEnabled()) { // SmartTubeKids: hidden parent entry (long-press on the logo/title)
+            // Touch: a 3-second hold (a quick long-press does nothing); remote/keyboard: the normal long-press
+            final Runnable holdDone = () -> KidsManager.openParentSettings(getContext());
+            final boolean[] touched = {false};
+            View.OnTouchListener hold = (v, event) -> {
+                switch (event.getActionMasked()) {
+                    case android.view.MotionEvent.ACTION_DOWN:
+                        touched[0] = true;
+                        v.removeCallbacks(holdDone);
+                        v.postDelayed(holdDone, 3_000);
+                        break;
+                    case android.view.MotionEvent.ACTION_UP:
+                    case android.view.MotionEvent.ACTION_CANCEL:
+                        v.removeCallbacks(holdDone);
+                        break;
+                }
+                return false;
+            };
             View.OnLongClickListener openParentSettings = v -> {
-                KidsManager.openParentSettings(getContext());
+                if (!touched[0]) {
+                    KidsManager.openParentSettings(getContext());
+                }
+                touched[0] = false;
                 return true;
             };
             setOnLongClickListener(openParentSettings);
+            setOnTouchListener(hold);
 
             // Persistent greeting at the top of the Home ('Boa tarde, José!')
             mKidsGreeting = new TextView(getContext());
@@ -261,6 +282,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
                 View view = findViewById(id);
                 if (view != null) {
                     view.setOnLongClickListener(openParentSettings);
+                    view.setOnTouchListener(hold);
                 }
             }
         }

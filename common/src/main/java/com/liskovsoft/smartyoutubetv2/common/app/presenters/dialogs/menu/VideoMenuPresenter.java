@@ -190,7 +190,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
 
         for (Long menuItem : MainUIData.instance(getContext()).getMenuItemsOrdered()) {
             MenuAction menuAction = mMenuMapping.get(menuItem);
-            if (menuAction != null) {
+            if (menuAction != null && !KidsManager.isKidsUiEnabled()) { // kids: only the child-safe items below
                 menuAction.run();
             }
         }
@@ -214,7 +214,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
 
         for (Long menuItem : MainUIData.instance(getContext()).getMenuItemsOrdered()) {
             MenuAction menuAction = mMenuMapping.get(menuItem);
-            if (menuAction != null && !menuAction.isAuth()) {
+            if (menuAction != null && !menuAction.isAuth() && !KidsManager.isKidsUiEnabled()) { // kids: child-safe items only
                 menuAction.run();
             }
         }

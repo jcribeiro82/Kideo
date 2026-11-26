@@ -16,6 +16,13 @@ public class SimpleEditDialog {
         boolean onChange(String newValue);
     }
 
+    /**
+     * Called once the dialog is on screen (SmartTubeKids: PIN prompt timers)
+     */
+    public interface OnShown {
+        void onShown(AlertDialog dialog, EditText field);
+    }
+
     public static void show(Context context, String dialogTitle, String defaultValue, OnChange onChange) {
         show(context, dialogTitle, dialogTitle, defaultValue, onChange, null);
     }
@@ -36,7 +43,15 @@ public class SimpleEditDialog {
         show(context, dialogTitle, dialogTitle, defaultValue, onChange, onDismiss, true);
     }
 
+    public static void showPassword(Context context, String dialogTitle, String defaultValue, OnChange onChange, Runnable onDismiss, OnShown onShown) {
+        show(context, dialogTitle, dialogTitle, defaultValue, onChange, onDismiss, true, onShown);
+    }
+
     private static void show(Context context, String dialogTitle, String dialogHint, String defaultValue, OnChange onChange, Runnable onDismiss, boolean isPassword) {
+        show(context, dialogTitle, dialogHint, defaultValue, onChange, onDismiss, isPassword, null);
+    }
+
+    private static void show(Context context, String dialogTitle, String dialogHint, String defaultValue, OnChange onChange, Runnable onDismiss, boolean isPassword, OnShown onShown) {
         AlertDialog.Builder builder = new AlertDialog.Builder(context, R.style.AppDialog);
         LayoutInflater inflater = LayoutInflater.from(context);
         View contentView = inflater.inflate(R.layout.simple_edit_dialog, null);
@@ -103,10 +118,16 @@ public class SimpleEditDialog {
 
             if (dismiss) {
                 configDialog.dismiss();
+            } else if (isPassword && onShown != null) { // SmartTubeKids PIN prompt
+                editField.setText(""); // wrong: try again
             }
         });
 
         configDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener((view) -> configDialog.dismiss());
+
+        if (onShown != null) {
+            onShown.onShown(configDialog, editField);
+        }
 
         //editField.setNextFocusDownId(configDialog.getButton(AlertDialog.BUTTON_POSITIVE).getId()); // OK button
     }

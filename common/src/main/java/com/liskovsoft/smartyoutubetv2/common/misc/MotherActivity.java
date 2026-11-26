@@ -227,6 +227,24 @@ public class MotherActivity extends FragmentActivity {
     }
 
     @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        com.liskovsoft.smartyoutubetv2.common.kids.KidsParentSession.onInteraction(); // SmartTubeKids: menus/parent timeout
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        com.liskovsoft.smartyoutubetv2.common.kids.KidsParentSession.onActivityStarted(); // SmartTubeKids: app in front
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        com.liskovsoft.smartyoutubetv2.common.kids.KidsParentSession.onActivityStopped(); // SmartTubeKids: background ends parent mode
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
 

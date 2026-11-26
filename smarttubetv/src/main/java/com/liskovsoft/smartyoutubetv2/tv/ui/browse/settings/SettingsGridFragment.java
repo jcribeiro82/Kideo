@@ -132,6 +132,17 @@ public class SettingsGridFragment extends GridFragment implements SettingsSectio
 
                 if (password == null) {
                     ((SettingsItem) item).onClick.run();
+                } else if (com.liskovsoft.smartyoutubetv2.common.kids.KidsManager.isKidsUiEnabled()) { // auto-closing PIN prompt
+                    com.liskovsoft.smartyoutubetv2.common.kids.KidsParentSession.askPin(
+                            getContext(),
+                            getContext().getString(R.string.enter_settings_password),
+                            newValue -> {
+                                if (Utils.passwordMatch(password, newValue)) {
+                                    ((SettingsItem) item).onClick.run();
+                                    return true;
+                                }
+                                return false;
+                            });
                 } else {
                     SimpleEditDialog.showPassword(
                             getContext(),

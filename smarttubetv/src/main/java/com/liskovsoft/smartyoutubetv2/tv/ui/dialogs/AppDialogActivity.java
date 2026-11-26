@@ -43,6 +43,18 @@ public class AppDialogActivity extends MotherActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        com.liskovsoft.smartyoutubetv2.common.kids.KidsParentSession.onPanelResumed(this); // kids: closes after 15 s idle
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        com.liskovsoft.smartyoutubetv2.common.kids.KidsParentSession.onPanelPaused(this);
+    }
+
+    @Override
     protected void initTheme() {
         int settingsThemeResId = MainUIData.instance(this).getColorScheme().settingsThemeResId;
         if (settingsThemeResId > 0) {
@@ -62,6 +74,7 @@ public class AppDialogActivity extends MotherActivity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        com.liskovsoft.smartyoutubetv2.common.kids.KidsParentSession.onInteraction();
         //if (KeyHelpers.isConfirmKey(event.getKeyCode()) && !event.isLongPress()) {
         //    return true;
         //}

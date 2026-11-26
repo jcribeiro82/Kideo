@@ -221,4 +221,6 @@
     <string name="kids_hero_default">Hero</string>
     <string name="kids_quiz_videos_today">Videos today: %1$d</string>
     <string name="kids_setup_country">Country and language</string>
+    <string name="kids_parent_closing">Closing parent mode…</string>
+    <string name="kids_parent_timeout">Close parent mode after</string>
 </resources>
