@@ -65,7 +65,11 @@ Quem usa a app escolhe estes nomes e é responsável pela escolha. O projeto só
 
 - **Início por secções**:
   - Há uma linha por secção da lista de canais: os cabeçalhos `# Secção` do ficheiro (canções, contos, ciência…), com um emoji.
-  - Cada linha mistura os vídeos mais recentes dos canais da secção, alternando entre canais para nenhum dominar.
+  - Cada linha junta os vídeos dos canais da secção (alternando entre canais para nenhum dominar) e ordena-os assim:
+    primeiro os 3 que a criança mais vê nessa secção (vezes vistas, vídeos vistos até ao fim; os Favoritos contam
+    muito), depois até 3 novos (dos últimos 7 dias) e depois o resto baralhado uma vez por dia (igual durante o dia,
+    diferente no dia seguinte), sem dois vídeos seguidos do mesmo canal sempre que possível. Máximo 40 por linha.
+    Destaques e Favoritos mantêm a sua ordem.
   - A ordem é "⭐ Destaques" primeiro e os concertos no fim.
   - Os vídeos guardados no disco aparecem logo. Os canais desatualizados (mais de 3 h) e os que ainda não estão guardados são pedidos em segundo plano, aos poucos.
   - `adb logcat -s KidsPerf` mostra os tempos: arranque até à primeira linha, tempo de cada canal, toque até começar o vídeo e tamanho da cache de miniaturas.
@@ -73,13 +77,21 @@ Quem usa a app escolhe estes nomes e é responsável pela escolha. O projeto só
   - É uma pergunta rápida: contar objetos, contar dedos (a mão do herói), dominó, números, "onde há mais?", letras, cores ou formas.
   - Tem 3 botões grandes, ajuda à 2.ª tentativa, e à 3.ª mostra a resposta e segue. Nunca bloqueia.
   - Por omissão só faz perguntas de contar, com números até 5.
+  - **Por tempo**: no máximo um desafio por cada 10 min a ver vídeos (5/10/15/20 min ou desligado), mostrado antes do
+    vídeo seguinte. As opções "a cada 1/2/3 vídeos" continuam disponíveis como alternativa.
   - Os pais configuram a frequência, os tipos de perguntas, a dificuldade e as "perguntas ao contrário".
 - **Tempo de ecrã**:
   - Limite diário: só conta o tempo a ver vídeos. É de 45 min por omissão.
   - Hora de dormir: desligada por omissão.
   - Ao chegar ao limite aparece "Por hoje chega! Até amanhã 👋" e o vídeo pára. Os pais (PIN) podem dar +15 min, +30 min ou tirar o limite até amanhã.
   - 5 minutos antes do fim aparece o aviso "Mais 5 minutos!".
-- **Pausas para mexer**: depois de 3 vídeos seguidos ou 20 minutos, aparece um ecrã (60 s por omissão) onde o herói faz
+- **Contagem por tempo**: as crianças mudam muito de vídeo, por isso um vídeo só conta (vídeos hoje, pausas, desafios,
+  estatísticas) depois de 30 s a ser visto; só o tempo real de vídeo é somado. Instalações antigas passam uma vez para
+  estes valores (os que os pais tinham mudado ficam).
+- **Fim do vídeo**: ~2 s depois de acabar, o leitor fecha e volta ao Início (no mesmo sítio) e o herói diz "Escolhe
+  outro vídeo!". Se acabar com a app em segundo plano, fecha sem falar. Opção dos pais "Continuar com o próximo vídeo
+  da mesma linha" (desligada): toca o vídeo seguinte da linha, passando pelo tempo de ecrã, pausa e desafio.
+- **Pausas para mexer**: a cada 20 minutos de vídeo (por omissão; "a cada N vídeos" está desligado), aparece um ecrã (60 s por omissão) onde o herói faz
   **um exercício de cada vez**: "Estica os braços para cima!", "Salta!" (três saltos com "um, dois, três"), "Toca com as
   mãos nos pés!" (visto de lado, para se verem as pernas e as mãos nas botas), "Dá uma volta!", "Bate palmas!" (com som),
   "Abana os braços!", "Marcha sem sair do lugar!". Cada exercício dura 8–12 s; a frase é dita quando o movimento começa
@@ -195,7 +207,8 @@ Opções dos pais (com PIN) em **Definições → Diversão e favoritos**:
 - **Animações divertidas** (ligado por omissão) liga ou desliga tudo isto:
   - **Balões enquanto espera**: quando aparece o herói a carregar (Início) ou o vídeo está a carregar, o herói passa
     para o canto inferior esquerdo, pendurado numa teia que vem do canto superior esquerdo, e sobem balões coloridos no
-    resto do ecrã. Um toque rebenta o balão (aumenta e desaparece), o herói dá um pulinho e aparece outro balão.
+    resto do ecrã. Um toque rebenta o balão com um "POP" bem audível: o balão desaparece logo, voam bocados de borracha da cor do
+    balão, o fio cai e aparece uma estrela amarela com "POP!"; o herói dá um pulinho e aparece outro balão.
     Há um contador "balões: N". No Início, os toques fora dos balões passam para o ecrã de baixo. No leitor, a camada
     dos balões fica com todos os toques (não aparecem os controlos do leitor), exceto no canto do botão de voltar;
     deslizar para baixo continua a fechar o leitor. Com as animações desligadas, o herói fica ao centro como antes.

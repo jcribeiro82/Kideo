@@ -450,18 +450,51 @@ public final class KidsManager {
     }
 
     /**
-     * Round-robin mix of the channels' newest videos, so a prolific channel doesn't take the whole row
+     * How much the child watches a video: plays (30 s or more) + completions/2, favourites +5
+     */
+    private static final KidsRowOrder.Info<MediaItem> sRowOrderInfo = new KidsRowOrder.Info<MediaItem>() {
+        @Override
+        public String videoId(MediaItem item) {
+            return item.getVideoId();
+        }
+
+        @Override
+        public String channelId(MediaItem item) {
+            return item.getChannelId();
+        }
+
+        @Override
+        public long publishedMs(MediaItem item) {
+            return item.getPublishedDate();
+        }
+
+        @Override
+        public double watchScore(MediaItem item) {
+            Context context = GlobalPreferences.context();
+            if (context == null) {
+                return 0;
+            }
+            KidsVideoStats.Stat stat = KidsVideoStats.peek(context, item.getVideoId());
+            double score = stat != null ? stat.plays + stat.completed * 0.5 : 0;
+            return score + (KidsFavorites.isFavorite(context, item.getVideoId()) ? 5 : 0);
+        }
+    };
+
+    /**
+     * Round-robin mix of the channels' newest videos (no channel takes the whole row), then ordered for the child:
+     * most watched, new, the rest shuffled once a day (see KidsRowOrder)
      */
     private static MediaGroup createSectionRow(String section, List<AllowedChannelData.Entry> channels, List<List<MediaItem>> lists) {
         List<MediaItem> items = new ArrayList<>();
         Set<String> videoIds = new HashSet<>();
         int index = 0;
         boolean added = true;
+        int candidates = MAX_SECTION_ITEMS * 2; // more candidates: the most watched may be older
 
-        while (added && items.size() < MAX_SECTION_ITEMS) {
+        while (added && items.size() < candidates) {
             added = false;
             for (List<MediaItem> list : lists) {
-                if (index < list.size() && items.size() < MAX_SECTION_ITEMS) {
+                if (index < list.size() && items.size() < candidates) {
                     MediaItem item = list.get(index);
                     if (item.getVideoId() != null && (sShowLive || !item.isLive()) && videoIds.add(item.getVideoId())) {
                         items.add(item);
@@ -472,6 +505,10 @@ public final class KidsManager {
             }
             index++;
         }
+
+        // Most watched first, then the new ones, then the rest shuffled once a day (KidsRowOrder)
+        items = KidsRowOrder.order(items, sRowOrderInfo, System.currentTimeMillis(), KidsData.today() + "|" + section,
+                MAX_SECTION_ITEMS);
 
         String channelId = channels.size() == 1 ? channels.get(0).channelId : null;
         // No emoji in the title: Android 5 devices may lack a colour emoji font

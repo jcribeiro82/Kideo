@@ -313,7 +313,8 @@ public final class KidsVideoCache {
      * The video was really watched (30 s or more): one more play for the "most watched" eviction order
      */
     public static void countPlay(Context context, @Nullable String videoId) {
-        if (!isEnabled(context) || videoId == null) {
+        // Counted with or without the video cache: the Home rows put the most watched videos first
+        if (videoId == null || !KidsData.instance(context).isKidsBuild()) {
             return;
         }
         KidsVideoStats.Stat stat = KidsVideoStats.get(context, videoId);
@@ -325,17 +326,17 @@ public final class KidsVideoCache {
      * Called when a video ends or stops: completion + 'fully cached' flag
      */
     public static void onStop(Context context, @Nullable String videoId, boolean completed) {
-        if (!isEnabled(context) || videoId == null) {
+        if (videoId == null || !KidsData.instance(context).isKidsBuild()) {
             return;
         }
-        KidsVideoStats.Stat stat = KidsVideoStats.peek(context, videoId);
+        KidsVideoStats.Stat stat = completed ? KidsVideoStats.get(context, videoId) : KidsVideoStats.peek(context, videoId);
         if (stat == null) {
             return;
         }
         if (completed) {
-            stat.completed++;
+            stat.completed++; // also without the cache (Home row order)
         }
-        if (stat.itag != null) {
+        if (isEnabled(context) && stat.itag != null) {
             long length = checkStat(context, stat);
             boolean wasCached = stat.fullyCached;
             stat.fullyCached = length > 0;
