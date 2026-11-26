@@ -99,14 +99,19 @@ Quem usa a app escolhe estes nomes e é responsável pela escolha. O projeto só
     o mesmo código de desenho da app; `KidsHeroRigTest` verifica as poses (mãos acima da cabeça, mãos nos pés, pés
     fora do chão no salto, figura sempre dentro do ecrã).
 - **Voz do herói**:
-  - São frases pt-PT inteiras, pré-geradas por `tools/voice/gen_voice.py` (voz `pt-PT-DuarteNeural`, rate +15%, pitch +35Hz), a partir de `tools/voice/phrases.txt`.
+  - São frases pt-PT inteiras, pré-geradas por `tools/voice/gen_voice.py` a partir de `tools/voice/phrases.txt`.
+    Voz do herói: `pt-PT-DuarteNeural` original (rate +0%, pitch +0Hz) transformada numa voz de menino pelo efeito
+    `child` (Praat "Change gender" via `praat-parselmouth`: pitch 75–600 Hz, formantes ×1,22, mediana 270 Hz,
+    amplitude ×1,5, duração ×0,88), normalizada ao pico 0,95 e gravada em Ogg Vorbis mono com `soundfile`
+    (não precisa de ffmpeg). `pip install -r tools/voice/requirements.txt`. Os parâmetros mudam-se com
+    `--formant/--median/--range/--duration` (ou `--effect none`) e ficam registados em `pack.json`.
   - As frases com o nome da criança ou do herói são geradas inteiras, por exemplo "Muito bem, Ana!".
   - O áudio **não é guardado no repositório**.
   - Para o meter no aparelho: `python tools/voice/gen_voice.py --name Ana --hero Herói --zip`, copiar `voz.zip` para `Download/` e usar *Importar pack de voz*. Em alternativa, `--bundle` mete as frases genéricas dentro do APK.
   - Se faltar uma frase, fica em silêncio (o herói e os pictogramas continuam a mostrar o que fazer) e o
     `kids_perf.log` regista `voice: missing clip <chave>`. A voz do Android só é usada se os pais ligarem
     **Voz do sistema** (Outros, desligada por omissão) e só se for mesmo pt-PT (nunca pt-BR nem a voz por omissão).
-  - Todas as frases usam a voz do herói (`heroi`: Duarte, +15%, +35Hz). O gerador tem também a predefinição
+  - Todas as frases usam a voz do herói (`heroi`: Duarte + efeito `child`). O gerador tem também a predefinição
     `treinadora` (Raquel, +12%, +10Hz), não usada por omissão. Em `phrases.txt` uma quarta coluna `@voz=<predefinição>` escolhe a voz;
     `--preset nome=VOZ,RATE,PITCH` muda ou acrescenta predefinições e `--only ex_` gera só essas frases.
   - Importar o pack só acontece quando os pais escolhem *Importar pack de voz*: as frases são **juntadas** (nada é

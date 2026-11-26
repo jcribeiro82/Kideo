@@ -1,0 +1,4 @@
+edge-tts>=7.3
+praat-parselmouth>=0.4.3
+soundfile>=0.12
+numpy
