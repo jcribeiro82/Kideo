@@ -642,7 +642,7 @@ public final class KidsManager {
     }
 
     /**
-     * 'Destaques': videos from the allowed channels whose title contains one of the parent keywords (default: Spidey), newest first
+     * 'Destaques': videos from the allowed channels whose title contains one of the parent keywords (none by default), newest first
      */
     @Nullable
     private static MediaGroup createHighlightsRow(Context context, List<MediaGroup> rows) {
@@ -715,13 +715,20 @@ public final class KidsManager {
      * It can also be pushed directly: adb push voice/. /data/data/org.smarttube.kids/files/voice/ (debug build: run-as).
      * @return number of imported .ogg phrases
      */
+    /**
+     * Only when the parent chooses "Importar pack de voz" (never automatic). The clips are MERGED (added/replaced, never
+     * deleted). If the installed pack is newer (pack.json "created"), only the missing clips are added.
+     */
     public static int importVoicePack(Context context) {
         File target = new File(context.getFilesDir(), "voice");
         target.mkdirs();
         File download = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
         int count = 0;
+        long installed = packCreated(new File(target, "pack.json"));
 
         File zip = new File(download, "voz.zip");
+        long zipCreated = zip.isFile() ? zipPackCreated(zip) : 0;
+        boolean zipOlder = installed > 0 && zipCreated > 0 && zipCreated < installed;
         if (zip.isFile()) {
             java.util.zip.ZipInputStream zis = null;
             try {
@@ -730,10 +737,15 @@ public final class KidsManager {
                 byte[] buffer = new byte[8192];
                 while ((entry = zis.getNextEntry()) != null) {
                     String name = new File(entry.getName()).getName(); // no paths (zip slip)
-                    if (entry.isDirectory() || !(name.endsWith(".ogg") || name.endsWith(".mp3"))) {
+                    boolean meta = "pack.json".equals(name);
+                    if (entry.isDirectory() || !(name.endsWith(".ogg") || name.endsWith(".mp3") || meta)) {
                         continue;
                     }
-                    OutputStream os = new FileOutputStream(new File(target, name));
+                    File out = new File(target, name);
+                    if (zipOlder && (meta || out.exists())) { // an older pack: only the missing clips
+                        continue;
+                    }
+                    OutputStream os = new FileOutputStream(out);
                     try {
                         int read;
                         while ((read = zis.read(buffer)) > 0) {
@@ -742,7 +754,9 @@ public final class KidsManager {
                     } finally {
                         os.close();
                     }
-                    count++;
+                    if (!meta) {
+                        count++;
+                    }
                 }
             } catch (Exception e) {
                 Log.e(TAG, "Voice zip error: %s", e.getMessage());
@@ -751,10 +765,17 @@ public final class KidsManager {
             }
         }
 
-        File[] files = new File(download, "voz").listFiles();
+        File dir = new File(download, "voz");
+        long dirCreated = packCreated(new File(dir, "pack.json"));
+        boolean dirOlder = installed > 0 && dirCreated > 0 && dirCreated < Math.max(installed, zipCreated);
+        File[] files = dir.listFiles();
         if (files != null) {
             for (File file : files) {
-                if (file.isFile() && (file.getName().endsWith(".ogg") || file.getName().endsWith(".mp3"))) {
+                boolean meta = "pack.json".equals(file.getName());
+                if (file.isFile() && (file.getName().endsWith(".ogg") || file.getName().endsWith(".mp3") || meta)) {
+                    if (dirOlder && (meta || new File(target, file.getName()).exists())) {
+                        continue;
+                    }
                     InputStream is = null;
                     try {
                         is = new FileInputStream(file);
@@ -768,7 +789,9 @@ public final class KidsManager {
                         } finally {
                             os.close();
                         }
-                        count++;
+                        if (!meta) {
+                            count++;
+                        }
                     } catch (Exception e) {
                         Log.e(TAG, "Voice copy error: %s", e.getMessage());
                     } finally {
@@ -778,7 +801,53 @@ public final class KidsManager {
             }
         }
 
+        KidsPerf.log("voice: imported %d clips (installed pack %d, zip %d, folder %d)", count, installed, zipCreated, dirCreated);
         return count;
+    }
+
+    /**
+     * pack.json "created" (seconds), 0 = unknown
+     */
+    private static long packCreated(File packJson) {
+        if (!packJson.isFile()) {
+            return 0;
+        }
+        InputStream is = null;
+        try {
+            is = new FileInputStream(packJson);
+            return new org.json.JSONObject(Helpers.toString(is)).optLong("created", 0);
+        } catch (Exception e) {
+            return 0;
+        } finally {
+            FileHelpers.closeStream(is);
+        }
+    }
+
+    private static long zipPackCreated(File zip) {
+        java.util.zip.ZipFile zipFile = null;
+        try {
+            zipFile = new java.util.zip.ZipFile(zip);
+            java.util.zip.ZipEntry entry = zipFile.getEntry("pack.json");
+            if (entry == null) {
+                return 0;
+            }
+            InputStream is = zipFile.getInputStream(entry);
+            try {
+                return new org.json.JSONObject(Helpers.toString(is)).optLong("created", 0);
+            } finally {
+                FileHelpers.closeStream(is);
+            }
+        } catch (Exception e) {
+            return 0;
+        } finally {
+            if (zipFile != null) {
+                try {
+                    zipFile.close();
+                } catch (Exception e) {
+                    // ignore
+                }
+            }
+        }
     }
 
     /**

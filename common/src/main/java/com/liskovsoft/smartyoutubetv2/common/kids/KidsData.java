@@ -38,7 +38,7 @@ public class KidsData {
     private static final String KEY_LOCK_ON_START = "kids_lock_on_start";
     private static final String KEY_HIGHLIGHTS = "kids_highlights";
     private static final String KEY_HIGHLIGHT_KEYWORDS = "kids_highlight_keywords";
-    public static final String DEFAULT_HIGHLIGHT_KEYWORDS = "Spidey";
+    public static final String DEFAULT_HIGHLIGHT_KEYWORDS = ""; // the parent writes the keywords (none in the public build)
     public static final String DEFAULT_HERO_NAME = "Herói";
     @SuppressLint("StaticFieldLeak")
     private static KidsData sInstance;
@@ -277,15 +277,47 @@ public class KidsData {
      * Today's counters (reset at midnight, persisted across restarts and reboots)
      */
     private void checkDay() {
-        String today = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.ROOT).format(new java.util.Date());
-        if (!today.equals(mPrefs.getString("kids_time_day", ""))) {
-            mPrefs.putString("kids_time_day", today);
-            mPrefs.putLong("kids_watched_ms", 0);
-            mPrefs.putLong("kids_extra_ms", 0);
-            mPrefs.putBoolean("kids_unlimited_today", false);
-            mPrefs.putBoolean("kids_warned_today", false);
-        }
+        KidsDayCounters.rollIfNewDay(mDayStore, today());
     }
+
+    /**
+     * Local date (device time zone), the same everywhere for the daily counters
+     */
+    public static String today() {
+        return new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.ROOT).format(new java.util.Date());
+    }
+
+    private final KidsDayCounters.Store mDayStore = new KidsDayCounters.Store() {
+        @Override
+        public String getString(String key, String defValue) {
+            return mPrefs.getString(key, defValue);
+        }
+
+        @Override
+        public void putString(String key, String value) {
+            mPrefs.putString(key, value);
+        }
+
+        @Override
+        public long getLong(String key, long defValue) {
+            return mPrefs.getLong(key, defValue);
+        }
+
+        @Override
+        public void putLong(String key, long value) {
+            mPrefs.putLong(key, value);
+        }
+
+        @Override
+        public boolean getBoolean(String key, boolean defValue) {
+            return mPrefs.getBoolean(key, defValue);
+        }
+
+        @Override
+        public void putBoolean(String key, boolean value) {
+            mPrefs.putBoolean(key, value);
+        }
+    };
 
     public long getWatchedMsToday() {
         checkDay();
@@ -531,6 +563,18 @@ public class KidsData {
         }
         mPrefs.putString(prefKey, today);
         return true;
+    }
+
+    /**
+     * Android text-to-speech when a recorded clip is missing - only with a real pt-PT voice. Off by default
+     * (otherwise silent: the hero's movements and the pictograms still show what to do).
+     */
+    public boolean isSystemVoiceEnabled() {
+        return mPrefs.getBoolean("kids_system_voice", false);
+    }
+
+    public void setSystemVoiceEnabled(boolean enabled) {
+        mPrefs.putBoolean("kids_system_voice", enabled);
     }
 
     /**

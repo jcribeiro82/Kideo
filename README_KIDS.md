@@ -43,7 +43,7 @@ Foi pensada para equipamentos modestos, como o Alcatel Pixi 3 (10): Android 5.0.
   - Cartões maiores, só com miniatura e título.
   - Início com **uma linha por canal permitido**.
   - Sem botão de conta nem secção de Definições visível. Os pais entram com um **toque longo no logótipo/título** e o PIN.
-- **Destaques**: no topo do Início aparece uma linha "Destaques" com os vídeos dos canais permitidos cujo título contém palavras escolhidas pelos pais (por omissão "Spidey"), dos mais recentes para os mais antigos. A linha liga-se/desliga-se e as palavras-chave editam-se nas definições dos pais.
+- **Destaques**: no topo do Início aparece uma linha "Destaques" com os vídeos dos canais permitidos cujo título contém palavras escolhidas pelos pais (nenhuma por omissão: a linha só aparece depois de os pais escreverem palavras), dos mais recentes para os mais antigos. A linha liga-se/desliga-se e as palavras-chave editam-se nas definições dos pais.
 - **Cache**:
   - As miniaturas ficam guardadas em disco (até 150 MB), também no Android 5. No SmartTube normal, no Android 5 não há cache em disco e o limite é de 10 MB.
   - As listas do Início (RSS de cada canal) ficam em memória durante 45 minutos.
@@ -103,7 +103,14 @@ Quem usa a app escolhe estes nomes e é responsável pela escolha. O projeto só
   - As frases com o nome da criança ou do herói são geradas inteiras, por exemplo "Muito bem, Ana!".
   - O áudio **não é guardado no repositório**.
   - Para o meter no aparelho: `python tools/voice/gen_voice.py --name Ana --hero Herói --zip`, copiar `voz.zip` para `Download/` e usar *Importar pack de voz*. Em alternativa, `--bundle` mete as frases genéricas dentro do APK.
-  - Se faltar uma frase, usa a voz pt-PT do Android, se existir; senão fica em silêncio.
+  - Se faltar uma frase, fica em silêncio (o herói e os pictogramas continuam a mostrar o que fazer) e o
+    `kids_perf.log` regista `voice: missing clip <chave>`. A voz do Android só é usada se os pais ligarem
+    **Voz do sistema** (Outros, desligada por omissão) e só se for mesmo pt-PT (nunca pt-BR nem a voz por omissão).
+  - Duas vozes: o herói (`heroi`: Duarte, +15%, +35Hz) e a **treinadora** (`treinadora`: Raquel, +12%, +10Hz), que diz as
+    instruções dos exercícios (`ex_*`). Em `phrases.txt` uma quarta coluna `@voz=<predefinição>` escolhe a voz;
+    `--preset nome=VOZ,RATE,PITCH` muda ou acrescenta predefinições e `--only ex_` gera só essas frases.
+  - Importar o pack só acontece quando os pais escolhem *Importar pack de voz*: as frases são **juntadas** (nada é
+    apagado) e, se o pack instalado for mais recente (`created` em `pack.json`), só entram as frases em falta.
 
 ## Arranque rápido, memória e páginas de canal
 

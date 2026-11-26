@@ -37,6 +37,7 @@ public final class KidsVoice {
     private static final String[] EXTENSIONS = {".ogg", ".mp3"};
     private final Context mContext;
     private final boolean mEnabled;
+    private final boolean mSystemVoice;
     private final boolean mHasName;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     @Nullable
@@ -116,6 +117,7 @@ public final class KidsVoice {
         mContext = context.getApplicationContext();
         KidsData data = KidsData.instance(context);
         mEnabled = data.isSpeechEnabled();
+        mSystemVoice = data.isSystemVoiceEnabled();
         mHasName = data.getChildName() != null && !data.getChildName().isEmpty();
     }
 
@@ -157,6 +159,13 @@ public final class KidsVoice {
                     return;
                 }
             }
+            com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("voice: missing clip %s", key);
+        }
+
+        if (!mSystemVoice) { // no Android voice unless the parent wants it: silent, the timer stands in
+            call.start();
+            call.doneAfter(call.fallbackMs);
+            return;
         }
 
         speakTts(text, call);
@@ -237,7 +246,10 @@ public final class KidsVoice {
             mPendingTtsCall = call;
             mTts = new TextToSpeech(mContext, status -> {
                 Locale locale = new Locale("pt", "PT");
-                if (status != TextToSpeech.SUCCESS || mTts == null || mTts.isLanguageAvailable(locale) < TextToSpeech.LANG_AVAILABLE) {
+                // Only a real pt-PT voice (LANG_COUNTRY_AVAILABLE or better); never pt-BR or the system default
+                if (status != TextToSpeech.SUCCESS || mTts == null || mTts.isLanguageAvailable(locale) < TextToSpeech.LANG_COUNTRY_AVAILABLE
+                        || mTts.setLanguage(locale) < TextToSpeech.LANG_COUNTRY_AVAILABLE || !isPortugalVoice(mTts)) {
+                    com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("voice: no pt-PT system voice, staying silent");
                     mTtsUnavailable = true; // no pt-PT voice: timers from now on
                     Call pending = mPendingTtsCall;
                     mPendingTtsCall = null;
@@ -305,6 +317,16 @@ public final class KidsVoice {
         if (mTts == null || mTts.speak(stripEmoji(text), TextToSpeech.QUEUE_FLUSH, params) != TextToSpeech.SUCCESS) {
             call.start();
             call.doneAfter(call.fallbackMs);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private static boolean isPortugalVoice(TextToSpeech tts) {
+        try {
+            Locale current = android.os.Build.VERSION.SDK_INT >= 21 && tts.getVoice() != null ? tts.getVoice().getLocale() : tts.getLanguage();
+            return current != null && "pt".equals(current.getLanguage()) && "PT".equalsIgnoreCase(current.getCountry());
+        } catch (Exception e) {
+            return false;
         }
     }
 

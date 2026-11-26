@@ -53,7 +53,7 @@
     <string name="kids_highlights">Destaques</string>
     <string name="kids_highlights_enabled">Linha Destaques no topo do Início</string>
     <string name="kids_highlights_keywords">Palavras-chave dos destaques: %s</string>
-    <string name="kids_highlights_keywords_hint">Palavras do título, separadas por vírgulas (ex.: Spidey, Bluey)</string>
+    <string name="kids_highlights_keywords_hint">Palavras do título, separadas por vírgulas (ex.: dinossauros, Natal)</string>
     <string name="kids_back">Voltar</string>
     <string name="kids_loading">A carregar…</string>
     <string name="kids_fun_animations">Animações divertidas</string>
@@ -158,4 +158,5 @@
     <string name="kids_calm_time">Está quase na hora de dormir! Agora só vídeos calminhos!</string>
     <string name="kids_album">O teu álbum de autocolantes!</string>
     <string name="kids_album_reset">Recomeçar o álbum de autocolantes (%d)</string>
+    <string name="kids_system_voice">Voz do sistema (se não houver voz gravada; só pt-PT)</string>
 </resources>

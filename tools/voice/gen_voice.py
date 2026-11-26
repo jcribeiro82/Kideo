@@ -3,16 +3,23 @@
 SmartTube Kids PT-PT - hero voice pack generator (pt-PT neural voice via edge-tts).
 
 Every phrase in phrases.txt is synthesised as ONE whole sentence (no concatenation):
+  key | generic phrase | phrase with {nome}/{heroi} (optional) | @voz=<preset> (optional, any column after the 2nd)
   <key>.ogg        generic phrase (no names)
   <key>__nome.ogg  same phrase with the child's and/or hero's name inside (only phrases that have a named version)
 
 Requirements: Python 3.8+, `pip install "edge-tts>=7.3"` (6.x fails with HTTP 403).
 Optional: ffmpeg on PATH -> smaller Ogg Vorbis clips; without ffmpeg the clips stay MP3 (the app plays both).
 
+Voices (presets; a phrase without @voz uses "heroi"):
+  heroi       pt-PT-DuarteNeural  +15%  +35Hz   (the hero; --voice/--rate/--pitch change it)
+  treinadora  pt-PT-RaquelNeural  +12%  +10Hz   (the coach: the exercise instructions, ex_*)
+  --preset nome=VOZ,RATE,PITCH changes or adds a preset (repeatable). The presets used go into pack.json.
+
 Usage:
-  python gen_voice.py --name José --hero SpyD --hero-say Spai-Di   # pack in tools/voice/out/pack (generic + named)
-  python gen_voice.py --name José --hero SpyD --hero-say Spai-Di --zip   # also tools/voice/out/voz.zip (parent imports it: Download/voz.zip)
-  python gen_voice.py --bundle                              # generic phrases into smarttubetv/src/stkids/assets/voice/
+  python gen_voice.py --name José --hero Heroi --hero-say Eroi   # pack in tools/voice/out/pack (generic + named)
+  python gen_voice.py --name José --zip                          # also tools/voice/out/voz.zip (parent imports it: Download/voz.zip)
+  python gen_voice.py --bundle                                    # generic phrases into smarttubetv/src/stkids/assets/voice/
+  python gen_voice.py --preset treinadora=pt-PT-RaquelNeural,+10%,+5Hz --only ex_ --force   # redo the coach lines
 
 Put the pack on the device (debug build):
   adb push tools/voice/out/pack /sdcard/Download/voz      (then Settings -> SmartTube Kids -> Importar pack de voz)
@@ -23,12 +30,14 @@ NOTE: Android 5 can't play Opus inside .ogg, so the clips are Ogg Vorbis (mono, 
 
 import argparse
 import asyncio
+import json
 import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -37,6 +46,11 @@ DEFAULT_VOICE = "pt-PT-DuarteNeural"
 DEFAULT_RATE = "+15%"
 DEFAULT_PITCH = "+35Hz"
 NAMED_SUFFIX = "__nome"
+HERO_PRESET = "heroi"
+DEFAULT_PRESETS = {
+    HERO_PRESET: (DEFAULT_VOICE, DEFAULT_RATE, DEFAULT_PITCH),
+    "treinadora": ("pt-PT-RaquelNeural", "+12%", "+10Hz"),  # the coach: exercise instructions
+}
 
 
 def read_phrases(path):
@@ -50,8 +64,14 @@ def read_phrases(path):
             if len(parts) < 2:
                 continue
             key, generic = parts[0], parts[1]
-            named = parts[2] if len(parts) > 2 and parts[2] else None
-            phrases.append((key, generic, named))
+            preset = HERO_PRESET
+            named = None
+            for extra in parts[2:]:
+                if extra.startswith("@voz="):
+                    preset = extra[len("@voz="):].strip() or HERO_PRESET
+                elif extra and named is None:
+                    named = extra
+            phrases.append((key, generic, named, preset))
     return phrases
 
 
@@ -84,7 +104,12 @@ async def generate(phrases, out_dir, args, named_only=False, generic_only=False)
     tmp = tempfile.mkdtemp()
     count = 0
     try:
-        for key, generic, named in phrases:
+        for key, generic, named, preset in phrases:
+            if args.only and not any(key.startswith(prefix) for prefix in args.only):
+                continue
+            if preset not in args.presets:
+                sys.exit(f"{key}: unknown voice preset '{preset}' (known: {', '.join(sorted(args.presets))})")
+            voice, rate, pitch = args.presets[preset]
             jobs = []
             if not named_only:
                 jobs.append((key, generic))
@@ -98,8 +123,8 @@ async def generate(phrases, out_dir, args, named_only=False, generic_only=False)
                 if os.path.exists(ogg) and not args.force:
                     continue
                 mp3 = os.path.join(tmp, file_key + ".mp3")
-                print(f"{file_key}: {text}")
-                await synthesise(text, mp3, args.voice, args.rate, args.pitch)
+                print(f"{file_key} [{preset}]: {text}")
+                await synthesise(text, mp3, voice, rate, pitch)
                 if args.format == "ogg":
                     to_ogg(mp3, ogg)
                 else:
@@ -111,20 +136,38 @@ async def generate(phrases, out_dir, args, named_only=False, generic_only=False)
 
 
 def write_metadata(out_dir, args):
-    """Reference only: the names and spoken spellings used for this pack (the app only stores the written names)"""
-    import json
+    """
+    The names and spoken spellings, the voice presets and "created" (seconds): the app keeps the newer pack when
+    importing (an older pack only adds missing clips)
+    """
     with open(os.path.join(out_dir, "pack.json"), "w", encoding="utf-8") as f:
-        json.dump({"name": args.name, "name_say": args.name_say or args.name, "hero": args.hero,
-                   "hero_say": args.hero_say or args.hero, "voice": args.voice, "rate": args.rate, "pitch": args.pitch},
+        json.dump({"created": int(time.time()), "name": args.name, "name_say": args.name_say or args.name,
+                   "hero": args.hero, "hero_say": args.hero_say or args.hero,
+                   "voice": args.voice, "rate": args.rate, "pitch": args.pitch,
+                   "presets": {k: {"voice": v[0], "rate": v[1], "pitch": v[2]} for k, v in sorted(args.presets.items())}},
                   f, ensure_ascii=False, indent=2)
+
+
+def parse_presets(args):
+    presets = dict(DEFAULT_PRESETS)
+    presets[HERO_PRESET] = (args.voice, args.rate, args.pitch)
+    for item in args.preset or []:
+        name, _, spec = item.partition("=")
+        fields = [x.strip() for x in spec.split(",")]
+        if not name or len(fields) != 3:
+            sys.exit(f"--preset {item}: expected nome=VOZ,RATE,PITCH")
+        presets[name.strip()] = tuple(fields)
+    return presets
 
 
 def main():
     parser = argparse.ArgumentParser(description="SmartTube Kids PT-PT voice pack generator")
     parser.add_argument("--name", default="", help="child's name (only goes into the local pack)")
     parser.add_argument("--hero", default="Herói", help="hero's name")
+    parser.add_argument("--preset", action="append", help="voice preset nome=VOZ,RATE,PITCH (repeatable)")
+    parser.add_argument("--only", action="append", help="only keys starting with this prefix (repeatable)")
     parser.add_argument("--name-say", default="", help="how to say the child's name (spelling for the voice), default --name")
-    parser.add_argument("--hero-say", default="", help="how to say the hero's name, e.g. --hero SpyD --hero-say Spai-Di")
+    parser.add_argument("--hero-say", default="", help="how to say the hero's name (spelling for the voice)")
     parser.add_argument("--voice", default=DEFAULT_VOICE)
     parser.add_argument("--rate", default=DEFAULT_RATE)
     parser.add_argument("--pitch", default=DEFAULT_PITCH)
@@ -144,8 +187,10 @@ def main():
         sys.exit("ffmpeg not found on PATH (use --format mp3)")
     print(f"format: {args.format}")
 
+    args.presets = parse_presets(args)
     phrases = read_phrases(args.phrases)
-    print(f"{len(phrases)} phrases, voice {args.voice} rate {args.rate} pitch {args.pitch}")
+    print(f"{len(phrases)} phrases; presets: " +
+          ", ".join(f"{k}={v[0]} {v[1]} {v[2]}" for k, v in sorted(args.presets.items())))
 
     if args.bundle:
         bundle_dir = os.path.join(ROOT, "smarttubetv", "src", "stkids", "assets", "voice")
@@ -161,7 +206,7 @@ def main():
         zip_path = os.path.join(os.path.dirname(args.out), "voz.zip")
         with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_STORED) as z:
             for name in sorted(os.listdir(args.out)):
-                if name.endswith(".ogg") or name.endswith(".mp3"):
+                if name.endswith(".ogg") or name.endswith(".mp3") or name == "pack.json":
                     z.write(os.path.join(args.out, name), name)
         print(f"zip: {zip_path}")
 

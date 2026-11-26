@@ -226,7 +226,7 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * 'Destaques' row at the top of the kids Home (title keywords, e.g. Spidey)
+     * 'Destaques' row at the top of the kids Home (title keywords chosen by the parent)
      */
     private void appendHighlightsCategory(AppDialogPresenter settingsPresenter) {
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.kids_highlights_enabled),
@@ -542,6 +542,9 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
                     }
                 },
                 mKidsData.isPaused()));
+
+        options.add(UiOptionItem.from(getContext().getString(R.string.kids_system_voice),
+                option -> mKidsData.setSystemVoiceEnabled(option.isSelected()), mKidsData.isSystemVoiceEnabled()));
 
         options.add(UiOptionItem.from(getContext().getString(R.string.kids_fast_start),
                 option -> {
