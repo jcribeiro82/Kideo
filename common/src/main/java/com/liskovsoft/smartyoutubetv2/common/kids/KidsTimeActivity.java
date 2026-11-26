@@ -65,6 +65,8 @@ public class KidsTimeActivity extends Activity {
     private KidsScript mScript;
     private boolean mBreakDone;
     private final Runnable mGoodbyeLoop = this::goodbyeLoop;
+    private final Runnable mRecheck = this::recheckLimit;
+    private android.content.BroadcastReceiver mDateReceiver;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -80,6 +82,76 @@ public class KidsTimeActivity extends Activity {
         } else {
             startGoodbye();
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (mMode == MODE_LIMIT) {
+            recheckLimit(); // e.g. the tablet was left on this screen overnight
+            registerDateReceiver();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        mHero.removeCallbacks(mRecheck);
+        if (mDateReceiver != null) {
+            try {
+                unregisterReceiver(mDateReceiver);
+            } catch (Exception e) {
+                // not registered
+            }
+            mDateReceiver = null;
+        }
+        super.onPause();
+    }
+
+    /**
+     * The goodbye screen closes itself as soon as the limit isn't reached any more: a new day (the counters reset at
+     * local midnight, extra time included), the parent gave time, or bedtime is over. Checked on resume, every minute,
+     * right after midnight and when the date, time or time zone changes.
+     */
+    private void recheckLimit() {
+        mHero.removeCallbacks(mRecheck);
+        if (mMode != MODE_LIMIT || isFinishing()) {
+            return;
+        }
+        if (!KidsScreenTime.isTimeOver(KidsData.instance(this))) {
+            KidsPerf.log("screen time: limit no longer reached (%s), back to the Home", KidsData.today());
+            finish();
+            try {
+                com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager.instance(this)
+                        .startView(com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView.class);
+            } catch (Exception e) {
+                // the Home is behind anyway
+            }
+            return;
+        }
+        java.util.Calendar midnight = java.util.Calendar.getInstance();
+        midnight.add(java.util.Calendar.DAY_OF_MONTH, 1);
+        midnight.set(java.util.Calendar.HOUR_OF_DAY, 0);
+        midnight.set(java.util.Calendar.MINUTE, 0);
+        midnight.set(java.util.Calendar.SECOND, 2);
+        long untilMidnight = midnight.getTimeInMillis() - System.currentTimeMillis();
+        mHero.postDelayed(mRecheck, Math.max(1_000, Math.min(60_000, untilMidnight)));
+    }
+
+    private void registerDateReceiver() {
+        if (mDateReceiver != null) {
+            return;
+        }
+        mDateReceiver = new android.content.BroadcastReceiver() {
+            @Override
+            public void onReceive(android.content.Context context, android.content.Intent intent) {
+                recheckLimit();
+            }
+        };
+        android.content.IntentFilter filter = new android.content.IntentFilter();
+        filter.addAction(android.content.Intent.ACTION_DATE_CHANGED);
+        filter.addAction(android.content.Intent.ACTION_TIME_CHANGED);
+        filter.addAction(android.content.Intent.ACTION_TIMEZONE_CHANGED);
+        registerReceiver(mDateReceiver, filter);
     }
 
     @Override
