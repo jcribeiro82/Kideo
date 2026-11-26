@@ -10,6 +10,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsCandidateData;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsConfig;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsConfigIO;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsCandidateData.Candidate;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsData;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsFavorites;
@@ -73,6 +75,7 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
         appendSearchCategory(settingsPresenter);
         appendMiscCategory(settingsPresenter);
         appendLockCategory(settingsPresenter);
+        appendPacksAndConfig(settingsPresenter);
 
         settingsPresenter.showDialog(withFlag(getContext().getString(R.string.kids_settings_title)), () -> {
             if (mRestartApp) {
@@ -606,6 +609,81 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
                 mKidsData.isLiveAllowed()));
 
         settingsPresenter.appendCheckedCategory(getContext().getString(R.string.kids_other), options);
+    }
+
+    /**
+     * Packs (hero, country) and the configuration export/import
+     */
+    private void appendPacksAndConfig(AppDialogPresenter settingsPresenter) {
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_packs), option -> {
+            settingsPresenter.closeDialog();
+            KidsPacksPresenter.show(getContext());
+        }));
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_config), option -> {
+            settingsPresenter.closeDialog();
+            showConfigDialog();
+        }));
+    }
+
+    private void showConfigDialog() {
+        AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+        for (boolean withVoice : new boolean[] {false, true}) {
+            dialog.appendSingleButton(UiOptionItem.from(getContext().getString(withVoice ? R.string.kids_config_export_voice
+                    : R.string.kids_config_export), option -> {
+                dialog.closeDialog();
+                try {
+                    File file = KidsConfigIO.export(getContext(), withVoice);
+                    MessageHelpers.showLongMessage(getContext(), getContext().getString(R.string.kids_config_exported, file.getPath()));
+                } catch (Exception e) {
+                    MessageHelpers.showLongMessage(getContext(), R.string.kids_config_export_error);
+                }
+            }));
+        }
+        dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_config_import), option -> {
+            dialog.closeDialog();
+            confirmConfigImport();
+        }));
+        dialog.showDialog(getContext().getString(R.string.kids_config));
+    }
+
+    /**
+     * Never automatic: shows what changes, imports only on the parent's confirmation
+     */
+    private void confirmConfigImport() {
+        File file = KidsConfigIO.getFile();
+        if (!file.isFile()) {
+            MessageHelpers.showLongMessage(getContext(), R.string.kids_config_import_none);
+            return;
+        }
+        KidsConfig config;
+        java.util.Map<String, Object> changes;
+        try {
+            config = KidsConfigIO.peek(file);
+            changes = KidsConfigIO.preview(getContext(), config);
+        } catch (Exception e) {
+            MessageHelpers.showLongMessage(getContext(), getContext().getString(R.string.kids_config_import_error, e.getMessage()));
+            return;
+        }
+        AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+        List<OptionItem> items = new ArrayList<>();
+        for (java.util.Map.Entry<String, Object> change : changes.entrySet()) {
+            items.add(UiOptionItem.from(change.getKey(), String.valueOf(change.getValue()), option -> { }, false));
+        }
+        if (!items.isEmpty()) {
+            dialog.appendStringsCategory(getContext().getString(R.string.kids_config_import_from,
+                    java.text.DateFormat.getDateTimeInstance().format(new java.util.Date(config.created))), items);
+        }
+        dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_config_import_confirm, changes.size()), option -> {
+            dialog.closeDialog();
+            try {
+                int added = KidsConfigIO.importMerge(getContext(), file);
+                mRestartApp = true;
+                MessageHelpers.showLongMessage(getContext(), getContext().getString(R.string.kids_config_imported, added));
+            } catch (Exception e) {
+                MessageHelpers.showLongMessage(getContext(), getContext().getString(R.string.kids_config_import_error, e.getMessage()));
+            }
+        }));
+        dialog.showDialog(getContext().getString(R.string.kids_config));
     }
 
     /**

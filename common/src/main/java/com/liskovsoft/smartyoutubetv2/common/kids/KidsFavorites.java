@@ -100,6 +100,43 @@ public final class KidsFavorites {
     }
 
     /**
+     * Configuration export: the favourites file content ("[]" when empty)
+     */
+    public static synchronized String exportJson(Context context) {
+        ensureLoaded(context);
+        save(context);
+        File file = new File(context.getFilesDir(), FILE_NAME);
+        InputStream is = null;
+        try {
+            is = new FileInputStream(file);
+            return Helpers.toString(is);
+        } catch (Exception e) {
+            return "[]";
+        } finally {
+            FileHelpers.closeStream(is);
+        }
+    }
+
+    /**
+     * Configuration import: merged by video id (the device's entries are kept)
+     */
+    public static synchronized void mergeJson(Context context, String importedJson) {
+        String merged = com.liskovsoft.smartyoutubetv2.common.kids.KidsConfig.mergeFavorites(exportJson(context), importedJson);
+        try {
+            FileOutputStream os = new FileOutputStream(new File(context.getFilesDir(), FILE_NAME));
+            try {
+                os.write(merged.getBytes("UTF-8"));
+            } finally {
+                os.close();
+            }
+        } catch (Exception e) {
+            // ignore
+        }
+        sEntries = null;
+        notifyChanged(context);
+    }
+
+    /**
      * The 'Favoritos' Home row is updated right away (in place)
      */
     private static void notifyChanged(Context context) {
