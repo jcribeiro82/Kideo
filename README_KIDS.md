@@ -209,6 +209,16 @@ Opção dos pais em **Definições → Vídeos guardados (sem internet)**. **Des
 - Sem internet, o Início mostra só **"Sem internet — vídeos guardados"** (os mais vistos primeiro). Desafios,
   pausas e tempo de ecrã continuam a funcionar. Quando a ligação volta, o Início normal regressa sozinho.
 - Mostra o espaço usado e o número de vídeos completos; **"Limpar vídeos guardados"** apaga tudo.
+- **Completar vídeos guardados em segundo plano** (desligado por omissão): com Wi-Fi, a carregar, bateria ≥ 50% e o
+  ecrã desligado há 5 min (ou a app em segundo plano), uma tarefa periódica acaba de guardar vídeos começados.
+  Primeiro os **Favoritos** (todos, os mais recentes primeiro, até ~1 GB só para eles), depois os vídeos vistos 2+
+  vezes ou guardados a meio, pela ordem dos mais vistos (até 20% do espaço). No máximo 10 por vez; só canais
+  permitidos, sem penalização de erro, com URLs diretos (respostas só SABR ficam de fora); nunca apaga um vídeo mais
+  visto para arranjar espaço; pára logo quando o ecrã liga ou começa um vídeo. Os Favoritos nunca saem da cache
+  enquanto forem favoritos (se não couberem todos, ficam os favoritos mais recentes). O ecrã dos pais mostra a última
+  vez, os vídeos completados, os MB usados e "Favoritos guardados: N de M". Registo: `background complete: …`.
+  **Atenção:** tal como guardar vídeos, isto pode não ser permitido pelos Termos de Serviço do YouTube; é
+  responsabilidade de quem usa a app.
 - Diretos ("Em direto", 24/7) ficam escondidos no Início por omissão (não acabam, não se guardam e não
   combinam com o tempo de ecrã). Opção **"Mostrar diretos"** em Definições → Outros.
 

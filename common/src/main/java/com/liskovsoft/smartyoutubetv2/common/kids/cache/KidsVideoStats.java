@@ -51,6 +51,7 @@ public final class KidsVideoStats {
         public String lastErrorReason;
         public boolean hadErrors; // stays after the counter decays
         public boolean permanent; // failed again after a decayed penalty: hidden and never prefetched (parent clears it)
+        public long bgBytes; // bytes saved by the background completion (its budget)
 
         /**
          * Errors that still count: forgotten 7 days after the last one; a permanent penalty always counts as hidden
@@ -109,7 +110,9 @@ public final class KidsVideoStats {
         if (stat == null) {
             return -1;
         }
-        return stat.score() + (KidsFavorites.isFavorite(context, stat.videoId) ? 1e6 : 0);
+        // Favourites are kept before everything else; among them the most recently favourited is kept longest
+        long favouritedMs = KidsFavorites.getAddedMs(context, stat.videoId);
+        return stat.score() + (favouritedMs > 0 ? 1e6 + favouritedMs / 1e9 : 0);
     }
 
     private KidsVideoStats() {
@@ -215,6 +218,14 @@ public final class KidsVideoStats {
         return stat != null ? stat.effectiveErrors(System.currentTimeMillis()) : 0;
     }
 
+    /**
+     * A copy of all entries
+     */
+    public static synchronized List<Stat> getAll(Context context) {
+        ensureLoaded(context);
+        return new ArrayList<>(sStats.values());
+    }
+
     public static synchronized void clearCacheFlags(Context context) {
         ensureLoaded(context);
         for (Stat stat : sStats.values()) {
@@ -247,6 +258,9 @@ public final class KidsVideoStats {
                 json.putOpt("ch", stat.channelId);
                 json.putOpt("th", stat.thumbUrl);
                 json.put("d", stat.durationMs);
+                if (stat.bgBytes > 0) {
+                    json.put("bg", stat.bgBytes);
+                }
                 if (stat.errors > 0 || stat.hadErrors) {
                     json.put("e", stat.errors);
                     json.put("el", stat.lastErrorMs);
@@ -296,6 +310,7 @@ public final class KidsVideoStats {
         stat.lastErrorReason = json.has("er") ? json.optString("er", null) : null;
         stat.hadErrors = json.optBoolean("he", stat.errors > 0);
         stat.permanent = json.optBoolean("pp", false);
+        stat.bgBytes = json.optLong("bg");
         return stat;
     }
 

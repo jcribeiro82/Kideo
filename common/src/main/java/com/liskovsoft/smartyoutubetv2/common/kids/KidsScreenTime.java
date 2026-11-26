@@ -74,6 +74,7 @@ public final class KidsScreenTime {
         if (!KidsData.instance(context).isKidsBuild()) {
             return;
         }
+        com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsBackgroundComplete.cancel(); // a video plays: no downloads
         if (sPlaying && videoId != null && !videoId.equals(sVideoId)) {
             flush(); // the previous video's time goes to the previous video
         }

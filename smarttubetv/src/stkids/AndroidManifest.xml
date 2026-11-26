@@ -35,6 +35,12 @@
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
 
         <!-- Screen time limit / bedtime and movement breaks -->
+        <!-- Completes partially saved videos (Wi-Fi + charging, parent setting) -->
+        <service
+            android:name="com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsCompleteJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <activity
             android:name="com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsAlbumActivity"
             android:exported="false"

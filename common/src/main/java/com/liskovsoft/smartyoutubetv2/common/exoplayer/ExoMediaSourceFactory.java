@@ -434,6 +434,13 @@ public class ExoMediaSourceFactory {
         return mSabrMediaDataSourceFactory;
     }
 
+    /**
+     * SmartTubeKids: the same network stack as the player, for completing saved videos in the background
+     */
+    public DataSource.Factory getDownloadDataSourceFactory() {
+        return getMediaDataSourceFactory();
+    }
+
     private DataSource.Factory getMediaDataSourceFactory() {
         if (mMediaDataSourceFactory == null) {
             mMediaDataSourceFactory = buildDataSourceFactory(USE_BANDWIDTH_METER);

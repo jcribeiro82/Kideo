@@ -161,6 +161,7 @@ public final class KidsManager {
         registerConnectivityReceiver(context);
         KidsVideoCache.applyClientOption(context);
         Context cacheContext = context.getApplicationContext();
+        com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsBackgroundComplete.apply(cacheContext);
         Schedulers.io().scheduleDirect(() -> KidsVideoCache.logState(cacheContext));
         registerTrimMemory(context);
         File thumbnailCache = new File(context.getCacheDir(), THUMBNAIL_CACHE_DIR);

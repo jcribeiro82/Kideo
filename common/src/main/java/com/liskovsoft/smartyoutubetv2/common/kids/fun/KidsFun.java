@@ -91,6 +91,10 @@ public final class KidsFun {
         sForeground = foreground;
     }
 
+    public static boolean isForeground() {
+        return sForeground;
+    }
+
     /**
      * Speaks only when the app is on screen (a video that ends in the background closes quietly)
      */

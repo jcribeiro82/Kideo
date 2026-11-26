@@ -327,6 +327,46 @@ public final class KidsVideoCache {
                 getUsedBytes(context) / (1024 * 1024));
     }
 
+    /**
+     * Bytes of a file already in the cache
+     */
+    public static long cachedBytes(Context context, String videoId, String itag) {
+        long sum = 0;
+        for (CacheSpan span : getCache(context).getCachedSpans(key(videoId, itag))) {
+            if (span.isCached) {
+                sum += span.length;
+            }
+        }
+        return sum;
+    }
+
+    /**
+     * File length (from the cache metadata), 0 = unknown
+     */
+    public static long contentLength(Context context, String videoId, String itag) {
+        return Math.max(0, ContentMetadata.getContentLength(getCache(context).getContentMetadata(key(videoId, itag))));
+    }
+
+    /**
+     * Bytes of other videos the eviction may remove for a video with this score (only videos watched less)
+     */
+    public static long evictableBytesBelow(Context context, double score, String exceptVideoId) {
+        Cache cache = getCache(context);
+        long sum = 0;
+        for (String key : cache.getKeys()) {
+            String videoId = key.contains("_") ? key.substring(0, key.lastIndexOf('_')) : key;
+            if (videoId.equals(exceptVideoId) || videoId.equals(sCurrentVideoId)) {
+                continue;
+            }
+            if (KidsVideoStats.keepScore(context, KidsVideoStats.peek(context, videoId)) < score) {
+                for (CacheSpan span : cache.getCachedSpans(key)) {
+                    sum += span.length;
+                }
+            }
+        }
+        return sum;
+    }
+
     public static boolean isFullyCached(Context context, String videoId) {
         if (!isEnabled(context)) {
             return false;
@@ -481,6 +521,11 @@ public final class KidsVideoCache {
                     break;
                 }
                 KidsPerf.log("video cache: evict %s (limit %d MB)", victim, limit / (1024 * 1024));
+                String victimId = victim.contains("_") ? victim.substring(0, victim.lastIndexOf('_')) : victim;
+                if (com.liskovsoft.smartyoutubetv2.common.kids.KidsFavorites.isFavorite(sContext, victimId)) {
+                    KidsPerf.log("video cache: evicting favourite %s (the cache is too small for all favourites; "
+                            + "the most recently favourited are kept)", victimId);
+                }
                 removeKey(cache, victim);
                 String videoId = victim.contains("_") ? victim.substring(0, victim.lastIndexOf('_')) : victim;
                 KidsVideoStats.Stat stat = KidsVideoStats.peek(sContext, videoId);

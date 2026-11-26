@@ -223,6 +223,17 @@ public class KidsData {
     }
 
     /**
+     * Complete partially saved videos in the background (Wi-Fi, charging, screen off). Off by default.
+     */
+    public boolean isBackgroundCompleteEnabled() {
+        return mPrefs.getBoolean("kids_bg_complete", false);
+    }
+
+    public void setBackgroundCompleteEnabled(boolean enabled) {
+        mPrefs.putBoolean("kids_bg_complete", enabled);
+    }
+
+    /**
      * Cache size in MB (default 1.5 GB)
      */
     public int getVideoCacheSizeMb() {

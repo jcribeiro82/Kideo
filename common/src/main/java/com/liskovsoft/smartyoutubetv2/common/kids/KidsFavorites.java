@@ -115,6 +115,26 @@ public final class KidsFavorites {
         return group != null && sLastRow != null && sLastRow.get() == group;
     }
 
+    /**
+     * The favourites, most recently added first
+     */
+    public static synchronized List<String> getVideoIds(Context context) {
+        ensureLoaded(context);
+        return new ArrayList<>(sEntries.keySet());
+    }
+
+    /**
+     * When the video was favourited (0 = not a favourite)
+     */
+    public static synchronized long getAddedMs(Context context, @Nullable String videoId) {
+        if (videoId == null) {
+            return 0;
+        }
+        ensureLoaded(context);
+        Entry entry = sEntries.get(videoId);
+        return entry != null ? entry.addedMs : 0;
+    }
+
     @Nullable
     public static synchronized String findChannelOf(Context context, String videoId) {
         ensureLoaded(context);

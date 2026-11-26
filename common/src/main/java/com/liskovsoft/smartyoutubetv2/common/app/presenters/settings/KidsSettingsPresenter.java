@@ -379,6 +379,17 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
                     KidsVideoCache.getUsedBytes(getContext()) / (1024 * 1024), KidsVideoCache.getFullyCachedCount(getContext())),
                     option -> { }));
 
+            dialog.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.kids_bg_complete),
+                    com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsBackgroundComplete.getStatus(getContext()),
+                    option -> {
+                        mKidsData.setBackgroundCompleteEnabled(option.isSelected());
+                        com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsBackgroundComplete.apply(getContext());
+                    }, mKidsData.isBackgroundCompleteEnabled()));
+
+            int[] favouritesSaved = com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsBackgroundComplete.getFavouritesSaved(getContext());
+            dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_favorites_saved,
+                    favouritesSaved[0], favouritesSaved[1]), option -> { }));
+
             dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_video_errors,
                     com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoStats.getPenalisedCount(getContext())),
                     getContext().getString(R.string.kids_video_errors_desc), option -> {
