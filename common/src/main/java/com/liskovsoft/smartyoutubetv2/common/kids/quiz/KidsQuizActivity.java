@@ -218,7 +218,9 @@ public class KidsQuizActivity extends Activity {
             TextView number = text(mQuestion.reinforceFingers + " =", 56, Color.WHITE);
             row.addView(number);
             int width = mQuestion.reinforceFingers > 5 ? dp(300) : dp(160);
-            row.addView(new KidsHandView(this, mQuestion.reinforceFingers), new LinearLayout.LayoutParams(width, dp(190)));
+            int handHeight = (int) (getResources().getDisplayMetrics().heightPixels * 0.4f);
+            width = (int) (handHeight * (mQuestion.reinforceFingers > 5 ? 1.75f : 0.8f));
+            row.addView(new KidsHandView(this, mQuestion.reinforceFingers), new LinearLayout.LayoutParams(width, handHeight));
             view = row;
         } else {
             switch (mQuestion.visual) {
@@ -245,7 +247,9 @@ public class KidsQuizActivity extends Activity {
             }
         }
 
-        mVisual.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
+        int height = view instanceof KidsHandView ? (int) (getResources().getDisplayMetrics().heightPixels * 0.45f)
+                : ViewGroup.LayoutParams.MATCH_PARENT; // the counting hand: big (45% of the screen)
+        mVisual.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height, Gravity.CENTER));
     }
 
     /**

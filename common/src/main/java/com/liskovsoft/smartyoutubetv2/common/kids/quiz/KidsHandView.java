@@ -7,26 +7,37 @@ import android.graphics.RectF;
 import android.view.View;
 
 /**
- * Friendly cartoon hand(s) (the hero's red glove) showing N raised fingers: 0-5 on one hand, 6-10 on two hands.<br/>
- * Every finger is drawn separately, always in the same order starting from the thumb (thumb, index, middle, ring, little),
- * so any count can be composed. Lightweight: plain Canvas shapes, no bitmaps.
+ * Friendly cartoon hand(s) showing N raised fingers: 0-5 on one hand, 6-10 on two hands (see {@link KidsHandPainter},
+ * the same drawing is rendered on a desktop by tools/hero_snapshots/FingerSheet.java). Plain Canvas shapes.
  */
 public class KidsHandView extends View {
-    private static final int GLOVE = 0xFFD32F2F;
-    private static final int OUTLINE = 0xFFFFFFFF;
-    private final Paint mFill = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint mStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mRect = new RectF();
+    private final KidsHandPainter.Transform mTransform = new KidsHandPainter.Transform();
     private int mFingers;
+    private Canvas mCanvas;
+    private final KidsHandPainter.Pen mPen = new KidsHandPainter.Pen() {
+        @Override
+        public void capsule(float x1, float y1, float x2, float y2, float width, int color) {
+            mPaint.setStyle(Paint.Style.STROKE);
+            mPaint.setStrokeCap(Paint.Cap.ROUND);
+            mPaint.setStrokeWidth(width);
+            mPaint.setColor(color);
+            mCanvas.drawLine(x1, y1, x2, y2, mPaint);
+        }
+
+        @Override
+        public void roundRect(float left, float top, float right, float bottom, float radius, int color) {
+            mPaint.setStyle(Paint.Style.FILL);
+            mPaint.setColor(color);
+            mRect.set(left, top, right, bottom);
+            mCanvas.drawRoundRect(mRect, radius, radius, mPaint);
+        }
+    };
 
     public KidsHandView(Context context, int fingers) {
         super(context);
         mFingers = Math.max(0, Math.min(10, fingers));
-        mFill.setColor(GLOVE);
-        mFill.setStyle(Paint.Style.FILL);
-        mStroke.setColor(OUTLINE);
-        mStroke.setStyle(Paint.Style.STROKE);
-        mStroke.setStrokeJoin(Paint.Join.ROUND);
     }
 
     public void setFingers(int fingers) {
@@ -37,63 +48,12 @@ public class KidsHandView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-
-        int hands = mFingers > 5 ? 2 : 1;
-        float handWidth = getWidth() / (float) hands;
-
-        for (int i = 0; i < hands; i++) {
-            int fingers = hands == 1 ? mFingers : (i == 0 ? 5 : mFingers - 5);
-            drawHand(canvas, i * handWidth, 0, handWidth, getHeight(), fingers);
-        }
-    }
-
-    /**
-     * Hand in a 100x120 design box, scaled to fit the given area
-     */
-    private void drawHand(Canvas canvas, float left, float top, float width, float height, int fingers) {
-        float scale = Math.min(width / 100f, height / 120f);
-        float dx = left + (width - 100 * scale) / 2;
-        float dy = top + (height - 120 * scale) / 2;
-        mStroke.setStrokeWidth(3 * scale);
-
+        float pad = Math.min(getWidth(), getHeight()) * 0.04f;
+        mCanvas = canvas;
         canvas.save();
-        canvas.translate(dx, dy);
-        canvas.scale(scale, scale);
-
-        // Fingers (index, middle, ring, little): x, raised height
-        float[][] fingerSpecs = {{30, 52}, {44, 58}, {58, 54}, {72, 44}};
-        for (int f = 0; f < 4; f++) {
-            boolean raised = fingers >= f + 2; // finger #1 is the thumb
-            float x = fingerSpecs[f][0];
-            float length = raised ? fingerSpecs[f][1] : 12;
-            mRect.set(x, 64 - length, x + 12, 70);
-            canvas.drawRoundRect(mRect, 6, 6, mFill);
-            canvas.drawRoundRect(mRect, 6, 6, mStroke);
-        }
-
-        // Palm
-        mRect.set(24, 58, 88, 112);
-        canvas.drawRoundRect(mRect, 18, 18, mFill);
-        canvas.drawRoundRect(mRect, 18, 18, mStroke);
-
-        // Thumb (first finger): sticks out to the left when raised, folded over the palm otherwise
-        canvas.save();
-        if (fingers >= 1) {
-            canvas.rotate(-40, 28, 80);
-            mRect.set(4, 72, 34, 86);
-        } else {
-            mRect.set(30, 74, 58, 86);
-        }
-        canvas.drawRoundRect(mRect, 7, 7, mFill);
-        canvas.drawRoundRect(mRect, 7, 7, mStroke);
+        canvas.translate(pad, pad);
+        KidsHandPainter.paint(mPen, getWidth() - 2 * pad, getHeight() - 2 * pad, mFingers, mTransform);
         canvas.restore();
-
-        // Cuff
-        mRect.set(30, 106, 82, 118);
-        mFill.setColor(OUTLINE);
-        canvas.drawRoundRect(mRect, 4, 4, mFill);
-        mFill.setColor(GLOVE);
-
-        canvas.restore();
+        mCanvas = null;
     }
 }
