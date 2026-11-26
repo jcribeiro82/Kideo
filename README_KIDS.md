@@ -289,12 +289,12 @@ git submodule update --init --recursive
 ```sh
 # Git Bash. O script usa o JDK 17 instalado (ou o portátil em .tools/) e o SDK portátil em .tools/
 .tools/build.sh :smarttubetv:assembleStkidsDebug
-# APK: smarttubetv/build/outputs/apk/stkids/debug/SmartTube_kids_<versão>_armeabi-v7a.apk
+# APK: smarttubetv/build/outputs/apk/stkids/debug/SmartTube_kids_<versão>-kids.1_armeabi-v7a.apk
 ```
 
 Para compilar sem o script: definir `JAVA_HOME` (JDK 17), criar `local.properties` com `sdk.dir=C\:/caminho/para/android-sdk` e correr `gradlew :smarttubetv:assembleStkidsDebug`.
 
-Para a versão release, correr `assembleStkidsRelease`. Fica sem assinatura, a não ser que exista `keystore.properties`.
+Para a versão release assinada: `tools/release/build_release.sh` (ver README.md, secção Compilar).
 
 ## Modo bloqueado (fixar a app)
 
