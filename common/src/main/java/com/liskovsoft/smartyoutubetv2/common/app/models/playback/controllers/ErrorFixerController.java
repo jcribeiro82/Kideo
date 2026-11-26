@@ -40,6 +40,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     @Override
     public void onEngineError(int type, int rendererIndex, Throwable error) {
         Log.e(TAG, "Player error occurred: %s. Trying to fix…", type);
+        if (mVideoLoaderController != null) {
+            mVideoLoaderController.kidsOnEngineError(type, error); // SmartTubeKids: per-video error penalty
+        }
 
         mBufferingDetector.reset();
         runEngineErrorAction(type, rendererIndex, error);

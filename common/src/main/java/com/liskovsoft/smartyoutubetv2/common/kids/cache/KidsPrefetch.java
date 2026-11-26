@@ -35,11 +35,15 @@ public final class KidsPrefetch {
     private static final ExecutorService sExecutor = Executors.newSingleThreadExecutor();
     private static final Deque<String> sQueue = new ArrayDeque<>();
     private static boolean sRunning;
+    private static Context sContext;
 
     private KidsPrefetch() {
     }
 
     public static boolean isEnabled(@Nullable Context context) {
+        if (context != null) {
+            sContext = context.getApplicationContext();
+        }
         return context != null && KidsData.instance(context).isKidsBuild() && UrlFormatsOption.isEnabled();
     }
 
@@ -84,8 +88,8 @@ public final class KidsPrefetch {
     }
 
     private static synchronized void add(String videoId) {
-        if (sQueue.contains(videoId)) {
-            return;
+        if (sQueue.contains(videoId) || (sContext != null && KidsVideoStats.getErrors(sContext, videoId) > 0)) {
+            return; // queued already, or a video that failed recently
         }
         sQueue.addLast(videoId);
         while (sQueue.size() > MAX_QUEUE) {

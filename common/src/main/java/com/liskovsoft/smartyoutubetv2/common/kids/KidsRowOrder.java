@@ -15,12 +15,15 @@ import java.util.Set;
  *     <li>then the rest shuffled once a day (seed = local date + section: the same all day, different tomorrow),
  *     avoiding two videos of the same channel in a row where possible.</li>
  * </ol>
+ * Videos that failed to load/play: with 1+ errors they leave groups 1 and 2 and go to the end of the row (more errors,
+ * further back); with {@link #HIDE_ERRORS}+ errors they are hidden (still on their channel page).
  * No duplicates, at most {@code max} videos. Destaques and Favoritos keep their own order.
  */
 public final class KidsRowOrder {
     public static final int MOST_WATCHED = 3;
     public static final int NEWEST = 3;
     public static final long NEW_MS = 7L * 24 * 60 * 60 * 1000;
+    public static final int HIDE_ERRORS = 3;
 
     /**
      * What the order needs to know about an item
@@ -36,6 +39,11 @@ public final class KidsRowOrder {
          * How much the child watches it (0 = never); favourites should get a big bonus
          */
         double watchScore(T item);
+
+        /**
+         * Recent load/play errors (0 = fine)
+         */
+        int errors(T item);
     }
 
     private KidsRowOrder() {
@@ -51,7 +59,7 @@ public final class KidsRowOrder {
         Set<String> ids = new HashSet<>();
         for (T item : items) {
             String id = info.videoId(item);
-            if (id != null && ids.add(id)) {
+            if (id != null && info.errors(item) < HIDE_ERRORS && ids.add(id)) { // 3+ errors: hidden
                 unique.add(item);
             }
         }
@@ -62,7 +70,7 @@ public final class KidsRowOrder {
         // 1. Most watched (stable sort: ties keep the newest first)
         List<T> watched = new ArrayList<>();
         for (T item : unique) {
-            if (info.watchScore(item) > 0) {
+            if (info.watchScore(item) > 0 && info.errors(item) == 0) {
                 watched.add(item);
             }
         }
@@ -78,7 +86,7 @@ public final class KidsRowOrder {
                 break;
             }
             long published = info.publishedMs(item);
-            if (!used.contains(info.videoId(item)) && published > 0 && nowMs - published <= NEW_MS) {
+            if (!used.contains(info.videoId(item)) && info.errors(item) == 0 && published > 0 && nowMs - published <= NEW_MS) {
                 add(result, used, item, info);
                 added++;
             }
@@ -92,11 +100,14 @@ public final class KidsRowOrder {
             }
         }
         Collections.shuffle(rest, new Random(seed != null ? seed.hashCode() : 0));
+        // failed videos to the end, more errors further back (stable: the daily shuffle stays within each level)
+        Collections.sort(rest, (a, b) -> Integer.compare(info.errors(a), info.errors(b)));
         String previous = result.isEmpty() ? null : info.channelId(result.get(result.size() - 1));
         for (int i = 0; i < rest.size(); i++) {
             String channel = info.channelId(rest.get(i));
             if (channel != null && channel.equals(previous)) {
-                for (int j = i + 1; j < rest.size(); j++) { // the next one from another channel moves up
+                int level = info.errors(rest.get(i));
+                for (int j = i + 1; j < rest.size() && info.errors(rest.get(j)) == level; j++) { // same error level only
                     if (!channel.equals(info.channelId(rest.get(j)))) {
                         Collections.swap(rest, i, j);
                         break;

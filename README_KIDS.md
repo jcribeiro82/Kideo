@@ -70,6 +70,10 @@ Quem usa a app escolhe estes nomes e é responsável pela escolha. O projeto só
     muito), depois até 3 novos (dos últimos 7 dias) e depois o resto baralhado uma vez por dia (igual durante o dia,
     diferente no dia seguinte), sem dois vídeos seguidos do mesmo canal sempre que possível. Máximo 40 por linha.
     Destaques e Favoritos mantêm a sua ordem.
+  - Vídeos que falham (erro nos dados, "indisponível", erro a tocar, ou sem imagem em 30 s) ganham uma penalização:
+    saem dos primeiros lugares e vão para o fim da linha (mais erros, mais atrás); com 3 ou mais erros deixam de
+    aparecer nas linhas (continuam na página do canal) e não são pré-carregados. Cada vez que um vídeo toca até ao
+    fim tira um erro, e os erros esquecem-se 7 dias depois do último (`video error penalty <id>: n (motivo)`).
   - A ordem é "⭐ Destaques" primeiro e os concertos no fim.
   - Os vídeos guardados no disco aparecem logo. Os canais desatualizados (mais de 3 h) e os que ainda não estão guardados são pedidos em segundo plano, aos poucos.
   - `adb logcat -s KidsPerf` mostra os tempos: arranque até à primeira linha, tempo de cada canal, toque até começar o vídeo e tamanho da cache de miniaturas.

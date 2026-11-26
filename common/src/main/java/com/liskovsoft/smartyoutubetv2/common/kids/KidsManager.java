@@ -478,6 +478,12 @@ public final class KidsManager {
             double score = stat != null ? stat.plays + stat.completed * 0.5 : 0;
             return score + (KidsFavorites.isFavorite(context, item.getVideoId()) ? 5 : 0);
         }
+
+        @Override
+        public int errors(MediaItem item) {
+            Context context = GlobalPreferences.context();
+            return context != null ? KidsVideoStats.getErrors(context, item.getVideoId()) : 0;
+        }
     };
 
     /**

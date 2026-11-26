@@ -86,6 +86,7 @@ public class VideoLoaderController extends BasePlayerController {
 
         item.isShuffled = false;
         KidsPerf.onVideoStart(item.videoId); // SmartTubeKids: timing log
+        kidsWatchFirstFrame(item); // SmartTubeKids: no first frame within 30 s = an error
         KidsManager.onLinkHandled(item.videoId); // SmartTubeKids: a link's video is loading
 
         if (!item.fromQueue && !item.belongsToPlaybackQueue()) {
@@ -166,8 +167,38 @@ public class VideoLoaderController extends BasePlayerController {
         return null;
     }
 
+    // SmartTubeKids: per-video error penalty (rows push failing videos back, 3+ errors hide them, no prefetch)
+    private Video mKidsWatchedVideo;
+    private boolean mKidsErrorRecorded; // one error per load attempt (the error fixer may retry several times)
+    private final Runnable mKidsNoFirstFrame = () -> kidsRecordError(mKidsWatchedVideo, "no first frame in 30 s");
+
+    private void kidsWatchFirstFrame(Video video) {
+        Utils.removeCallbacks(mKidsNoFirstFrame);
+        mKidsErrorRecorded = false;
+        if (KidsManager.isKidsUiEnabled()) {
+            mKidsWatchedVideo = video;
+            Utils.postDelayed(mKidsNoFirstFrame, 30_000);
+        }
+    }
+
+    private void kidsRecordError(Video video, String reason) {
+        Utils.removeCallbacks(mKidsNoFirstFrame);
+        if (video != null && KidsManager.isKidsUiEnabled() && !mKidsErrorRecorded) {
+            mKidsErrorRecorded = true;
+            com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoStats.recordError(getContext(), video.videoId, reason);
+        }
+    }
+
+    /**
+     * Playback exception from the engine (called by ErrorFixerController)
+     */
+    public void kidsOnEngineError(int type, Throwable error) {
+        kidsRecordError(getVideo(), "playback error " + type + (error != null ? " " + error.getClass().getSimpleName() : ""));
+    }
+
     @Override
     public void onPlay() {
+        Utils.removeCallbacks(mKidsNoFirstFrame); // SmartTubeKids: the first frame came
         Utils.removeCallbacks(mKidsCloseAfterEnd); // SmartTubeKids: played again (e.g. replay) - stay
         KidsPerf.onFirstFrame(getVideo() != null ? getVideo().videoId : null); // SmartTubeKids: timing log
         KidsScreenTime.onPlay(getContext(), getVideo() != null ? getVideo().videoId : null); // SmartTubeKids: count playback time
@@ -251,6 +282,9 @@ public class VideoLoaderController extends BasePlayerController {
     public void onPlayEnd() {
         KidsScreenTime.onStop(); // SmartTubeKids
         KidsVideoCache.onStop(getContext(), getVideo() != null ? getVideo().videoId : null, true); // completion counted first
+        if (getVideo() != null && KidsManager.isKidsUiEnabled()) { // a full play: one error less
+            com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoStats.recordSuccess(getContext(), getVideo().videoId);
+        }
         if (getPlayer() == null) {
             return;
         }
@@ -352,6 +386,7 @@ public class VideoLoaderController extends BasePlayerController {
                 .subscribe(this::processFormatInfo,
                            error -> {
                                getPlayer().showProgressBar(false);
+                               kidsRecordError(video, "player data: " + error.getClass().getSimpleName()); // SmartTubeKids
                                mErrorFixerController.runFormatErrorAction(error);
                            });
     }
@@ -385,6 +420,7 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         if (formatInfo.isUnplayable()) {
+            kidsRecordError(getVideo(), "unplayable: " + formatInfo.getPlayabilityReason()); // SmartTubeKids
             if (isEmbedPlayer()) {
                 player.finish();
                 return;

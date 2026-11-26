@@ -31,6 +31,7 @@ public class KidsRowOrderTest {
     }
 
     private final Map<String, Double> mScores = new HashMap<>();
+    private final Map<String, Integer> mErrors = new HashMap<>();
 
     private final KidsRowOrder.Info<V> mInfo = new KidsRowOrder.Info<V>() {
         @Override
@@ -52,6 +53,12 @@ public class KidsRowOrderTest {
         public double watchScore(V item) {
             Double score = mScores.get(item.id);
             return score != null ? score : 0;
+        }
+
+        @Override
+        public int errors(V item) {
+            Integer errors = mErrors.get(item.id);
+            return errors != null ? errors : 0;
         }
     };
 
@@ -103,6 +110,27 @@ public class KidsRowOrderTest {
         for (int i = 4; i < ordered.size(); i++) {
             assertTrue("position " + i, !ordered.get(i).channel.equals(ordered.get(i - 1).channel));
         }
+    }
+
+    @Test
+    public void failedVideosGoBackAndThreeErrorsHide() {
+        mScores.put("b5", 9.0);
+        mErrors.put("b5", 1); // most watched but failed once: not first any more
+        mErrors.put("a1", 1); // new but failed once
+        mErrors.put("c1", 2);
+        mErrors.put("b1", 3); // hidden
+
+        List<V> ordered = KidsRowOrder.order(row(), mInfo, NOW, "20261126|Canções", 40);
+        List<String> ids = ids(ordered);
+
+        assertTrue(!ids.contains("b1"));
+        assertEquals(23, ordered.size());
+        assertTrue(!ids.subList(0, 20).contains("b5"));
+        assertTrue(!ids.subList(0, 20).contains("a1"));
+        assertEquals("c1", ids.get(ids.size() - 1)); // 2 errors: last
+        assertTrue(ids.indexOf("b5") >= 20 && ids.indexOf("a1") >= 20); // 1 error: just before
+        assertEquals("a2", ids.get(0)); // the newest without errors move up (a1, c1 failed)
+        assertEquals("b2", ids.get(1));
     }
 
     @Test

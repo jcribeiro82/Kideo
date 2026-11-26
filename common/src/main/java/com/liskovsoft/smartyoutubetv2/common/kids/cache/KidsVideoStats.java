@@ -27,6 +27,7 @@ import java.util.Map;
  */
 public final class KidsVideoStats {
     private static final String FILE_NAME = "kids_video_stats.json";
+    public static final long ERROR_DECAY_MS = 7L * 24 * 60 * 60 * 1000;
     private static Map<String, Stat> sStats;
 
     public static final class Stat {
@@ -44,6 +45,16 @@ public final class KidsVideoStats {
         public String channelId;
         public String thumbUrl;
         public long durationMs;
+        public int errors; // failed loads/plays (see recordError)
+        public long lastErrorMs;
+        public String lastErrorReason;
+
+        /**
+         * Errors that still count: forgotten 7 days after the last one
+         */
+        public int effectiveErrors(long nowMs) {
+            return errors > 0 && nowMs - lastErrorMs <= ERROR_DECAY_MS ? errors : 0;
+        }
 
         Stat(String videoId) {
             this.videoId = videoId;
@@ -101,6 +112,51 @@ public final class KidsVideoStats {
         return result;
     }
 
+    /**
+     * A video failed to load or play: one more error (rows push it back, 3+ hide it, no prefetch)
+     */
+    public static void recordError(Context context, @Nullable String videoId, String reason) {
+        if (videoId == null) {
+            return;
+        }
+        int errors;
+        synchronized (KidsVideoStats.class) {
+            Stat stat = get(context, videoId);
+            long now = System.currentTimeMillis();
+            if (stat.effectiveErrors(now) == 0) {
+                stat.errors = 0; // the old ones have decayed
+            }
+            stat.errors++;
+            stat.lastErrorMs = now;
+            stat.lastErrorReason = reason;
+            errors = stat.errors;
+            save(context);
+        }
+        com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("video error penalty %s: %d (%s)", videoId, errors, reason);
+    }
+
+    /**
+     * A full play: one error less (transient failures recover)
+     */
+    public static synchronized void recordSuccess(Context context, @Nullable String videoId) {
+        if (videoId == null) {
+            return;
+        }
+        Stat stat = peek(context, videoId);
+        if (stat != null && stat.errors > 0) {
+            stat.errors--;
+            save(context);
+        }
+    }
+
+    public static synchronized int getErrors(Context context, @Nullable String videoId) {
+        if (videoId == null) {
+            return 0;
+        }
+        Stat stat = peek(context, videoId);
+        return stat != null ? stat.effectiveErrors(System.currentTimeMillis()) : 0;
+    }
+
     public static synchronized void clearCacheFlags(Context context) {
         ensureLoaded(context);
         for (Stat stat : sStats.values()) {
@@ -133,6 +189,11 @@ public final class KidsVideoStats {
                 json.putOpt("ch", stat.channelId);
                 json.putOpt("th", stat.thumbUrl);
                 json.put("d", stat.durationMs);
+                if (stat.errors > 0) {
+                    json.put("e", stat.errors);
+                    json.put("el", stat.lastErrorMs);
+                    json.putOpt("er", stat.lastErrorReason);
+                }
                 array.put(json);
             }
             File file = new File(context.getFilesDir(), FILE_NAME);
@@ -184,6 +245,9 @@ public final class KidsVideoStats {
                 stat.channelId = json.has("ch") ? json.optString("ch", null) : null;
                 stat.thumbUrl = json.has("th") ? json.optString("th", null) : null;
                 stat.durationMs = json.optLong("d");
+                stat.errors = json.optInt("e");
+                stat.lastErrorMs = json.optLong("el");
+                stat.lastErrorReason = json.has("er") ? json.optString("er", null) : null;
                 sStats.put(stat.videoId, stat);
             }
         } catch (Exception e) {
