@@ -1,6 +1,6 @@
 # SmartTube Kids PT-PT - frases da voz do herói (pt-PT)
 # Formato: chave | frase genérica | frase com nomes (opcional: {nome} = criança, {heroi} = herói) | @voz=predefinição (opcional)
-# Vozes: heroi (Duarte, por omissão), treinadora (Raquel: as instruções dos exercícios ex_*)
+# Vozes: heroi (Duarte) em todas as frases; outras predefinições (ex.: treinadora) existem no gerador
 # Cada frase é sintetizada inteira (sem juntar bocados). As frases com nomes geram <chave>__nome.ogg.
 # Evitar palavras inglesas e interjeições como "Ups" (a voz pronuncia mal).
 
@@ -27,13 +27,13 @@ move_jump | Salta!
 move_toes | Toca nos pés!
 move_turn | Dá uma volta!
 # Pausas: um exercício de cada vez (a voz começa com o movimento do herói)
-ex_stretch | Estica os braços para cima! | @voz=treinadora
-ex_jump | Salta! | @voz=treinadora
-ex_toes | Toca com as mãos nos pés! | @voz=treinadora
-ex_turn | Dá uma volta! | @voz=treinadora
-ex_clap | Bate palmas! | @voz=treinadora
-ex_shake | Abana os braços! | @voz=treinadora
-ex_march | Marcha sem sair do lugar! | @voz=treinadora
+ex_stretch | Estica os braços para cima!
+ex_jump | Salta!
+ex_toes | Toca com as mãos nos pés!
+ex_turn | Dá uma volta!
+ex_clap | Bate palmas!
+ex_shake | Abana os braços!
+ex_march | Marcha sem sair do lugar!
 break_end | Muito bem! Agora vamos ver o vídeo! | Muito bem {nome}! Agora vamos ver o vídeo!
 # Ecrãs de fim e de vídeo bloqueado
 bedtime | Está na hora de dormir! Boa noite! | Está na hora de dormir {nome}! Boa noite!

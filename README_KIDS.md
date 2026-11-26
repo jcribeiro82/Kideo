@@ -106,8 +106,8 @@ Quem usa a app escolhe estes nomes e é responsável pela escolha. O projeto só
   - Se faltar uma frase, fica em silêncio (o herói e os pictogramas continuam a mostrar o que fazer) e o
     `kids_perf.log` regista `voice: missing clip <chave>`. A voz do Android só é usada se os pais ligarem
     **Voz do sistema** (Outros, desligada por omissão) e só se for mesmo pt-PT (nunca pt-BR nem a voz por omissão).
-  - Duas vozes: o herói (`heroi`: Duarte, +15%, +35Hz) e a **treinadora** (`treinadora`: Raquel, +12%, +10Hz), que diz as
-    instruções dos exercícios (`ex_*`). Em `phrases.txt` uma quarta coluna `@voz=<predefinição>` escolhe a voz;
+  - Todas as frases usam a voz do herói (`heroi`: Duarte, +15%, +35Hz). O gerador tem também a predefinição
+    `treinadora` (Raquel, +12%, +10Hz), não usada por omissão. Em `phrases.txt` uma quarta coluna `@voz=<predefinição>` escolhe a voz;
     `--preset nome=VOZ,RATE,PITCH` muda ou acrescenta predefinições e `--only ex_` gera só essas frases.
   - Importar o pack só acontece quando os pais escolhem *Importar pack de voz*: as frases são **juntadas** (nada é
     apagado) e, se o pack instalado for mais recente (`created` em `pack.json`), só entram as frases em falta.

@@ -12,7 +12,7 @@ Optional: ffmpeg on PATH -> smaller Ogg Vorbis clips; without ffmpeg the clips s
 
 Voices (presets; a phrase without @voz uses "heroi"):
   heroi       pt-PT-DuarteNeural  +15%  +35Hz   (the hero; --voice/--rate/--pitch change it)
-  treinadora  pt-PT-RaquelNeural  +12%  +10Hz   (the coach: the exercise instructions, ex_*)
+  treinadora  pt-PT-RaquelNeural  +12%  +10Hz   (optional coach voice; not used by default)
   --preset nome=VOZ,RATE,PITCH changes or adds a preset (repeatable). The presets used go into pack.json.
 
 Usage:
