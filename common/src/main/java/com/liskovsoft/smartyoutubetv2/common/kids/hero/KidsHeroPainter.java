@@ -13,14 +13,14 @@ public final class KidsHeroPainter {
     public static final float VIEW_TOP = -132;
     public static final float VIEW_BOTTOM = 8;
     public static final float VIEW_HALF_W = 50;
-    private static final int SUIT = 0xFF1E5BC6;
+    private static int SUIT = 0xFF1E5BC6;
     private static final int OUTLINE = 0xFF0B2A66;
-    private static final int RED = 0xFFD32F2F;
+    private static int RED = 0xFFD32F2F;
     private static final int RED_DARK = 0xFF8E1B1B;
     private static final int SKIN = 0xFFFFCC99;
     private static final int HAIR = 0xFF6D4C41;
-    private static final int MASK = 0xFF1565C0;
-    private static final int YELLOW = 0xFFFFD54F;
+    private static int MASK = 0xFF1565C0;
+    private static int YELLOW = 0xFFFFD54F;
     private static final int WHITE = 0xFFFFFFFF;
     private static final int INK = 0xFF1A1A1A;
 
@@ -42,6 +42,18 @@ public final class KidsHeroPainter {
     }
 
     private KidsHeroPainter() {
+    }
+
+    /**
+     * Hero pack palette: primary = suit and mask, secondary = cape, gloves and boots, accent = star.
+     * null keeps the original colours.
+     */
+    public static void setPalette(@androidx.annotation.Nullable Integer primary, @androidx.annotation.Nullable Integer secondary,
+                                  @androidx.annotation.Nullable Integer accent) {
+        SUIT = primary != null ? primary : 0xFF1E5BC6;
+        MASK = primary != null ? primary : 0xFF1565C0;
+        RED = secondary != null ? secondary : 0xFFD32F2F;
+        YELLOW = accent != null ? accent : 0xFFFFD54F;
     }
 
     public static void paint(KidsHeroRig.Joints j, Pen pen) {

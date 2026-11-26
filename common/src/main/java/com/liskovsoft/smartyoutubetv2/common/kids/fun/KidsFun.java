@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.kids.fun;
 
+
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsStrings;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
@@ -157,7 +159,7 @@ public final class KidsFun {
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams((int) (height * 0.75f), height, Gravity.BOTTOM | Gravity.END);
         content.addView(hero, params);
         hero.play(com.liskovsoft.smartyoutubetv2.common.kids.hero.KidsHeroRig.YAWN);
-        String text = activity.getString(R.string.kids_calm_time);
+        String text = KidsStrings.get(activity, R.string.kids_calm_time);
         say(activity, text, "calm_time");
         hero.postDelayed(() -> hero.play(com.liskovsoft.smartyoutubetv2.common.kids.hero.KidsHeroRig.WAVE_BYE), 3_600);
         hero.postDelayed(() -> content.removeView(hero), 6_500);

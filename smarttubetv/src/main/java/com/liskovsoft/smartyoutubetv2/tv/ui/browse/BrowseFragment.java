@@ -130,7 +130,13 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                     ((android.widget.ImageView) badge).setScaleType(android.widget.ImageView.ScaleType.FIT_START);
                 }
             }
-            titleView.setBackgroundColor(0xFF0D3C8C); // kids blue, opaque
+            Integer packColor = null; // the hero pack palette "background", else kids blue
+            com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.Pack hero =
+                    com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.hero(titleView.getContext());
+            if (hero != null) {
+                packColor = hero.manifest.palette.get("background");
+            }
+            titleView.setBackgroundColor(packColor != null ? packColor : 0xFF0D3C8C); // opaque
             titleView.bringToFront();
             if (android.os.Build.VERSION.SDK_INT >= 21) {
                 titleView.setElevation(32 * getResources().getDisplayMetrics().density); // above the cards' shadows/zoom

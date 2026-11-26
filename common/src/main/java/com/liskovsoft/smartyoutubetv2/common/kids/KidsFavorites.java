@@ -181,7 +181,7 @@ public final class KidsFavorites {
             items.add(SimpleMediaItem.from(video));
         }
 
-        MediaGroup row = new KidsChannelGroup(items, context.getString(R.string.kids_favorites_row), null);
+        MediaGroup row = new KidsChannelGroup(items, KidsStrings.get(context, R.string.kids_favorites_row), null);
         sLastRow = new java.lang.ref.WeakReference<>(row);
         return row;
     }

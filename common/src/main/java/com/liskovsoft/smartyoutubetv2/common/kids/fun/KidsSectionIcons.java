@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.kids.fun;
 
+
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsStrings;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
@@ -61,10 +63,10 @@ public final class KidsSectionIcons {
         if (title == null) {
             return OTHER;
         }
-        if (title.equals(context.getString(R.string.kids_highlights))) {
+        if (title.equals(KidsStrings.get(context, R.string.kids_highlights))) {
             return HIGHLIGHTS;
         }
-        if (title.equals(context.getString(R.string.kids_favorites_row))) {
+        if (title.equals(KidsStrings.get(context, R.string.kids_favorites_row))) {
             return FAVORITES;
         }
         String s = title.toLowerCase(Locale.ROOT);

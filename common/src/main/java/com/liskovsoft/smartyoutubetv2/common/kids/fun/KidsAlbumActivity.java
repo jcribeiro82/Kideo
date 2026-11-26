@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.kids.fun;
 
+
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsStrings;
 import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
@@ -93,7 +95,7 @@ public class KidsAlbumActivity extends Activity {
             circle.setColor(Color.RED);
             back.setBackground(circle);
         }
-        back.setContentDescription(getString(R.string.kids_back));
+        back.setContentDescription(KidsStrings.get(this, R.string.kids_back));
         back.setOnClickListener(v -> finish());
         int size = (int) (64 * getResources().getDisplayMetrics().density);
         FrameLayout.LayoutParams backParams = new FrameLayout.LayoutParams(size, size, Gravity.TOP | Gravity.START);
@@ -102,7 +104,7 @@ public class KidsAlbumActivity extends Activity {
 
         setContentView(root);
 
-        String text = getString(R.string.kids_album);
+        String text = KidsStrings.get(this, R.string.kids_album);
         mScript = new KidsScript(mVoice, hero);
         mScript.say(text, "album", () -> hero.play(earned > 0 ? KidsHeroRig.CHEER : KidsHeroRig.WAVE_BYE), 2_500)
                 .run(() -> hero.play(KidsHeroRig.IDLE));

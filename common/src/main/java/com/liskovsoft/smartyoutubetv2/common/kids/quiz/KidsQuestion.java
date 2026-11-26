@@ -256,8 +256,19 @@ public final class KidsQuestion {
         return q;
     }
 
+    @androidx.annotation.Nullable
+    private static java.util.List<String[]> sPackWords; // {letter, word} from the country pack
+
+    /**
+     * First-letter words from the active country pack (null = the built-in pt-PT words)
+     */
+    public static void setFirstLetterWords(@androidx.annotation.Nullable java.util.List<String[]> words) {
+        sPackWords = words != null && words.size() >= 3 ? words : null;
+    }
+
     private static KidsQuestion firstLetter(Random random) {
-        String[] word = WORDS[random.nextInt(WORDS.length)];
+        String[] word = sPackWords != null ? new String[] {"", sPackWords.get(random.nextInt(sPackWords.size()))[1]}
+                : WORDS[random.nextInt(WORDS.length)];
         char first = Character.toUpperCase(word[1].charAt(0));
         KidsQuestion q = new KidsQuestion();
         q.prompt = word[1] + " começa com que letra?";

@@ -31,7 +31,19 @@ final class KidsLoaderView extends LinearLayout {
         float density = context.getResources().getDisplayMetrics().density;
 
         mImage = new ImageView(context);
-        mImage.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.progress_large_holo));
+        // The hero pack's image (gently rocking), else the built-in animated hero on its web line
+        android.graphics.Bitmap packHero = com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.heroImage(context, "hero",
+                (int) (210 * context.getResources().getDisplayMetrics().density));
+        if (packHero != null) {
+            mImage.setImageBitmap(packHero);
+            android.animation.ObjectAnimator rock = android.animation.ObjectAnimator.ofFloat(mImage, "rotation", -8f, 8f);
+            rock.setDuration(900);
+            rock.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+            rock.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            mImage.setTag(rock);
+        } else {
+            mImage.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.progress_large_holo));
+        }
         mImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
         addView(mImage, new LayoutParams((int) (210 * density), (int) (210 * density)));
 
@@ -68,6 +80,15 @@ final class KidsLoaderView extends LinearLayout {
     }
 
     private void setAnimationRunning(boolean running) {
+        if (mImage != null && mImage.getTag() instanceof android.animation.ValueAnimator) { // hero pack image
+            android.animation.ValueAnimator rock = (android.animation.ValueAnimator) mImage.getTag();
+            if (running && !rock.isStarted()) {
+                rock.start();
+            } else if (!running && rock.isStarted()) {
+                rock.cancel();
+            }
+            return;
+        }
         Drawable drawable = mImage != null ? mImage.getDrawable() : null;
 
         if (!(drawable instanceof Animatable)) {

@@ -34,7 +34,7 @@ import java.util.Locale;
 public final class KidsVoice {
     public static final String NAME_SUFFIX = "__nome";
     private static final String DIR = "voice";
-    private static final String[] EXTENSIONS = {".ogg", ".mp3"};
+    private static final String[] EXTENSIONS = {".ogg", ".mp3", ".wav"};
     private final Context mContext;
     private final boolean mEnabled;
     private final boolean mSystemVoice;
@@ -152,6 +152,14 @@ public final class KidsVoice {
                 File generic = new File(packDir, key + ext);
                 if (generic.isFile() && play(generic.getAbsolutePath(), null, call)) {
                     return;
+                }
+            }
+            for (File dir : com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.voiceDirs(mContext)) { // hero/country packs
+                for (String ext : EXTENSIONS) {
+                    File clip = new File(dir, key + ext);
+                    if (clip.isFile() && play(clip.getAbsolutePath(), null, call)) {
+                        return;
+                    }
                 }
             }
             for (String ext : EXTENSIONS) {

@@ -25,6 +25,18 @@ public final class KidsLanguageDetector {
     private static final Map<String, Integer> PT_BR_WORDS = new HashMap<>();
     private static final Map<String, Set<String>> STOP_WORDS = new HashMap<>();
 
+    /**
+     * Country pack markers (language.json): positive = the wanted variant, negative = the variant to tell apart
+     */
+    public static synchronized void addMarkers(java.util.Collection<String> positive, java.util.Collection<String> negative) {
+        for (String word : positive) {
+            PT_PT_WORDS.put(word, 2);
+        }
+        for (String word : negative) {
+            PT_BR_WORDS.put(word, 2);
+        }
+    }
+
     static {
         // European Portuguese markers
         for (String word : new String[] {"autocarro", "comboio", "ecrã", "telemóvel", "telemóveis", "equipa", "gelado", "gelados",

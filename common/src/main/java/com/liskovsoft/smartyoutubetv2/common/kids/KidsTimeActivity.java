@@ -248,7 +248,7 @@ public class KidsTimeActivity extends Activity {
                 back.setBackground(circle);
             }
             back.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            back.setContentDescription(getString(R.string.kids_back));
+            back.setContentDescription(KidsStrings.get(this, R.string.kids_back));
             back.setOnClickListener(v -> finish());
             back.setFocusable(true);
             int size = (int) (screenH * 0.36f);
@@ -259,7 +259,7 @@ public class KidsTimeActivity extends Activity {
             back.requestFocus();
         } else {
             // Small parent button (PIN)
-            TextView parents = text(getString(R.string.kids_parents_button), 18, Color.WHITE);
+            TextView parents = text(KidsStrings.get(this, R.string.kids_parents_button), 18, Color.WHITE);
             GradientDrawable bgButton = new GradientDrawable();
             bgButton.setColor(0x55000000);
             bgButton.setCornerRadius(dp(18));
@@ -281,7 +281,7 @@ public class KidsTimeActivity extends Activity {
         boolean bedtime = KidsScreenTime.isBedtime(KidsData.instance(this));
         String text = KidsManager.withName(this, getString(bedtime ? R.string.kids_bedtime_goodbye : R.string.kids_time_over));
         mTitle.setText(text);
-        mSubtitle.setText(bedtime ? "" : getString(R.string.kids_time_over_sub));
+        mSubtitle.setText(bedtime ? "" : KidsStrings.get(this, R.string.kids_time_over_sub));
         mScript = new KidsScript(mVoice, mHero);
         if (bedtime) {
             mScript.run(() -> mHero.play(KidsHeroRig.YAWN)).pause(1_500);
@@ -303,8 +303,8 @@ public class KidsTimeActivity extends Activity {
     // Blocked video
 
     private void startBlocked() {
-        String text = getString(R.string.kids_blocked);
-        String back = getString(R.string.kids_blocked_back);
+        String text = KidsStrings.get(this, R.string.kids_blocked);
+        String back = KidsStrings.get(this, R.string.kids_blocked_back);
         mTitle.setText(text);
         mScript = new KidsScript(mVoice, mHero);
         mScript.say(text, "blocked", () -> mHero.play(KidsHeroRig.SHRUG), 2_200)
@@ -328,7 +328,7 @@ public class KidsTimeActivity extends Activity {
         }
         Collections.shuffle(order);
 
-        String intro = KidsManager.withName(this, getString(R.string.kids_break_title));
+        String intro = KidsManager.withName(this, KidsStrings.get(this, R.string.kids_break_title));
         mTitle.setText(intro);
         mScript = new KidsScript(mVoice, mHero);
         mScript.say(intro, "break_start", () -> mHero.play(KidsHeroRig.SHAKE_ARMS), 2_500);
@@ -356,7 +356,7 @@ public class KidsTimeActivity extends Activity {
             }
         }
 
-        String end = KidsManager.withName(this, getString(R.string.kids_break_end));
+        String end = KidsManager.withName(this, KidsStrings.get(this, R.string.kids_break_end));
         mScript.run(() -> {
             mPictogram.setPictogram(KidsHeroRig.CHEER);
             mSubtitle.setText("");
@@ -388,12 +388,12 @@ public class KidsTimeActivity extends Activity {
                 com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter.instance(this);
         KidsData data = KidsData.instance(this);
         dialog.appendSingleButton(com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem.from(
-                getString(R.string.kids_time_add_15), o -> unlock(() -> data.addExtraMsToday(15 * 60_000L), dialog)));
+                KidsStrings.get(this, R.string.kids_time_add_15), o -> unlock(() -> data.addExtraMsToday(15 * 60_000L), dialog)));
         dialog.appendSingleButton(com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem.from(
-                getString(R.string.kids_time_add_30), o -> unlock(() -> data.addExtraMsToday(30 * 60_000L), dialog)));
+                KidsStrings.get(this, R.string.kids_time_add_30), o -> unlock(() -> data.addExtraMsToday(30 * 60_000L), dialog)));
         dialog.appendSingleButton(com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem.from(
-                getString(R.string.kids_time_unlock_day), o -> unlock(data::setUnlimitedToday, dialog)));
-        dialog.showDialog(getString(R.string.kids_time));
+                KidsStrings.get(this, R.string.kids_time_unlock_day), o -> unlock(data::setUnlimitedToday, dialog)));
+        dialog.showDialog(KidsStrings.get(this, R.string.kids_time));
     }
 
     private void unlock(Runnable action,

@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.kids.fun;
 
+
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsStrings;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -28,7 +30,7 @@ public final class KidsHeartView extends android.view.View {
     public KidsHeartView(Context context) {
         super(context);
         setFocusable(false);
-        setContentDescription(context.getString(R.string.kids_favorites_row));
+        setContentDescription(KidsStrings.get(context, R.string.kids_favorites_row));
         setOnClickListener(v -> toggle());
     }
 
@@ -50,7 +52,7 @@ public final class KidsHeartView extends android.view.View {
         invalidate();
 
         if (mFavorite) {
-            String text = getContext().getString(R.string.kids_favorite_added);
+            String text = KidsStrings.get(getContext(), R.string.kids_favorite_added);
             MessageHelpers.showMessage(getContext(), text);
             KidsFun.say(getContext(), KidsManager.withName(getContext(), text), "fav_added");
             if (KidsFun.isAnimationsEnabled(getContext())) {

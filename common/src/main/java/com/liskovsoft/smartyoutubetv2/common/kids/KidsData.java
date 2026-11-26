@@ -51,7 +51,10 @@ public class KidsData {
     private int mSearchMode;
     private long mPausedUntilMs;
 
+    private final Context mContext;
+
     private KidsData(Context context) {
+        mContext = context;
         mPrefs = AppPrefs.instance(context);
         mIsKidsBuild = context.getResources().getBoolean(R.bool.kids_build);
         restoreState();
@@ -145,7 +148,12 @@ public class KidsData {
      */
     public String getHeroName() {
         String name = mPrefs.getString("kids_hero_name", "");
-        return name == null || name.trim().isEmpty() ? DEFAULT_HERO_NAME : name.trim();
+        if (name == null || name.trim().isEmpty()) {
+            com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.Pack hero =
+                    com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.hero(mContext);
+            return hero != null ? hero.manifest.displayName : DEFAULT_HERO_NAME;
+        }
+        return name.trim();
     }
 
     public void setHeroName(String name) {

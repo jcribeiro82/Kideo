@@ -638,7 +638,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         if (videoGroup.getPosition() == 0) { // a new Home load
             mKidsFavoritesRowId = -1;
             mKidsFavoritesPosition = -1;
-            mKidsHighlightsFirst = getContext().getString(R.string.kids_highlights).equals(mediaGroup.getTitle());
+            mKidsHighlightsFirst = com.liskovsoft.smartyoutubetv2.common.kids.KidsStrings.get(getContext(), R.string.kids_highlights).equals(mediaGroup.getTitle());
         }
         if (KidsFavorites.isRow(mediaGroup)) {
             mKidsFavoritesRowId = videoGroup.getId();

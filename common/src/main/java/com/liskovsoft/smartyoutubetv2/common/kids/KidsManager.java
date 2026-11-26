@@ -158,6 +158,7 @@ public final class KidsManager {
         }
 
         KidsPerf.onAppStart(context);
+        applyPacks(context);
         registerConnectivityReceiver(context);
         KidsVideoCache.applyClientOption(context);
         Context cacheContext = context.getApplicationContext();
@@ -231,6 +232,31 @@ public final class KidsManager {
                 KidsPerf.log("memory: low memory");
             }
         });
+    }
+
+    /**
+     * The active hero/country packs: hero palette, language markers, quiz words (call again after a change)
+     */
+    public static void applyPacks(Context context) {
+        com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.Pack hero =
+                com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.hero(context);
+        com.liskovsoft.smartyoutubetv2.common.kids.hero.KidsHeroPainter.setPalette(
+                hero != null ? hero.manifest.palette.get("primary") : null,
+                hero != null ? hero.manifest.palette.get("secondary") : null,
+                hero != null ? hero.manifest.palette.get("accent") : null);
+        Set<String>[] markers = com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.languageMarkers(context);
+        if (markers != null) {
+            KidsLanguageDetector.addMarkers(markers[0], markers[1]);
+        }
+        com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.Pack country =
+                com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.country(context);
+        String quiz = country != null ? country.readText(country.manifest.quiz) : null;
+        try {
+            com.liskovsoft.smartyoutubetv2.common.kids.quiz.KidsQuestion.setFirstLetterWords(
+                    quiz != null ? com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManifest.parseFirstLetterWords(quiz) : null);
+        } catch (IllegalArgumentException e) {
+            com.liskovsoft.smartyoutubetv2.common.kids.quiz.KidsQuestion.setFirstLetterWords(null);
+        }
     }
 
     public static boolean isStrictHomeEnabled(Context context) {
@@ -333,7 +359,7 @@ public final class KidsManager {
             List<MediaGroup> first = new ArrayList<>(head);
             MediaGroup favorites = KidsFavorites.createRow(appContext);
             if (favorites != null) {
-                boolean afterHighlights = !first.isEmpty() && appContext.getString(R.string.kids_highlights).equals(first.get(0).getTitle());
+                boolean afterHighlights = !first.isEmpty() && KidsStrings.get(appContext, R.string.kids_highlights).equals(first.get(0).getTitle());
                 first.add(afterHighlights ? 1 : 0, favorites);
             }
 
@@ -748,7 +774,7 @@ public final class KidsManager {
 
         Collections.sort(result, (o1, o2) -> Long.compare(o2.getPublishedDate(), o1.getPublishedDate()));
 
-        return new KidsChannelGroup(result, context.getString(R.string.kids_highlights), null);
+        return new KidsChannelGroup(result, KidsStrings.get(context, R.string.kids_highlights), null);
     }
 
     /**
@@ -946,7 +972,7 @@ public final class KidsManager {
                 KidsFun.onHomeReady(context, false); // calm time only, no extra wave
                 return;
             }
-            String text = withName(context, context.getString(R.string.kids_hello));
+            String text = withName(context, KidsStrings.get(context, R.string.kids_hello));
             MessageHelpers.showMessage(context, text);
             if (sGreetingVoice == null) {
                 sGreetingVoice = new KidsVoice(context);
@@ -989,7 +1015,7 @@ public final class KidsManager {
         if (password == null) {
             SimpleEditDialog.showPassword(
                     context,
-                    context.getString(R.string.kids_create_pin),
+                    KidsStrings.get(context, R.string.kids_create_pin),
                     null,
                     newValue -> {
                         if (newValue == null || newValue.trim().length() < 4) {
@@ -1002,7 +1028,7 @@ public final class KidsManager {
         } else {
             SimpleEditDialog.showPassword(
                     context,
-                    context.getString(R.string.kids_enter_pin),
+                    KidsStrings.get(context, R.string.kids_enter_pin),
                     null,
                     newValue -> {
                         if (Utils.passwordMatch(password, newValue)) {
@@ -1094,14 +1120,23 @@ public final class KidsManager {
 
     private static void forceLocale(Context context) {
         LocaleUpdater updater = new LocaleUpdater(context);
+        String lang = KIDS_LANG;
+        String country = KIDS_COUNTRY;
+        com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.Pack pack =
+                com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.country(context);
+        if (pack != null && pack.manifest.gl != null) { // the country pack's hl/gl
+            country = pack.manifest.gl;
+            String hl = pack.manifest.hl != null ? pack.manifest.hl : pack.manifest.locale;
+            lang = hl.contains("-") ? hl.replace('-', '_') : hl + "_" + country;
+        }
 
-        if (KIDS_LANG.equals(updater.getPreferredLanguage()) && KIDS_COUNTRY.equals(updater.getPreferredCountry())) {
+        if (lang.equals(updater.getPreferredLanguage()) && country.equals(updater.getPreferredCountry())) {
             return;
         }
 
-        // hl=pt-PT, gl=PT for all InnerTube requests (see LocaleManager/PostDataHelper) and the app UI
-        updater.setPreferredLanguage(KIDS_LANG);
-        updater.setPreferredCountry(KIDS_COUNTRY);
+        // hl/gl (pt-PT/PT by default) for all InnerTube requests (see LocaleManager/PostDataHelper) and the app UI
+        updater.setPreferredLanguage(lang);
+        updater.setPreferredCountry(country);
         LocaleUpdater.clearCache();
         LocaleManager.unhold();
         LocaleUpdater.applySavedLocale(context);
@@ -1228,8 +1263,8 @@ public final class KidsManager {
         }
         Utils.postDelayed(() -> {
             AppDialogPresenter dialog = AppDialogPresenter.instance(context);
-            dialog.appendSingleButton(UiOptionItem.from(context.getString(R.string.kids_back), option -> dialog.closeDialog()));
-            dialog.showDialog(context.getString(R.string.kids_video_not_allowed));
+            dialog.appendSingleButton(UiOptionItem.from(KidsStrings.get(context, R.string.kids_back), option -> dialog.closeDialog()));
+            dialog.showDialog(KidsStrings.get(context, R.string.kids_video_not_allowed));
         }, 500);
     }
 
@@ -1239,8 +1274,18 @@ public final class KidsManager {
     private static void mergeSeedAllowList(Context context) {
         InputStream is = null;
         try {
-            is = context.getResources().openRawResource(R.raw.kids_allowlist_seed);
-            List<AllowedChannelData.Entry> seed = AllowedChannelData.parseText(Helpers.toString(is));
+            // The active country pack brings its own channel seed; otherwise the bundled pt-PT one
+            com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.Pack country =
+                    com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.country(context);
+            String packSeed = country != null ? country.readText(country.manifest.allowlist) : null;
+            String seedText;
+            if (packSeed != null) {
+                seedText = packSeed;
+            } else {
+                is = context.getResources().openRawResource(R.raw.kids_allowlist_seed);
+                seedText = Helpers.toString(is);
+            }
+            List<AllowedChannelData.Entry> seed = AllowedChannelData.parseText(seedText);
 
             // Add only the seed channels never offered before (enabled or, for '- ' lines, disabled),
             // so a channel removed/unticked by the parent is never changed

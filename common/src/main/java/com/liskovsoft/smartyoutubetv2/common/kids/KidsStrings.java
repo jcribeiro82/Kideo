@@ -1,0 +1,26 @@
+package com.liskovsoft.smartyoutubetv2.common.kids;
+
+import android.content.Context;
+
+import com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager;
+
+/**
+ * SmartTubeKids texts: the active country pack can override any kids_* string (strings.json); otherwise the app
+ * resources (pt-PT) are used.
+ */
+public final class KidsStrings {
+    private KidsStrings() {
+    }
+
+    public static String get(Context context, int resId) {
+        try {
+            String override = PackManager.string(context, context.getResources().getResourceEntryName(resId));
+            if (override != null) {
+                return override;
+            }
+        } catch (Exception e) {
+            // not a named resource: the app text
+        }
+        return context.getString(resId);
+    }
+}
