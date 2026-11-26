@@ -1,0 +1,5 @@
+{
+  "positive": ["colour", "colours", "favourite", "mum", "nappy", "fire engine"],
+  "negative": ["color", "colors", "favorite", "mom", "diaper", "fire truck"],
+  "negativeLocale": "en-US"
+}

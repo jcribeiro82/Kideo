@@ -1,0 +1,11 @@
+{
+  "variant": {
+    "locale": "pt-PT",
+    "other": "pt-BR",
+    "positive": ["autocarro", "comboio", "casa de banho"],
+    "negative": ["ônibus", "trem"],
+    "negativeWeak": ["você"],
+    "positivePatterns": ["\\b(estou|estamos)\\s+a\\s+\\p{L}+(ar|er|ir)\\b"],
+    "negativePatterns": ["\\b(estou|estamos)\\s+\\p{L}+ndo\\b"]
+  }
+}

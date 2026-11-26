@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UCQkuKPaVlYK7QCIVTb0lV2Q"/>
+ <id>yt:channel:QkuKPaVlYK7QCIVTb0lV2Q</id>
+ <yt:channelId>QkuKPaVlYK7QCIVTb0lV2Q</yt:channelId>
+ <title>Colourblocks</title>
+ <author><name>Colourblocks</name><uri>https://www.youtube.com/channel/UCQkuKPaVlYK7QCIVTb0lV2Q</uri></author>
+ <published>2021-01-01T00:00:00+00:00</published>
+ <entry>
+  <id>yt:video:aaaaaaaaaaa</id>
+  <yt:videoId>aaaaaaaaaaa</yt:videoId>
+  <yt:channelId>UCQkuKPaVlYK7QCIVTb0lV2Q</yt:channelId>
+  <title>Learn Your Colours | Colourful Songs for Kids</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=aaaaaaaaaaa"/>
+  <published>2026-11-20T15:00:00+00:00</published>
+  <updated>2026-11-21T15:00:00+00:00</updated>
+  <media:group><media:title>Learn Your Colours</media:title><media:community><media:starRating count="10" average="5.00" min="1" max="5"/><media:statistics views="12345"/></media:community></media:group>
+ </entry>
+ <entry>
+  <id>yt:video:bbbbbbbbbbb</id>
+  <yt:videoId>bbbbbbbbbbb</yt:videoId>
+  <title>Red and Blue make Purple #shorts</title>
+  <link rel="alternate" href="https://www.youtube.com/shorts/bbbbbbbbbbb"/>
+  <published>2026-11-18T10:30:00+00:00</published>
+ </entry>
+ <entry>
+  <id>yt:video:ccccccccccc</id>
+  <yt:videoId>ccccccccccc</yt:videoId>
+  <title>My Favourite Colour is Yellow</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=ccccccccccc"/>
+  <published>2026-10-02T09:00:00+00:00</published>
+ </entry>
+</feed>

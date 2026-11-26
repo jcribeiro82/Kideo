@@ -27,6 +27,8 @@ Usage:
   python gen_voice.py --bundle                                    # generic phrases into smarttubetv/src/stkids/assets/voice/
   python gen_voice.py --median 250 --formant 1.18 --force         # a slightly older-sounding hero
   python gen_voice.py --effect none --rate +15% --pitch +35Hz --force   # the previous voice (no effect)
+  python gen_voice.py --generic-only --phrases packs/en-GB/phrases.txt --voice en-GB-MaisieNeural --effect none --out DIR
+  python gen_voice.py --named-only --name Rita --out DIR/names/rita     # names library (tools/packs/build_pack.py)
 
 Put the pack on the device (debug build):
   adb push tools/voice/out/pack /sdcard/Download/voz      (then Settings -> SmartTube Kids -> Importar pack de voz)
@@ -165,7 +167,7 @@ async def generate(phrases, out_dir, args, named_only=False, generic_only=False)
             jobs = []
             if not named_only:
                 jobs.append((key, generic))
-            if named and not generic_only:
+            if named and not generic_only and (not args.child_named_only or "{nome}" in named):
                 text = spoken_text(named, args)
                 if args.name or "{nome}" not in named:
                     jobs.append((key + NAMED_SUFFIX, text))
@@ -250,6 +252,10 @@ def main():
     parser.add_argument("--format", default="auto", choices=["auto", "ogg", "mp3"],
                         help="ogg or mp3; auto = ogg with parselmouth+soundfile (or ffmpeg), otherwise mp3")
     parser.add_argument("--force", action="store_true", help="regenerate existing files")
+    parser.add_argument("--generic-only", action="store_true",
+                        help="only the generic clips (no names), into --out (used by tools/packs/build_pack.py)")
+    parser.add_argument("--named-only", action="store_true",
+                        help="only the <key>__nome clips of phrases with {nome} (names library of a country pack)")
     args = parser.parse_args()
 
     args.effect_params = {
@@ -262,6 +268,9 @@ def main():
         "peak": args.peak,
     }
     args.presets = parse_presets(args)
+    if args.generic_only and args.named_only:
+        sys.exit("--generic-only and --named-only can't be used together")
+    args.child_named_only = args.named_only
     args.python_audio = has_python_audio()
     uses_effect = any(p["effect"] != EFFECT_NONE for p in args.presets.values())
 
@@ -286,6 +295,11 @@ def main():
         bundle_dir = os.path.join(ROOT, "smarttubetv", "src", "stkids", "assets", "voice")
         n = asyncio.run(generate(phrases, bundle_dir, args, generic_only=True))
         print(f"bundled {n} generic clips in {bundle_dir}")
+        return
+
+    if args.generic_only or args.named_only:
+        n = asyncio.run(generate(phrases, args.out, args, named_only=args.named_only, generic_only=args.generic_only))
+        print(f"generated {n} clips in {args.out}")
         return
 
     n = asyncio.run(generate(phrases, args.out, args))
