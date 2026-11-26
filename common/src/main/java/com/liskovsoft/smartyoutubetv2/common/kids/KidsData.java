@@ -135,6 +135,10 @@ public class KidsData {
      * Child's first name for friendly texts ("Olá, José!"). Stored only in the app preferences, never sent anywhere.
      */
     public String getChildName() {
+        String demo = KidsDemo.childName(); // screenshots (debug builds): never saved
+        if (demo != null) {
+            return demo;
+        }
         return mPrefs.getString("kids_child_name", "");
     }
 
@@ -146,6 +150,10 @@ public class KidsData {
      * Name of the hero character used in texts and in the voice pack (neutral default)
      */
     public String getHeroName() {
+        String demo = KidsDemo.heroName();
+        if (demo != null) {
+            return demo;
+        }
         String name = mPrefs.getString("kids_hero_name", "");
         if (name == null || name.trim().isEmpty()) {
             com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.Pack hero =

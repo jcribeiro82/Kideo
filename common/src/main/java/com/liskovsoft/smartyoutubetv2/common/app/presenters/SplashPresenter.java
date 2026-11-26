@@ -208,6 +208,8 @@ public class SplashPresenter extends BasePresenter<SplashView> {
             PlaybackPresenter.instance(getContext()).openVideo(videoId); // the normal kids path (gate, limits, challenge)
             return true;
         });
+        // adb shell am start -n org.smarttube.kids/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity --es kids_demo <screen>
+        mIntentChain.add(intent -> com.liskovsoft.smartyoutubetv2.common.kids.KidsDemo.handle(getContext(), intent));
         mIntentChain.add(intent -> {
             String accountName = IntentExtractor.extractAccountName(intent);
 

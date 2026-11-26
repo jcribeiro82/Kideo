@@ -63,6 +63,18 @@ public final class KidsQuiz {
         data.resetQuizTimer();
 
         sPending = onPass;
+        return startActivity(context);
+    }
+
+    /**
+     * Screenshots (KidsDemo): the challenge screen alone
+     */
+    public static void showDemo(Context context) {
+        sPending = null;
+        startActivity(context);
+    }
+
+    private static boolean startActivity(Context context) {
         Intent intent = new Intent(context, KidsQuizActivity.class);
         if (!(context instanceof Activity)) {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

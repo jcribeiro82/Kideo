@@ -114,7 +114,7 @@ public class KidsTimeActivity extends Activity {
      */
     private void recheckLimit() {
         mHero.removeCallbacks(mRecheck);
-        if (mMode != MODE_LIMIT || isFinishing()) {
+        if (mMode != MODE_LIMIT || isFinishing() || KidsDemo.isActive()) {
             return;
         }
         if (!KidsScreenTime.isTimeOver(KidsData.instance(this))) {
@@ -278,7 +278,7 @@ public class KidsTimeActivity extends Activity {
     // Goodbye (daily limit / bedtime)
 
     private void startGoodbye() {
-        boolean bedtime = KidsScreenTime.isBedtime(KidsData.instance(this));
+        boolean bedtime = KidsDemo.bedtime() != null ? KidsDemo.bedtime() : KidsScreenTime.isBedtime(KidsData.instance(this));
         String text = KidsManager.withName(this, getString(bedtime ? R.string.kids_bedtime_goodbye : R.string.kids_time_over));
         mTitle.setText(text);
         mSubtitle.setText(bedtime ? "" : KidsStrings.get(this, R.string.kids_time_over_sub));
@@ -295,7 +295,7 @@ public class KidsTimeActivity extends Activity {
      * Keeps waving (and yawning at bedtime), quietly
      */
     private void goodbyeLoop() {
-        boolean bedtime = KidsScreenTime.isBedtime(KidsData.instance(this));
+        boolean bedtime = KidsDemo.bedtime() != null ? KidsDemo.bedtime() : KidsScreenTime.isBedtime(KidsData.instance(this));
         mHero.play(bedtime && mHero.getAction() == KidsHeroRig.WAVE_BYE ? KidsHeroRig.YAWN : KidsHeroRig.WAVE_BYE);
         mHero.postDelayed(mGoodbyeLoop, 4_000);
     }
@@ -327,6 +327,10 @@ public class KidsTimeActivity extends Activity {
             order.add(i);
         }
         Collections.shuffle(order);
+        if (KidsDemo.exercise() >= 0 && KidsDemo.exercise() < EXERCISES.length) { // screenshots: this exercise first
+            order.remove(Integer.valueOf(KidsDemo.exercise()));
+            order.add(0, KidsDemo.exercise());
+        }
 
         String intro = KidsManager.withName(this, KidsStrings.get(this, R.string.kids_break_title));
         mTitle.setText(intro);

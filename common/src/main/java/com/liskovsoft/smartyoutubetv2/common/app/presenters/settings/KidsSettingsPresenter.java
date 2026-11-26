@@ -62,6 +62,13 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
         }
     }
 
+    /**
+     * Screenshots (KidsDemo, debug builds only): the parent settings without the PIN
+     */
+    public void showForDemo() {
+        showInt();
+    }
+
     private void showInt() {
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
 

@@ -61,7 +61,9 @@ public class KidsQuizActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         mData = KidsData.instance(this);
-        mQuestion = KidsQuestion.create(mData, new Random(), KidsQuestion.content(this));
+        String demo = com.liskovsoft.smartyoutubetv2.common.kids.KidsDemo.quizCategory(); // screenshots (debug builds)
+        mQuestion = demo != null ? KidsQuestion.create(demo, 5, false, new Random(), KidsQuestion.content(this))
+                : KidsQuestion.create(mData, new Random(), KidsQuestion.content(this));
 
         setContentView(buildLayout());
         showVisual(false);
