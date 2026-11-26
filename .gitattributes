@@ -1,0 +1,2 @@
+# SmartTubeKids: shell scripts must keep LF (bash fails on CRLF)
+*.sh text eol=lf
