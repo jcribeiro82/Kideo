@@ -281,25 +281,4 @@ public final class PackManifest {
         }
         return result;
     }
-
-    /**
-     * quiz.json first-letter words: [{"letter":"A","word":"ABELHA"}, ...]
-     */
-    public static List<String[]> parseFirstLetterWords(String json) {
-        List<String[]> result = new ArrayList<>();
-        try {
-            JSONArray words = new JSONObject(json).optJSONArray("firstLetter");
-            for (int i = 0; words != null && i < words.length(); i++) {
-                JSONObject word = words.getJSONObject(i);
-                String letter = word.optString("letter", "");
-                String text = word.optString("word", "");
-                if (letter.length() == 1 && !text.isEmpty()) {
-                    result.add(new String[] {letter.toUpperCase(Locale.ROOT), text});
-                }
-            }
-        } catch (JSONException e) {
-            throw new IllegalArgumentException("quiz.json is not valid JSON");
-        }
-        return result;
-    }
 }

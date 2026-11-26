@@ -1,0 +1,75 @@
+{
+ "_comment": "SmartTube Kids built-in quiz words (pt-PT). Country packs bring their own quiz.json in this format (see packs/_template).",
+ "letters": "ABCDEFGHIJLMNOPQRSTUVXZ",
+ "easyLetters": "AEIOUBCD",
+ "count": {
+  "prompt": "Quantos {word} há?",
+  "objects": [
+   {"emoji": "🍎", "word": "maçãs", "clip": "macas", "prompt": "Quantas maçãs há?"},
+   {"emoji": "⭐", "word": "estrelas", "clip": "estrelas", "prompt": "Quantas estrelas há?"},
+   {"emoji": "🎈", "word": "balões", "clip": "baloes"},
+   {"emoji": "🐟", "word": "peixes", "clip": "peixes"},
+   {"emoji": "🌼", "word": "flores", "clip": "flores", "prompt": "Quantas flores há?"},
+   {"emoji": "🚗", "word": "carros", "clip": "carros"}
+  ]
+ },
+ "fingers": "Quantos dedos?",
+ "whichHand": "Qual mão mostra {n}?",
+ "dominoTile": "Quantas bolinhas há na peça?",
+ "dominoBlack": "Quantas bolinhas pretas?",
+ "whichDomino": "Qual peça tem {n} bolinhas?",
+ "touchNumber": "Toca no {n}",
+ "whereMore": "Onde há mais {word}?",
+ "touchLetter": "Toca no {x}",
+ "touchLetterSpeech": "Toca na letra {x}",
+ "firstLetterPrompt": "{word} começa com que letra?",
+ "firstLetter": [
+  {"letter": "A", "word": "Abelha", "emoji": "🐝", "clip": "abelha"},
+  {"letter": "B", "word": "Bola", "emoji": "⚽", "clip": "bola"},
+  {"letter": "C", "word": "Casa", "emoji": "🏠", "clip": "casa"},
+  {"letter": "D", "word": "Dado", "emoji": "🎲", "clip": "dado"},
+  {"letter": "E", "word": "Elefante", "emoji": "🐘", "clip": "elefante"},
+  {"letter": "G", "word": "Gato", "emoji": "🐱", "clip": "gato"},
+  {"letter": "L", "word": "Lua", "emoji": "🌙", "clip": "lua"},
+  {"letter": "M", "word": "Maçã", "emoji": "🍎", "clip": "maca"},
+  {"letter": "P", "word": "Peixe", "emoji": "🐟", "clip": "peixe"},
+  {"letter": "R", "word": "Rato", "emoji": "🐭", "clip": "rato"},
+  {"letter": "S", "word": "Sapo", "emoji": "🐸", "clip": "sapo"},
+  {"letter": "V", "word": "Vaca", "emoji": "🐮", "clip": "vaca"},
+  {"letter": "U", "word": "Urso", "emoji": "🐻", "clip": "urso"},
+  {"letter": "C", "word": "Carro", "emoji": "🚗", "clip": "carro"},
+  {"letter": "N", "word": "Navio", "emoji": "🚢", "clip": "navio"},
+  {"letter": "B", "word": "Banana", "emoji": "🍌", "clip": "banana"}
+ ],
+ "colors": [
+  {"name": "vermelho", "color": "#E53935", "clip": "vermelho"},
+  {"name": "azul", "color": "#1E88E5", "clip": "azul"},
+  {"name": "amarelo", "color": "#FDD835", "clip": "amarelo"},
+  {"name": "verde", "color": "#43A047", "clip": "verde"},
+  {"name": "laranja", "color": "#FB8C00", "clip": "laranja"},
+  {"name": "roxo", "color": "#8E24AA", "clip": "roxo"},
+  {"name": "preto", "color": "#212121", "clip": "preto"},
+  {"name": "branco", "color": "#FFFFFF", "clip": "branco"}
+ ],
+ "touchColor": "Toca no {x}",
+ "shapes": [
+  {"symbol": "●", "target": "no círculo", "clip": "no_circulo"},
+  {"symbol": "■", "target": "no quadrado", "clip": "no_quadrado"},
+  {"symbol": "▲", "target": "no triângulo", "clip": "no_triangulo"},
+  {"symbol": "★", "target": "na estrela", "clip": "na_estrela"}
+ ],
+ "touchShape": "Toca {target}",
+ "animals": [
+  {"name": "a vaca", "sound": "muuu", "clip": "vaca"},
+  {"name": "o gato", "sound": "miau", "clip": "gato"},
+  {"name": "o cão", "sound": "ão ão", "clip": "cao"},
+  {"name": "o pato", "sound": "quá quá", "clip": "pato"},
+  {"name": "a ovelha", "sound": "mé", "clip": "ovelha"},
+  {"name": "o porco", "sound": "óinc óinc", "clip": "porco"}
+ ],
+ "animalSound": "Qual faz {sound}?",
+ "animalWhich": "Qual é {name}?",
+ "shadow": "Qual é a sombra?",
+ "biggest": "Qual é o maior?",
+ "smallest": "Qual é o mais pequeno?"
+}

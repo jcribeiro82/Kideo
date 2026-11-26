@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.kids.quiz;
 
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsStrings;
+import com.liskovsoft.smartyoutubetv2.common.kids.voice.KidsPhraseBook;
 import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -59,7 +61,7 @@ public class KidsQuizActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         mData = KidsData.instance(this);
-        mQuestion = KidsQuestion.create(mData, new Random());
+        mQuestion = KidsQuestion.create(mData, new Random(), KidsQuestion.content(this));
 
         setContentView(buildLayout());
         showVisual(false);
@@ -119,7 +121,7 @@ public class KidsQuizActivity extends Activity {
         prompt.setPadding(dp(16), 0, dp(16), 0);
         top.addView(prompt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
-        TextView sticker = text("Vídeos hoje: " + mData.getVideosToday(), 20, YELLOW);
+        TextView sticker = text(KidsStrings.get(this, com.liskovsoft.smartyoutubetv2.common.R.string.kids_quiz_videos_today, mData.getVideosToday()), 20, YELLOW);
         top.addView(sticker, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // Middle: what to count / look at
@@ -321,9 +323,10 @@ public class KidsQuizActivity extends Activity {
         }
 
         // Kind "no": the hero shakes his head, then shows again (counts with the child, or points and repeats)
-        sLastRetry = pick(RETRY.length, sLastRetry);
-        mFeedback.setText(RETRY[sLastRetry]);
-        mScript.say(RETRY[sLastRetry], "r_tenta_" + (sLastRetry + 1), () -> mHero.play(KidsHeroRig.SHAKE_HEAD), 1_200);
+        sLastRetry = pick(RETRY_COUNT, sLastRetry);
+        String retry = KidsManager.withName(this, KidsPhraseBook.template(this, "r_tenta_" + (sLastRetry + 1)));
+        mFeedback.setText(retry);
+        mScript.say(retry, "r_tenta_" + (sLastRetry + 1), () -> mHero.play(KidsHeroRig.SHAKE_HEAD), 1_200);
         if (canCountTogether()) {
             addCountTogether(mScript);
         } else {
@@ -344,8 +347,8 @@ public class KidsQuizActivity extends Activity {
             mData.onQuizResult(true); // adaptive difficulty: right on the first try
         }
         mButtons[mQuestion.correct].setBackground(rounded(YELLOW, dp(24)));
-        sLastPraise = pick(PRAISE.length, sLastPraise);
-        String praise = KidsManager.withName(this, PRAISE[sLastPraise]);
+        sLastPraise = pick(PRAISE_COUNT, sLastPraise);
+        String praise = KidsManager.withName(this, KidsPhraseBook.template(this, "p_praise_" + (sLastPraise + 1)));
         mFeedback.setText(praise);
         mFeedback.setTypeface(KidsFonts.fun(this));
 
@@ -391,10 +394,8 @@ public class KidsQuizActivity extends Activity {
             "Dezoito!", "Dezanove!", "Vinte!"};
 
     // Variants (same order as p_praise_N / r_tenta_N in tools/voice/phrases.txt), never the same twice in a row
-    private static final String[] PRAISE = {"Boa, {name}!", "Muito bem, {name}!", "Conseguiste, {name}!",
-            "És um campeão, {name}!", "Fantástico, {name}!"};
-    private static final String[] RETRY = {"Opa! Tenta outra vez!", "Ui! Quase! Tenta outra vez!", "Oh, oh! Tenta outra vez!",
-            "Ai, ai! Não foi desta! Tenta outra vez!", "Hmm... quase! Tenta outra vez!"};
+    private static final int PRAISE_COUNT = 5; // p_praise_1..5 in the phrase list
+    private static final int RETRY_COUNT = 5; // r_tenta_1..5
     private static int sLastPraise = -1;
     private static int sLastRetry = -1;
 

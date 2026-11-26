@@ -11,8 +11,6 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -233,37 +231,6 @@ public final class PackManager {
         return BitmapFactory.decodeFile(file.getPath(), options);
     }
 
-    /**
-     * Language markers of the active country pack: [positive, negative]
-     */
-    @Nullable
-    public static Set<String>[] languageMarkers(Context context) {
-        Pack country = country(context);
-        String json = country != null ? country.readText(country.manifest.language) : null;
-        if (json == null) {
-            return null;
-        }
-        try {
-            JSONObject root = new JSONObject(json);
-            @SuppressWarnings("unchecked")
-            Set<String>[] result = new Set[] {toSet(root.optJSONArray("positive")), toSet(root.optJSONArray("negative"))};
-            return result;
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private static Set<String> toSet(@Nullable JSONArray array) {
-        Set<String> result = new HashSet<>();
-        for (int i = 0; array != null && i < array.length(); i++) {
-            String word = array.optString(i, "").trim().toLowerCase(java.util.Locale.ROOT);
-            if (!word.isEmpty()) {
-                result.add(word);
-            }
-        }
-        return result;
-    }
-
     // ---- Import ----
 
     /**
@@ -336,7 +303,7 @@ public final class PackManager {
                 PackManifest.parseStrings(checked.readText(manifest.strings));
             }
             if (manifest.quiz != null) {
-                PackManifest.parseFirstLetterWords(checked.readText(manifest.quiz));
+                com.liskovsoft.smartyoutubetv2.common.kids.quiz.KidsQuizContent.parse(checked.readText(manifest.quiz));
             }
 
             // Install: a newer version replaces the installed one

@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.common.kids.packs;
 
 import org.junit.Test;
 
-import java.util.List;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
@@ -82,15 +81,11 @@ public class PackManifestTest {
     }
 
     @Test
-    public void stringsAndQuizWords() {
+    public void strings() {
         Map<String, String> strings = PackManifest.parseStrings(
                 "{\"kids_greet_morning\":\"Good morning, {name}!\",\"app_name\":\"x\",\"kids_bad\":\"{evil}\"}");
         assertEquals(1, strings.size());
         assertEquals("Good morning, {name}!", strings.get("kids_greet_morning"));
-        List<String[]> words = PackManifest.parseFirstLetterWords(
-                "{\"firstLetter\":[{\"letter\":\"a\",\"word\":\"Abelha\"},{\"letter\":\"BB\",\"word\":\"x\"}]}");
-        assertEquals(1, words.size());
-        assertEquals("A", words.get(0)[0]);
     }
 
     private static void expectInvalid(String json, String hint) {
