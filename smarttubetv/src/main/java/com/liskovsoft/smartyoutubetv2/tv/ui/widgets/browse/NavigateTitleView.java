@@ -233,7 +233,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
             };
             setOnLongClickListener(openParentSettings);
 
-            // Persistent greeting at the top of the Home ('Boa tarde, Rita!')
+            // Persistent greeting at the top of the Home ('Boa tarde, José!')
             mKidsGreeting = new TextView(getContext());
             mKidsGreeting.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
             mKidsGreeting.setSingleLine(true);
