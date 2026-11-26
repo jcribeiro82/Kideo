@@ -1,0 +1,66 @@
+name: Novo pacote / nova lista (New country pack / channel list)
+description: Propor um pacote de país ou uma lista de canais / Propose a country pack or a channel list
+title: '[Pack]: '
+labels: ['pack']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado! / Thank you! Antes de enviar, leia / before sending, please read
+        `CONTRIBUTING-packs.md` (na raiz do repositório / in the repository root).
+        Não inclua dados pessoais (nomes ou fotos de crianças). / Do not include personal data (children's names or photos).
+  - type: input
+    id: locale
+    attributes:
+      label: País e língua / Country and locale
+      description: ex. / e.g. "Español (España), es-ES"
+      placeholder: es-ES
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: O que propõe / What are you proposing
+      options:
+        - Pacote de país novo / New country pack
+        - Alterações a um pacote existente / Changes to an existing pack
+        - Só uma lista de canais / A channel list only
+    validations:
+      required: true
+  - type: textarea
+    id: link
+    attributes:
+      label: Pull request ou lista em anexo / Link to the PR or attached list
+      description: |
+        Link para o pull request, ou anexe o allowlist.txt (formato "ID | nome | notas").
+        Link to the pull request, or attach allowlist.txt ("ID | name | notes" format).
+    validations:
+      required: true
+  - type: checkboxes
+    id: verification
+    attributes:
+      label: Como os canais foram verificados / How the channels were checked
+      options:
+        - label: Só canais oficiais (estúdio, canal de TV, editora ou artista) / Official channels only (studio, broadcaster, publisher or artist)
+          required: true
+        - label: Li pelo menos 10 títulos recentes de cada canal, na variante certa da língua / I read at least 10 recent titles of each channel, in the right language variant
+          required: true
+        - label: Sem reuploads de fãs, sem "AI slop", sem unboxing/partidas/brinquedos / No fan re-uploads, no AI slop, no unboxing/prank/toy-review channels
+          required: true
+        - label: Conteúdo para crianças mais velhas marcado como desativado ("- ") com uma nota / Content for older children marked disabled ("- ") with a note
+        - label: Corri find_channels.py / verify_list.py / I ran find_channels.py / verify_list.py
+        - label: build_pack.py --no-voice passa sem erros / build_pack.py --no-voice passes without errors
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notas / Notes
+      description: Fontes (ex. lista de nomes), canais excluídos e porquê, dúvidas. / Sources (e.g. names list), excluded channels and why, questions.
+  - type: checkboxes
+    id: licence
+    attributes:
+      label: Licença / Licence
+      options:
+        - label: Partilho estes dados sob CC BY 4.0 (ou indico outra licença livre nas notas) / I share this data under CC BY 4.0 (or name another free licence in the notes)
+          required: true
+        - label: Não incluí áudio, imagens ou textos de terceiros sem licença / I did not include third-party audio, images or texts without a licence
+          required: true
