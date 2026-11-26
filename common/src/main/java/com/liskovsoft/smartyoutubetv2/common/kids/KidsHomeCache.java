@@ -56,7 +56,6 @@ final class KidsHomeCache {
     private KidsHomeCache() {
     }
 
-    @Nullable
     /**
      * The channel whose saved Home row contains this video, or null
      */
@@ -73,6 +72,7 @@ final class KidsHomeCache {
         return null;
     }
 
+    @Nullable
     static synchronized Row get(Context context, String channelId) {
         ensureLoaded(context);
         return sRows.get(channelId);
