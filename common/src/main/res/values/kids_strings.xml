@@ -205,4 +205,17 @@
     <string name="kids_update_found">New version %1$s: %2$s</string>
     <string name="kids_update_none">You have the latest version</string>
     <string name="kids_update_error">No release found (or no internet)</string>
+    <string name="kids_child_name_say">How to say the name: %1$s</string>
+    <string name="kids_child_name_say_hint">How to say the name (spell it the way it sounds)</string>
+    <string name="kids_hero_name_say">How to say the hero: %1$s</string>
+    <string name="kids_hero_name_say_hint">How to say the hero\'s name</string>
+    <string name="kids_name_voice">Voice with the names: %1$s</string>
+    <string name="kids_name_voice_ready">ready</string>
+    <string name="kids_name_voice_missing">not made yet</string>
+    <string name="kids_name_voice_make">Prepare the voice (needs internet)</string>
+    <string name="kids_name_voice_preparing">Preparing the voice… (needs internet)</string>
+    <string name="kids_name_voice_done">Voice ready (%1$d phrases)</string>
+    <string name="kids_name_voice_failed">Voice not ready (%1$s). The phrases with the name use the voice without the name for now; try again later.</string>
+    <string name="kids_name_voice_listen">Listen</string>
+    <string name="kids_name_voice_note">Uses Microsoft\'s online voice service (unofficial, may stop working)</string>
 </resources>

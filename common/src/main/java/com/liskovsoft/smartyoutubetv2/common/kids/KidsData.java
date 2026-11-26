@@ -161,6 +161,49 @@ public class KidsData {
     }
 
     /**
+     * How to say the child's name (spelling for the voice), default the name
+     */
+    public String getChildNameSay() {
+        String say = mPrefs.getString("kids_child_name_say", "");
+        return say == null || say.trim().isEmpty() ? getChildName() : say.trim();
+    }
+
+    public void setChildNameSay(String say) {
+        mPrefs.putString("kids_child_name_say", say != null ? say.trim() : "");
+    }
+
+    /**
+     * How to say the hero's name, default the hero pack's spoken name or the hero's name
+     */
+    public String getHeroNameSay() {
+        String say = mPrefs.getString("kids_hero_name_say", "");
+        if (say != null && !say.trim().isEmpty()) {
+            return say.trim();
+        }
+        if (isDefaultHeroName()) {
+            com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.Pack hero =
+                    com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.hero(mContext);
+            if (hero != null && hero.manifest.spokenName != null) {
+                return hero.manifest.spokenName;
+            }
+        }
+        return getHeroName();
+    }
+
+    public void setHeroNameSay(String say) {
+        mPrefs.putString("kids_hero_name_say", say != null ? say.trim() : "");
+    }
+
+    /**
+     * The parent didn't rename the hero (the pre-made names library can be used)
+     */
+    public boolean isDefaultHeroName() {
+        String name = mPrefs.getString("kids_hero_name", "");
+        String say = mPrefs.getString("kids_hero_name_say", "");
+        return (name == null || name.trim().isEmpty() || DEFAULT_HERO_NAME.equals(name.trim())) && (say == null || say.trim().isEmpty());
+    }
+
+    /**
      * Live streams in the kids Home (off by default: endless, not cacheable)
      */
     public boolean isLiveAllowed() {

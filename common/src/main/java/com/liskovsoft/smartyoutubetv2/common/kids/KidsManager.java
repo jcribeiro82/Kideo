@@ -159,6 +159,7 @@ public final class KidsManager {
 
         KidsPerf.onAppStart(context);
         applyPacks(context);
+        com.liskovsoft.smartyoutubetv2.common.kids.voice.KidsNameVoice.retryIfNeeded(context); // names changed / last run offline
         registerConnectivityReceiver(context);
         KidsVideoCache.applyClientOption(context);
         Context cacheContext = context.getApplicationContext();

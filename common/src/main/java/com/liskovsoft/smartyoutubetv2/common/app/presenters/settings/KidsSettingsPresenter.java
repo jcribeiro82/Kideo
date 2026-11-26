@@ -19,6 +19,8 @@ import com.liskovsoft.smartyoutubetv2.common.kids.KidsFavorites;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsLockManager;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoCache;
+import com.liskovsoft.smartyoutubetv2.common.kids.voice.KidsNameVoice;
+import com.liskovsoft.smartyoutubetv2.common.kids.voice.KidsVoice;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsScreenTime;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AllowedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -261,6 +263,18 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
                     settingsPresenter.closeDialog();
                     SimpleEditDialog.show(getContext(), getContext().getString(R.string.kids_child_name_hint), name, newValue -> {
                         mKidsData.setChildName(newValue);
+                        prepareNameVoice();
+                        return true;
+                    });
+                }));
+
+        String nameSay = mKidsData.getChildNameSay();
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_child_name_say, nameSay.isEmpty() ? "-" : nameSay),
+                optionItem -> {
+                    settingsPresenter.closeDialog();
+                    SimpleEditDialog.show(getContext(), getContext().getString(R.string.kids_child_name_say_hint), nameSay, newValue -> {
+                        mKidsData.setChildNameSay(newValue);
+                        prepareNameVoice();
                         return true;
                     });
                 }));
@@ -271,15 +285,101 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
                     settingsPresenter.closeDialog();
                     SimpleEditDialog.show(getContext(), getContext().getString(R.string.kids_hero_name_hint), hero, newValue -> {
                         mKidsData.setHeroName(newValue);
+                        prepareNameVoice();
                         return true;
                     });
                 }));
+
+        String heroSay = mKidsData.getHeroNameSay();
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_hero_name_say, heroSay),
+                optionItem -> {
+                    settingsPresenter.closeDialog();
+                    SimpleEditDialog.show(getContext(), getContext().getString(R.string.kids_hero_name_say_hint), heroSay, newValue -> {
+                        mKidsData.setHeroNameSay(newValue);
+                        prepareNameVoice();
+                        return true;
+                    });
+                }));
+
+        if (!mKidsData.getChildName().isEmpty()) {
+            boolean ready = KidsNameVoice.isReady(getContext());
+            settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_name_voice,
+                    getContext().getString(ready ? R.string.kids_name_voice_ready : R.string.kids_name_voice_missing)),
+                    optionItem -> {
+                        settingsPresenter.closeDialog();
+                        showNameVoiceDialog();
+                    }));
+        }
 
         settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_voice_import), optionItem -> {
             int count = KidsManager.importVoicePack(getContext());
             MessageHelpers.showLongMessage(getContext(), count > 0 ?
                     getContext().getString(R.string.kids_voice_import_ok, count) : getContext().getString(R.string.kids_voice_import_missing));
         }));
+    }
+
+    private void showNameVoiceDialog() {
+        AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+        dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_name_voice_make), option -> {
+            dialog.closeDialog();
+            prepareNameVoice();
+        }));
+        dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_name_voice_listen), option -> {
+            KidsVoice voice = new KidsVoice(getContext());
+            voice.say(null, "hello", null);
+        }));
+        dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_name_voice_note), option -> { }));
+        dialog.showDialog(getContext().getString(R.string.kids_name_voice,
+                getContext().getString(KidsNameVoice.isReady(getContext()) ? R.string.kids_name_voice_ready : R.string.kids_name_voice_missing)));
+    }
+
+    /**
+     * Makes the named phrases in the background, with a progress bar (needs internet; about a minute on old tablets)
+     */
+    @SuppressWarnings("deprecation")
+    private void prepareNameVoice() {
+        Context context = getContext();
+        if (mKidsData.getChildName().isEmpty() || KidsNameVoice.isRunning()) {
+            return;
+        }
+        android.app.ProgressDialog progress = null;
+        if (context instanceof android.app.Activity) {
+            progress = new android.app.ProgressDialog(context);
+            progress.setProgressStyle(android.app.ProgressDialog.STYLE_HORIZONTAL);
+            progress.setMessage(context.getString(R.string.kids_name_voice_preparing));
+            progress.setCancelable(true);
+            progress.setIndeterminate(false);
+            progress.show();
+        } else {
+            MessageHelpers.showLongMessage(context, R.string.kids_name_voice_preparing);
+        }
+        final android.app.ProgressDialog bar = progress;
+        new Thread(() -> KidsNameVoice.generate(context, new KidsNameVoice.Listener() {
+            @Override
+            public void onProgress(int done, int total) {
+                com.liskovsoft.smartyoutubetv2.common.utils.Utils.post(() -> {
+                    if (bar != null) {
+                        bar.setMax(total);
+                        bar.setProgress(done);
+                    }
+                });
+            }
+
+            @Override
+            public void onFinished(int made, String error) {
+                com.liskovsoft.smartyoutubetv2.common.utils.Utils.post(() -> {
+                    if (bar != null && bar.isShowing()) {
+                        try {
+                            bar.dismiss();
+                        } catch (Exception e) {
+                            // the activity is gone
+                        }
+                    }
+                    MessageHelpers.showLongMessage(context, error == null ? context.getString(R.string.kids_name_voice_done, made)
+                            : context.getString(R.string.kids_name_voice_failed, error));
+                });
+            }
+        }), "KidsNameVoice").start();
     }
 
     /**

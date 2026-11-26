@@ -164,6 +164,10 @@ android {
         sourceSets.maybeCreate('stkids').manifest.srcFile 'src/stkids/singletask/AndroidManifest.xml'
     }
 
+    // SmartTubeKids: the voice phrase list (tools/voice/phrases.txt) goes into the app as assets/kids/phrases.txt:
+    // the device makes the phrases with the child's name from it (KidsNameVoice)
+    sourceSets.maybeCreate('stkids').assets.srcDirs += "$buildDir/generated/kidsAssets"
+
     flavorDimensions "default"
 
     // NOTE: The main goal of prefixing a flavor is to group flavors' folders together
@@ -276,3 +280,10 @@ dependencies {
 
     implementation 'androidx.work:work-runtime:' + workVersion
 }
+
+// SmartTubeKids: copy the phrase list into the generated assets (see sourceSets above)
+task kidsPhraseAssets(type: Copy) {
+    from rootProject.file('tools/voice/phrases.txt')
+    into "$buildDir/generated/kidsAssets/kids"
+}
+preBuild.dependsOn kidsPhraseAssets

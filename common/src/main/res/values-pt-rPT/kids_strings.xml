@@ -205,4 +205,17 @@
     <string name="kids_update_found">Nova versão %1$s: %2$s</string>
     <string name="kids_update_none">Já tem a versão mais recente</string>
     <string name="kids_update_error">Nenhuma versão publicada (ou sem internet)</string>
+    <string name="kids_child_name_say">Como se diz o nome: %1$s</string>
+    <string name="kids_child_name_say_hint">Como se diz o nome (escrever como se ouve)</string>
+    <string name="kids_hero_name_say">Como se diz o herói: %1$s</string>
+    <string name="kids_hero_name_say_hint">Como se diz o nome do herói</string>
+    <string name="kids_name_voice">Voz com os nomes: %1$s</string>
+    <string name="kids_name_voice_ready">pronta</string>
+    <string name="kids_name_voice_missing">por fazer</string>
+    <string name="kids_name_voice_make">Preparar a voz (precisa de internet)</string>
+    <string name="kids_name_voice_preparing">A preparar a voz… (precisa de internet)</string>
+    <string name="kids_name_voice_done">Voz pronta (%1$d frases)</string>
+    <string name="kids_name_voice_failed">A voz não ficou pronta (%1$s). As frases com o nome usam a voz sem o nome por agora; tente mais tarde.</string>
+    <string name="kids_name_voice_listen">Ouvir</string>
+    <string name="kids_name_voice_note">Usa o serviço de voz online da Microsoft (não oficial, pode deixar de funcionar)</string>
 </resources>
