@@ -4,5 +4,5 @@
 # build_pack.py generates names/<normalised>/<key>__nome.ogg for the phrases with {nome}
 # (normalised = lowercase, no accents, other characters -> "_": "José" -> jose, "Ana Rita" -> ana_rita).
 Rita
-Tiago
+Pedro
 Noah | Nóa
