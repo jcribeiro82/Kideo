@@ -115,6 +115,13 @@ public final class KidsFavorites {
         return group != null && sLastRow != null && sLastRow.get() == group;
     }
 
+    @Nullable
+    public static synchronized String findChannelOf(Context context, String videoId) {
+        ensureLoaded(context);
+        Entry entry = sEntries.get(videoId);
+        return entry != null ? entry.channelId : null;
+    }
+
     public static synchronized int getCount(Context context) {
         ensureLoaded(context);
         return sEntries.size();

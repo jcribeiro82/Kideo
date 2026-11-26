@@ -57,6 +57,22 @@ final class KidsHomeCache {
     }
 
     @Nullable
+    /**
+     * The channel whose saved Home row contains this video, or null
+     */
+    @Nullable
+    static synchronized String findChannelOf(Context context, String videoId) {
+        ensureLoaded(context);
+        for (Map.Entry<String, Row> entry : sRows.entrySet()) {
+            for (MediaItem item : entry.getValue().items) {
+                if (item != null && videoId.equals(item.getVideoId())) {
+                    return item.getChannelId() != null ? item.getChannelId() : entry.getKey();
+                }
+            }
+        }
+        return null;
+    }
+
     static synchronized Row get(Context context, String channelId) {
         ensureLoaded(context);
         return sRows.get(channelId);

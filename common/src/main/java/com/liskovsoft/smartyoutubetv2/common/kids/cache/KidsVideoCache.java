@@ -135,6 +135,26 @@ public final class KidsVideoCache {
             KidsPerf.log("video cache: MISS %s (network: %s)", videoId, sLastMissReason != null ? sLastMissReason : "?");
             KidsDashCache.logOffered(videoId, formatInfo);
         }
+        backfillChannel(context, videoId, formatInfo);
+    }
+
+    /**
+     * The player data knows the channel: save it in the stats (older entries have none), so the next start from
+     * the cache can pass the filter without the network
+     */
+    private static void backfillChannel(Context context, String videoId, @Nullable MediaItemFormatInfo formatInfo) {
+        if (formatInfo == null || formatInfo.getChannelId() == null || formatInfo.getChannelId().isEmpty()) {
+            return;
+        }
+        KidsVideoStats.Stat stat = KidsVideoStats.peek(context, videoId);
+        if (stat != null && stat.channelId == null) {
+            stat.channelId = formatInfo.getChannelId();
+            if (stat.author == null) {
+                stat.author = formatInfo.getAuthor();
+            }
+            KidsVideoStats.save(context);
+            KidsPerf.log("video cache: channel %s saved for %s", stat.channelId, videoId);
+        }
     }
 
     /**
@@ -200,6 +220,14 @@ public final class KidsVideoCache {
         // The same gate as for network videos. Links, autoplay and the test hook don't carry the channel:
         // the channel saved when this video was allowed and cached is used then.
         if (!KidsContentFilter.allowPlayback(video, null)) {
+            if (stat.channelId == null) { // cached by an older version: find the channel in the saved Home rows / Favoritos
+                String known = com.liskovsoft.smartyoutubetv2.common.kids.KidsManager.findKnownChannel(context, video.videoId);
+                if (known != null) {
+                    stat.channelId = known;
+                    KidsVideoStats.save(context);
+                    KidsPerf.log("video cache: channel %s found for %s (saved lists)", known, video.videoId);
+                }
+            }
             Video saved = new Video();
             saved.videoId = video.videoId;
             saved.channelId = stat.channelId;
@@ -345,7 +373,9 @@ public final class KidsVideoCache {
         }
         stat.title = video.getTitle();
         stat.author = video.getAuthor();
-        stat.channelId = video.channelId;
+        if (video.channelId != null) { // never erase a known channel
+            stat.channelId = video.channelId;
+        }
         stat.thumbUrl = video.cardImageUrl;
         stat.durationMs = video.getDurationMs();
         KidsVideoStats.save(context);

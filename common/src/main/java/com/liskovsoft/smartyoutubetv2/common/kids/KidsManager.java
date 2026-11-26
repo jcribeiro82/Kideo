@@ -661,6 +661,15 @@ public final class KidsManager {
         return durationMs > 0 && durationMs <= 60_000;
     }
 
+    /**
+     * The channel of a video from what the app saved (Home rows, Favoritos), or null
+     */
+    @Nullable
+    public static String findKnownChannel(Context context, String videoId) {
+        String channelId = KidsHomeCache.findChannelOf(context, videoId);
+        return channelId != null ? channelId : KidsFavorites.findChannelOf(context, videoId);
+    }
+
     public static void clearHomeCache(Context context) {
         KidsHomeCache.clear(context);
         KidsChannelCache.clear(context);
