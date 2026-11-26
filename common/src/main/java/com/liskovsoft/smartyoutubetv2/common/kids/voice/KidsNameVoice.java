@@ -68,7 +68,7 @@ public final class KidsNameVoice {
      */
     public static void retryIfNeeded(Context context) {
         KidsData data = KidsData.instance(context);
-        if (data.getChildName().isEmpty() || isReady(context) || sRunning) {
+        if ((data.getChildName().isEmpty() && !packNeedsVoice(context)) || isReady(context) || sRunning) {
             return;
         }
         if (readState(context) == null && hasImportedNamedClips(context)) {
@@ -140,16 +140,34 @@ public final class KidsNameVoice {
             if (phrasesText == null) {
                 throw new IllegalStateException("no phrase list");
             }
-            List<KidsNamePhrases.Phrase> named = KidsNamePhrases.named(KidsNamePhrases.parse(phrasesText));
+            List<KidsNamePhrases.Phrase> all = KidsNamePhrases.parse(phrasesText);
+            List<KidsNamePhrases.Phrase> named = data.getChildName().isEmpty() ? new java.util.ArrayList<KidsNamePhrases.Phrase>()
+                    : KidsNamePhrases.named(all);
             File dir = new File(context.getFilesDir(), DIR);
             dir.mkdirs();
             String signature = signature(context);
             writeState(context, signature, false, 0);
+            String[] config = voiceConfig(context);
+            EdgeTtsClient client = null;
+
+            // 0. A country pack without its generic clips (e.g. a pack bundled without audio): made once, in its folder
+            List<KidsNamePhrases.Phrase> generic = missingGeneric(context, all);
+            int total = generic.size() + named.size();
+            File packVoice = genericDir(context);
+            for (KidsNamePhrases.Phrase phrase : generic) {
+                if (client == null) {
+                    client = new EdgeTtsClient();
+                }
+                String text = KidsNamePhrases.spoken(phrase.generic, data.getChildNameSay(), data.getHeroNameSay());
+                write(new File(packVoice, phrase.key + ".wav"), synthesize(context, client, text, config));
+                made++;
+                if (listener != null) {
+                    listener.onProgress(made, total);
+                }
+            }
 
             // 1. The pack's names library (default hero only: the clips say the default hero's name)
             File library = libraryFor(context, data);
-            String[] config = voiceConfig(context);
-            EdgeTtsClient client = null;
             for (int i = 0; i < named.size(); i++) {
                 KidsNamePhrases.Phrase phrase = named.get(i);
                 File libraryClip = library != null ? findClip(library, phrase.key + KidsVoice.NAME_SUFFIX) : null;
@@ -163,18 +181,11 @@ public final class KidsNameVoice {
                         client = new EdgeTtsClient();
                     }
                     String text = KidsNamePhrases.spoken(phrase.named, data.getChildNameSay(), data.getHeroNameSay());
-                    byte[] mp3 = client.synthesize(text, config[0], config[1], config[2]);
-                    Object[] pcm = decodeMp3(context, mp3);
-                    float[] samples = (float[]) pcm[0];
-                    int rate = (Integer) pcm[1];
-                    if (!"none".equals(config[3])) {
-                        samples = KidsChildVoice.process(samples, rate);
-                    }
-                    write(new File(dir, phrase.key + KidsVoice.NAME_SUFFIX + ".wav"), KidsChildVoice.toWav(samples, rate));
+                    write(new File(dir, phrase.key + KidsVoice.NAME_SUFFIX + ".wav"), synthesize(context, client, text, config));
                 }
                 made++;
                 if (listener != null) {
-                    listener.onProgress(made, named.size());
+                    listener.onProgress(made, total);
                 }
             }
             writeState(context, signature, true, made);
@@ -188,6 +199,55 @@ public final class KidsNameVoice {
         if (listener != null) {
             listener.onFinished(made, error);
         }
+    }
+
+    private static byte[] synthesize(Context context, EdgeTtsClient client, String text, String[] config) throws Exception {
+        byte[] mp3 = client.synthesize(text, config[0], config[1], config[2]);
+        Object[] pcm = decodeMp3(context, mp3);
+        float[] samples = (float[]) pcm[0];
+        int rate = (Integer) pcm[1];
+        if (!"none".equals(config[3])) {
+            samples = KidsChildVoice.process(samples, rate);
+        }
+        return KidsChildVoice.toWav(samples, rate);
+    }
+
+    /**
+     * The active country pack's clip folder (null = built-in language: its clips come with the app)
+     */
+    @Nullable
+    private static File genericDir(Context context) {
+        PackManager.Pack country = PackManager.country(context);
+        if (country == null) {
+            return null;
+        }
+        String clips = country.manifest.voice.get(country.manifest.locale);
+        File dir = country.file(clips != null ? clips : "voice/");
+        dir.mkdirs();
+        return dir;
+    }
+
+    private static List<KidsNamePhrases.Phrase> missingGeneric(Context context, List<KidsNamePhrases.Phrase> all) {
+        List<KidsNamePhrases.Phrase> missing = new java.util.ArrayList<>();
+        File dir = genericDir(context);
+        if (dir == null) {
+            return missing;
+        }
+        for (KidsNamePhrases.Phrase phrase : all) {
+            if (!phrase.generic.isEmpty() && findClip(dir, phrase.key) == null) {
+                missing.add(phrase);
+            }
+        }
+        return missing;
+    }
+
+    /**
+     * The active country pack has no (or not all) generic clips: "Preparar a voz" makes them
+     */
+    public static boolean packNeedsVoice(Context context) {
+        File dir = genericDir(context);
+        String[] files = dir != null ? dir.list() : null;
+        return dir != null && (files == null || files.length == 0);
     }
 
     /**

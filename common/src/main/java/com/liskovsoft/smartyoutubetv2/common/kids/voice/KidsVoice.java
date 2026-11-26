@@ -17,13 +17,14 @@ import java.util.HashMap;
 import java.util.Locale;
 
 /**
- * SmartTubeKids hero voice: whole pre-generated pt-PT phrases (no concatenation).<br/>
+ * SmartTubeKids hero voice: whole pre-generated phrases of the active language (no concatenation).<br/>
  * Lookup for a phrase key:
  * <ol>
  *     <li>files/voice/&lt;key&gt;__nome.ogg - the same phrase with the child's name inside (per child voice pack)</li>
  *     <li>files/voice/&lt;key&gt;.ogg - generic phrase from the voice pack</li>
  *     <li>assets/voice/&lt;key&gt;.ogg - generic phrase bundled at build time (not committed)</li>
- *     <li>Android text-to-speech with the on-screen text, if a pt-PT voice exists; otherwise silent</li>
+ *     <li>Android text-to-speech with the on-screen text, if a voice of the exact language variant exists
+ *     (pt-PT, en-GB...); otherwise silent</li>
  * </ol>
  * {@link Listener} tells when the phrase really starts and ends (clip playback, TTS utterance), so the hero's
  * movement can start with the voice and the next step waits for its end. Without voice (off, no clip, no TTS)
@@ -148,9 +149,10 @@ public final class KidsVoice {
                     return;
                 }
             }
+            boolean builtinLanguage = com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.country(mContext) == null;
             for (String ext : EXTENSIONS) {
                 File generic = new File(packDir, key + ext);
-                if (generic.isFile() && play(generic.getAbsolutePath(), null, call)) {
+                if (builtinLanguage && generic.isFile() && play(generic.getAbsolutePath(), null, call)) {
                     return;
                 }
             }
@@ -163,7 +165,7 @@ public final class KidsVoice {
                 }
             }
             for (String ext : EXTENSIONS) {
-                if (play(null, DIR + "/" + key + ext, call)) {
+                if (builtinLanguage && play(null, DIR + "/" + key + ext, call)) {
                     return;
                 }
             }
@@ -253,12 +255,12 @@ public final class KidsVoice {
             mPendingTts = text;
             mPendingTtsCall = call;
             mTts = new TextToSpeech(mContext, status -> {
-                Locale locale = new Locale("pt", "PT");
-                // Only a real pt-PT voice (LANG_COUNTRY_AVAILABLE or better); never pt-BR or the system default
+                Locale locale = voiceLocale(mContext);
+                // Only a voice of the exact variant (LANG_COUNTRY_AVAILABLE or better): never pt-BR for pt-PT, nor the default
                 if (status != TextToSpeech.SUCCESS || mTts == null || mTts.isLanguageAvailable(locale) < TextToSpeech.LANG_COUNTRY_AVAILABLE
-                        || mTts.setLanguage(locale) < TextToSpeech.LANG_COUNTRY_AVAILABLE || !isPortugalVoice(mTts)) {
-                    com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("voice: no pt-PT system voice, staying silent");
-                    mTtsUnavailable = true; // no pt-PT voice: timers from now on
+                        || mTts.setLanguage(locale) < TextToSpeech.LANG_COUNTRY_AVAILABLE || !isVoiceOf(mTts, locale)) {
+                    com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("voice: no %s system voice, staying silent", locale);
+                    mTtsUnavailable = true; // no voice of that variant: timers from now on
                     Call pending = mPendingTtsCall;
                     mPendingTtsCall = null;
                     if (pending != null) {
@@ -328,11 +330,23 @@ public final class KidsVoice {
         }
     }
 
+    /**
+     * The active language: the country pack's locale, else pt-PT (built-in)
+     */
+    private static Locale voiceLocale(Context context) {
+        com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.Pack country =
+                com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.country(context);
+        String tag = country != null ? country.manifest.locale : "pt-PT";
+        int dash = tag.indexOf('-');
+        return dash > 0 ? new Locale(tag.substring(0, dash), tag.substring(dash + 1)) : new Locale(tag);
+    }
+
     @SuppressWarnings("deprecation")
-    private static boolean isPortugalVoice(TextToSpeech tts) {
+    private static boolean isVoiceOf(TextToSpeech tts, Locale wanted) {
         try {
             Locale current = android.os.Build.VERSION.SDK_INT >= 21 && tts.getVoice() != null ? tts.getVoice().getLocale() : tts.getLanguage();
-            return current != null && "pt".equals(current.getLanguage()) && "PT".equalsIgnoreCase(current.getCountry());
+            return current != null && wanted.getLanguage().equals(current.getLanguage())
+                    && (wanted.getCountry().isEmpty() || wanted.getCountry().equalsIgnoreCase(current.getCountry()));
         } catch (Exception e) {
             return false;
         }

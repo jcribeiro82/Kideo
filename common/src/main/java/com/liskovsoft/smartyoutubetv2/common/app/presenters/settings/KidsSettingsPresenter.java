@@ -314,7 +314,7 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
                     });
                 }));
 
-        if (!mKidsData.getChildName().isEmpty()) {
+        if (!mKidsData.getChildName().isEmpty() || KidsNameVoice.packNeedsVoice(getContext())) {
             boolean ready = KidsNameVoice.isReady(getContext());
             settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_name_voice,
                     getContext().getString(ready ? R.string.kids_name_voice_ready : R.string.kids_name_voice_missing)),
@@ -352,7 +352,7 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
     @SuppressWarnings("deprecation")
     private void prepareNameVoice() {
         Context context = getContext();
-        if (mKidsData.getChildName().isEmpty() || KidsNameVoice.isRunning()) {
+        if ((mKidsData.getChildName().isEmpty() && !KidsNameVoice.packNeedsVoice(context)) || KidsNameVoice.isRunning()) {
             return;
         }
         android.app.ProgressDialog progress = null;
