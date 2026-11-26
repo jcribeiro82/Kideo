@@ -77,16 +77,14 @@ public final class KidsChatter {
     private enum Moment { AFTER_VIDEO, IDLE, STICKER }
 
     /**
-     * One sentence: clip key, text (for the Android voice fallback, {name}/{hero}), movement when it starts
+     * One sentence: clip key (its text comes from the phrase list, see KidsPhraseBook), movement when it starts
      */
     private static final class Line {
         final String key;
-        final String text;
         final int action;
 
-        Line(String key, String text, int action) {
+        Line(String key, int action) {
             this.key = key;
-            this.text = text;
             this.action = action;
         }
     }
@@ -97,52 +95,52 @@ public final class KidsChatter {
     private static final int SHRUG = KidsHeroRig.SHRUG;
 
     // Greeting pieces (tools/voice/phrases.txt, keys g_*)
-    private static final Line G_MORNING = new Line("g_bomdia", "Bom dia, {name}!", WAVE);
-    private static final Line G_AFTERNOON = new Line("g_boatarde", "Boa tarde, {name}!", WAVE);
-    private static final Line G_EVENING = new Line("g_boanoite", "Boa noite, {name}!", WAVE);
-    private static final Line G_HELLO = new Line("g_ola", "Olá, {name}!", WAVE);
-    private static final Line G_I_AM = new Line("g_eu_sou", "Eu sou o {hero}!", WAVE);
-    private static final Line G_BACK = new Line("g_voltaste", "Voltaste, {name}! Que bom!", WAVE);
-    private static final Line G_GLAD = new Line("g_que_bom", "Que bom ver-te!", WAVE);
+    private static final Line G_MORNING = new Line("g_bomdia", WAVE);
+    private static final Line G_AFTERNOON = new Line("g_boatarde", WAVE);
+    private static final Line G_EVENING = new Line("g_boanoite", WAVE);
+    private static final Line G_HELLO = new Line("g_ola", WAVE);
+    private static final Line G_I_AM = new Line("g_eu_sou", WAVE);
+    private static final Line G_BACK = new Line("g_voltaste", WAVE);
+    private static final Line G_GLAD = new Line("g_que_bom", WAVE);
     private static final Line[] G_MIDDLE = {
-            new Line("g_hoje_vamos", "Hoje vamos ver vídeos, contar e saltar!", POINT),
-            new Line("g_escolhe", "Escolhe um vídeo e vamos lá!", POINT),
-            new Line("g_tantos_videos", "Olha quantos vídeos para ti!", POINT)};
-    private static final Line G_EVENING_MIDDLE = new Line("g_calminho", "Vamos ver um vídeo calminho?", POINT);
-    private static final Line G_WEEKEND = new Line("g_fim_semana", "É fim de semana! Iupi!", CHEER);
+            new Line("g_hoje_vamos", POINT),
+            new Line("g_escolhe", POINT),
+            new Line("g_tantos_videos", POINT)};
+    private static final Line G_EVENING_MIDDLE = new Line("g_calminho", POINT);
+    private static final Line G_WEEKEND = new Line("g_fim_semana", CHEER);
     private static final Line[] G_END = {
-            new Line("g_pronto", "Estás pronto, {name}?", CHEER),
-            new Line("g_vamos_la", "Vamos lá!", CHEER)};
+            new Line("g_pronto", CHEER),
+            new Line("g_vamos_la", CHEER)};
 
     // Chatter (keys c_*)
     private static final Line[] AFTER_VIDEO = {
-            new Line("c_gostaste", "Gostaste? Eu também!", CHEER),
-            new Line("c_preferido", "Esse é dos meus preferidos!", CHEER),
-            new Line("c_que_giro", "Que giro! Queres ver outro?", POINT),
-            new Line("c_bem_visto", "Bem visto, {name}!", CHEER),
-            new Line("c_mais_um", "Mais um? Escolhe tu!", POINT),
-            new Line("c_adorei", "Adorei esse vídeo!", CHEER)};
+            new Line("c_gostaste", CHEER),
+            new Line("c_preferido", CHEER),
+            new Line("c_que_giro", POINT),
+            new Line("c_bem_visto", CHEER),
+            new Line("c_mais_um", POINT),
+            new Line("c_adorei", CHEER)};
     private static final Line[] IDLE = {
-            new Line("c_escolhe_video", "Escolhe um vídeo, {name}!", POINT),
-            new Line("c_a_espera", "Estou à espera! Qual vai ser?", SHRUG),
-            new Line("c_toca_num", "Toca num vídeo para começar!", POINT),
-            new Line("c_olha_linhas", "Olha quantos vídeos! Escolhe um!", POINT),
-            new Line("c_facto_ovelha", "Sabias que as ovelhas dizem mé?", SHRUG),
-            new Line("c_facto_vaca", "Sabias que as vacas dizem muuu?", SHRUG),
-            new Line("c_facto_sol", "Sabias que o Sol é uma estrela?", SHRUG),
-            new Line("c_facto_polvo", "Sabias que o polvo tem oito braços?", SHRUG),
-            new Line("c_facto_girafa", "Sabias que a girafa tem um pescoço muito comprido?", SHRUG),
-            new Line("c_facto_abelhas", "Sabias que as abelhas fazem mel?", SHRUG),
-            new Line("c_facto_arco_iris", "Sabias que o arco-íris tem sete cores?", SHRUG),
-            new Line("c_facto_gatos", "Sabias que os gatos dormem muitas horas?", SHRUG),
-            new Line("c_es_fixe", "És mesmo fixe, {name}!", CHEER),
-            new Line("c_dia_fantastico", "Hoje está a ser um dia fantástico!", CHEER),
-            new Line("c_saltar_juntos", "Depois vamos saltar juntos!", CHEER),
-            new Line("c_gosto_brincar", "Gosto muito de brincar contigo!", WAVE),
-            new Line("c_super", "Tu és super, {name}!", CHEER)};
+            new Line("c_escolhe_video", POINT),
+            new Line("c_a_espera", SHRUG),
+            new Line("c_toca_num", POINT),
+            new Line("c_olha_linhas", POINT),
+            new Line("c_facto_ovelha", SHRUG),
+            new Line("c_facto_vaca", SHRUG),
+            new Line("c_facto_sol", SHRUG),
+            new Line("c_facto_polvo", SHRUG),
+            new Line("c_facto_girafa", SHRUG),
+            new Line("c_facto_abelhas", SHRUG),
+            new Line("c_facto_arco_iris", SHRUG),
+            new Line("c_facto_gatos", SHRUG),
+            new Line("c_es_fixe", CHEER),
+            new Line("c_dia_fantastico", CHEER),
+            new Line("c_saltar_juntos", CHEER),
+            new Line("c_gosto_brincar", WAVE),
+            new Line("c_super", CHEER)};
     private static final Line[] STICKER = {
-            new Line("c_autocolante", "Ganhaste um autocolante! Vai ver o teu álbum!", POINT),
-            new Line("c_album_bonito", "O teu álbum está a ficar tão bonito!", CHEER)};
+            new Line("c_autocolante", POINT),
+            new Line("c_album_bonito", CHEER)};
 
     private KidsChatter() {
     }
@@ -298,7 +296,7 @@ public final class KidsChatter {
         KidsScript script = new KidsScript(sVoice, hero);
         script.pause(350);
         for (Line line : lines) {
-            String text = KidsManager.withName(activity, line.text);
+            String text = KidsManager.withName(activity, com.liskovsoft.smartyoutubetv2.common.kids.voice.KidsPhraseBook.template(activity, line.key));
             script.say(text, line.key, () -> {
                 if (line.action == POINT) {
                     pointAtRows(hero, root);

@@ -2,8 +2,15 @@ package com.liskovsoft.smartyoutubetv2.common.kids;
 
 import androidx.annotation.Nullable;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -12,77 +19,148 @@ import java.util.regex.Pattern;
 
 /**
  * Best-effort text heuristics (no network, no ML).<br/>
- * Used only for suggestions to the parent and for blocking obvious wrong languages, never to approve content on its own.
+ * Used only for suggestions to the parent and for blocking obvious wrong languages, never to approve content on its own.<br/>
+ * Language-neutral: the words come from data (res/raw/kids_language.json, the active country pack's language.json):
+ * function words per language, the markers of the pack's variant against a close one (pt-PT vs pt-BR, en-GB vs
+ * en-US...) and the row title keywords of the section icons.
  */
 public final class KidsLanguageDetector {
     private static final Pattern WORD = Pattern.compile("[\\p{L}]+");
-    // Continuous aspect: PT "estou a brincar" vs BR "estou brincando"
-    private static final Pattern PT_PT_GERUND = Pattern.compile(
-            "\\b(estou|est[aá]s?|estamos|est[aã]o|estava|estavam|ando|anda|andamos|fica|ficou)\\s+a\\s+\\p{L}+(ar|er|ir|or)\\b");
-    private static final Pattern PT_BR_GERUND = Pattern.compile(
-            "\\b(estou|est[aá]s?|estamos|est[aã]o|estava|estavam|vou|vamos|fica|ficou|t[aô])\\s+\\p{L}+ndo\\b");
-    private static final Map<String, Integer> PT_PT_WORDS = new HashMap<>();
-    private static final Map<String, Integer> PT_BR_WORDS = new HashMap<>();
     private static final Map<String, Set<String>> STOP_WORDS = new HashMap<>();
-
-    /**
-     * Country pack markers (language.json): positive = the wanted variant, negative = the variant to tell apart
-     */
-    public static synchronized void addMarkers(java.util.Collection<String> positive, java.util.Collection<String> negative) {
-        for (String word : positive) {
-            PT_PT_WORDS.put(word, 2);
-        }
-        for (String word : negative) {
-            PT_BR_WORDS.put(word, 2);
-        }
-    }
-
-    static {
-        // European Portuguese markers
-        for (String word : new String[] {"autocarro", "comboio", "ecrã", "telemóvel", "telemóveis", "equipa", "gelado", "gelados",
-                "miúdos", "miúda", "miúdas", "miúdo", "fixe", "rapariga", "raparigas", "sumo", "frigorífico", "rebuçado", "rebuçados",
-                "pastilha", "apelido", "carrinha", "casa de banho", "pequeno-almoço", "bué", "giro", "gira", "facto", "receção",
-                "registo", "contacto", "contactos", "antónio", "bebé", "bebés", "génio", "económico", "cómico", "ténis", "fátima",
-                "canalizador", "talho", "comboios", "pequenote", "malta", "porreiro", "chávena", "betão", "camião", "camiões"}) {
-            PT_PT_WORDS.put(word, 2);
-        }
-
-        // Brazilian Portuguese markers
-        for (String word : new String[] {"ônibus", "trem", "tela", "celular", "celulares", "time", "sorvete", "sorvetes", "banheiro",
-                "legal", "galera", "moleque", "garota", "garotas", "garoto", "suco", "geladeira", "bala", "balas", "chiclete",
-                "sobrenome", "fato", "recepção", "registro", "contato", "contatos", "antônio", "bebê", "bebês", "gênio", "econômico",
-                "cômico", "tênis", "pra", "pro", "né", "tá", "cê", "vocês", "você", "café da manhã", "caminhão", "caminhões",
-                "encanador", "açougue", "xícara", "concreto", "nenê", "neném", "brincadeirinha", "turminha", "mamãe", "papai"}) {
-            PT_BR_WORDS.put(word, 2);
-        }
-        // 'a gente' is used in PT too
-        PT_BR_WORDS.put("a gente", 1);
-        // 'você' is rare in PT but exists
-        PT_BR_WORDS.put("você", 1);
-
-        STOP_WORDS.put("pt", set("não", "uma", "um", "para", "com", "do", "da", "dos", "das", "os", "as", "ao", "aos", "mais",
-                "como", "é", "está", "isso", "isto", "muito", "também", "são", "coisa", "meu", "minha", "novo", "nova", "vamos",
-                "aprender", "brincar", "cores", "números", "canção", "canções", "música", "músicas", "desenhos", "animados",
-                "história", "histórias", "crianças", "infantil", "episódio", "episódios", "português"));
-        STOP_WORDS.put("es", set("el", "los", "las", "del", "por", "una", "muy", "pero", "y", "es", "está", "para", "canción",
-                "canciones", "niños", "cuentos", "aprende", "colores", "números", "dibujos", "español", "con", "en", "su", "más"));
-        STOP_WORDS.put("en", set("the", "and", "is", "of", "to", "with", "for", "you", "this", "how", "kids", "song", "songs",
-                "learn", "colors", "numbers", "story", "stories", "nursery", "rhymes", "cartoon", "english", "episode", "my", "new"));
-        STOP_WORDS.put("fr", set("le", "les", "des", "est", "et", "pour", "une", "avec", "dans", "chanson", "chansons", "enfants",
-                "dessin", "animé", "français", "apprendre", "couleurs", "histoire", "du", "au"));
-        STOP_WORDS.put("de", set("der", "die", "und", "das", "ist", "mit", "für", "nicht", "kinder", "lied", "lieder", "deutsch",
-                "lernen", "farben", "geschichte", "ein", "eine", "zum"));
-        STOP_WORDS.put("it", set("il", "gli", "della", "che", "per", "sono", "bambini", "canzone", "canzoni", "italiano",
-                "impara", "colori", "storia", "cartoni", "animati", "di", "un"));
-    }
+    private static final Map<String, Integer> POSITIVE = new HashMap<>();
+    private static final Map<String, Integer> NEGATIVE = new HashMap<>();
+    private static final List<Pattern> POSITIVE_PATTERNS = new ArrayList<>();
+    private static final List<Pattern> NEGATIVE_PATTERNS = new ArrayList<>();
+    private static final Map<String, List<String>> SECTIONS = new LinkedHashMap<>();
+    // JSON objects have no order: the more specific types first
+    private static final String[] SECTION_ORDER = {"nowords", "concerts", "songs", "cartoons", "stories", "theatre", "nature",
+            "learn", "move", "favorites"};
+    private static String sLocale = "";
+    private static String sOther = "";
 
     private KidsLanguageDetector() {
     }
 
     /**
-     * @return positive = European Portuguese, negative = Brazilian Portuguese, 0 = unknown
+     * Loads the built-in data, then the pack's language.json (its "variant" replaces the built-in one, its
+     * "sections"/"stopWords" are added)
      */
+    public static synchronized void load(String builtinJson, @Nullable String packJson) {
+        STOP_WORDS.clear();
+        SECTIONS.clear();
+        apply(builtinJson, true);
+        if (packJson != null) {
+            apply(packJson, false);
+        }
+    }
+
+    private static void apply(String json, boolean builtin) {
+        try {
+            JSONObject root = new JSONObject(json);
+            JSONObject stops = root.optJSONObject("stopWords");
+            for (Iterator<String> keys = stops != null ? stops.keys() : null; keys != null && keys.hasNext(); ) {
+                String lang = keys.next();
+                Set<String> set = STOP_WORDS.get(lang);
+                if (set == null) {
+                    set = new HashSet<>();
+                    STOP_WORDS.put(lang, set);
+                }
+                set.addAll(list(stops.optJSONArray(lang)));
+            }
+            // A pack's language.json may be flat ({"positive": [...], "negative": [...]}) or have "variant"
+            JSONObject variant = root.optJSONObject("variant");
+            if (variant == null && (root.has("positive") || root.has("negative"))) {
+                variant = root;
+            }
+            if (variant != null) {
+                POSITIVE.clear();
+                NEGATIVE.clear();
+                POSITIVE_PATTERNS.clear();
+                NEGATIVE_PATTERNS.clear();
+                sLocale = variant.optString("locale", builtin ? "" : sLocale);
+                sOther = variant.optString("other", builtin ? "" : sOther);
+                for (String word : list(variant.optJSONArray("positive"))) {
+                    POSITIVE.put(word, 2);
+                }
+                for (String word : list(variant.optJSONArray("negative"))) {
+                    NEGATIVE.put(word, 2);
+                }
+                for (String word : list(variant.optJSONArray("negativeWeak"))) {
+                    NEGATIVE.put(word, 1);
+                }
+                for (String word : list(variant.optJSONArray("positiveWeak"))) {
+                    POSITIVE.put(word, 1);
+                }
+                for (String regex : patterns(variant.optJSONArray("positivePatterns"))) {
+                    POSITIVE_PATTERNS.add(Pattern.compile(regex));
+                }
+                for (String regex : patterns(variant.optJSONArray("negativePatterns"))) {
+                    NEGATIVE_PATTERNS.add(Pattern.compile(regex));
+                }
+            }
+            JSONObject sections = root.optJSONObject("sections");
+            for (Iterator<String> keys = sections != null ? sections.keys() : null; keys != null && keys.hasNext(); ) {
+                String type = keys.next();
+                List<String> words = SECTIONS.get(type);
+                if (words == null) {
+                    words = new ArrayList<>();
+                    SECTIONS.put(type, words);
+                }
+                words.addAll(list(sections.optJSONArray(type)));
+            }
+        } catch (Exception e) {
+            // a broken pack file: keep what was loaded
+        }
+    }
+
+    private static List<String> patterns(@Nullable JSONArray array) {
+        List<String> result = new ArrayList<>();
+        for (int i = 0; array != null && i < array.length(); i++) {
+            String regex = array.optString(i, "");
+            if (!regex.isEmpty()) {
+                result.add(regex);
+            }
+        }
+        return result;
+    }
+
+    private static List<String> list(@Nullable JSONArray array) {
+        List<String> result = new ArrayList<>();
+        for (int i = 0; array != null && i < array.length(); i++) {
+            String word = array.optString(i, "").trim().toLowerCase(Locale.ROOT);
+            if (!word.isEmpty()) {
+                result.add(word);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * The pack's language variant, e.g. "pt-PT" (empty when unknown)
+     */
+    public static synchronized String getVariantLocale() {
+        return sLocale;
+    }
+
+    /**
+     * The close variant it is told apart from, e.g. "pt-BR"
+     */
+    public static synchronized String getOtherLocale() {
+        return sOther;
+    }
+
+    /**
+     * @deprecated use {@link #variantScore(String)}
+     */
+    @Deprecated
     public static int ptVariantScore(@Nullable String text) {
+        return variantScore(text);
+    }
+
+    /**
+     * @return positive = the pack's variant (e.g. pt-PT), negative = the close one (e.g. pt-BR), 0 = unknown
+     */
+    public static synchronized int variantScore(@Nullable String text) {
         if (text == null || text.isEmpty()) {
             return 0;
         }
@@ -91,40 +169,44 @@ public final class KidsLanguageDetector {
         int score = 0;
 
         for (String word : words(lower)) {
-            Integer pt = PT_PT_WORDS.get(word);
-            Integer br = PT_BR_WORDS.get(word);
-            if (pt != null) {
-                score += pt;
+            Integer positive = POSITIVE.get(word);
+            Integer negative = NEGATIVE.get(word);
+            if (positive != null) {
+                score += positive;
             }
-            if (br != null) {
-                score -= br;
+            if (negative != null) {
+                score -= negative;
             }
         }
 
         // Multi-word markers
-        for (Map.Entry<String, Integer> entry : PT_PT_WORDS.entrySet()) {
+        for (Map.Entry<String, Integer> entry : POSITIVE.entrySet()) {
             if (entry.getKey().contains(" ") && lower.contains(entry.getKey())) {
                 score += entry.getValue();
             }
         }
-        for (Map.Entry<String, Integer> entry : PT_BR_WORDS.entrySet()) {
+        for (Map.Entry<String, Integer> entry : NEGATIVE.entrySet()) {
             if (entry.getKey().contains(" ") && lower.contains(entry.getKey())) {
                 score -= entry.getValue();
             }
         }
 
-        score += 2 * count(PT_PT_GERUND, lower);
-        score -= 2 * count(PT_BR_GERUND, lower);
+        for (Pattern pattern : POSITIVE_PATTERNS) {
+            score += 2 * count(pattern, lower);
+        }
+        for (Pattern pattern : NEGATIVE_PATTERNS) {
+            score -= 2 * count(pattern, lower);
+        }
 
         return score;
     }
 
     /**
      * Rough language guess based on function words.
-     * @return "pt", "es", "en", "fr", "de", "it" or null when unsure
+     * @return a language code of the data ("pt", "es", "en"...) or null when unsure
      */
     @Nullable
-    public static String detectLanguage(@Nullable String text) {
+    public static synchronized String detectLanguage(@Nullable String text) {
         if (text == null || text.isEmpty()) {
             return null;
         }
@@ -136,13 +218,12 @@ public final class KidsLanguageDetector {
         for (String word : words) {
             for (Map.Entry<String, Set<String>> entry : STOP_WORDS.entrySet()) {
                 if (entry.getValue().contains(word)) {
-                    Integer old = hits.get(entry.getKey());
-                    hits.put(entry.getKey(), old != null ? old + 1 : 1);
+                    add(hits, entry.getKey(), 1);
                 }
             }
         }
 
-        // Strong orthographic hints
+        // Strong orthographic hints (ã õ / ñ ¿ ¡ / ß ü)
         if (lower.contains("ção") || lower.contains("ções") || lower.contains("ã") || lower.contains("õ")) {
             add(hits, "pt", 2);
         }
@@ -172,13 +253,39 @@ public final class KidsLanguageDetector {
         return bestCount >= 2 && bestCount > secondCount ? best : null;
     }
 
+    /**
+     * Section type of a row title from the keywords ("songs", "cartoons"... see kids_language.json), or null
+     */
+    @Nullable
+    public static synchronized String sectionType(@Nullable String title) {
+        if (title == null) {
+            return null;
+        }
+        String lower = title.toLowerCase(Locale.ROOT);
+        List<String> order = new ArrayList<>(java.util.Arrays.asList(SECTION_ORDER));
+        for (String type : SECTIONS.keySet()) {
+            if (!order.contains(type)) {
+                order.add(type);
+            }
+        }
+        for (String type : order) {
+            List<String> words = SECTIONS.get(type);
+            for (int i = 0; words != null && i < words.size(); i++) {
+                if (lower.contains(words.get(i))) {
+                    return type;
+                }
+            }
+        }
+        return null;
+    }
+
     private static Iterable<String> words(String text) {
         Set<String> result = new HashSet<>();
         Matcher matcher = WORD.matcher(text);
         while (matcher.find()) {
             result.add(matcher.group());
         }
-        // keep hyphenated words like 'pequeno-almoço'
+        // keep hyphenated words (e.g. compound nouns)
         for (String token : text.split("[\\s,.!?;:()\\[\\]\"|/]+")) {
             if (token.contains("-")) {
                 result.add(token);
@@ -199,13 +306,5 @@ public final class KidsLanguageDetector {
     private static void add(Map<String, Integer> hits, String lang, int value) {
         Integer old = hits.get(lang);
         hits.put(lang, old != null ? old + value : value);
-    }
-
-    private static Set<String> set(String... words) {
-        Set<String> result = new HashSet<>();
-        for (String word : words) {
-            result.add(word);
-        }
-        return result;
     }
 }

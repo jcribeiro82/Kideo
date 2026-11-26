@@ -16,6 +16,7 @@ import com.liskovsoft.smartyoutubetv2.common.kids.KidsUpdateCheck;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsCandidateData.Candidate;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsData;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsFavorites;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsLanguageDetector;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsLockManager;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsManager;
 import com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoCache;
@@ -207,7 +208,19 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
     private void appendLanguagesCategory(AppDialogPresenter settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
+        // The language variants of the active country pack (e.g. en-GB / en-US) come first
+        List<String> languages = new ArrayList<>();
+        for (String lang : new String[] {KidsLanguageDetector.getVariantLocale(), KidsLanguageDetector.getOtherLocale()}) {
+            if (!lang.isEmpty() && !languages.contains(lang)) {
+                languages.add(lang);
+            }
+        }
         for (String lang : KidsData.SUPPORTED_LANGUAGES) {
+            if (!languages.contains(lang)) {
+                languages.add(lang);
+            }
+        }
+        for (String lang : languages) {
             Locale locale = Locale.forLanguageTag(lang);
             String title = String.format("%s (%s)", locale.getDisplayName(locale), lang);
             options.add(UiOptionItem.from(title,

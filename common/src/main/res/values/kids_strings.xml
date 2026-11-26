@@ -218,4 +218,6 @@
     <string name="kids_name_voice_failed">Voice not ready (%1$s). The phrases with the name use the voice without the name for now; try again later.</string>
     <string name="kids_name_voice_listen">Listen</string>
     <string name="kids_name_voice_note">Uses Microsoft\'s online voice service (unofficial, may stop working)</string>
+    <string name="kids_hero_default">Hero</string>
+    <string name="kids_quiz_videos_today">Videos today: %1$d</string>
 </resources>

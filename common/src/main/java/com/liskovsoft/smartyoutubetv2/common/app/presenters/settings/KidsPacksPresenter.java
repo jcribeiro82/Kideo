@@ -66,6 +66,12 @@ public final class KidsPacksPresenter {
     private void select(String type, String id) {
         PackManager.activate(mContext, type, id);
         KidsManager.applyPacks(mContext);
+        if (PackManifest.TYPE_COUNTRY.equals(type)) { // its language is allowed (the parent can change it)
+            String locale = com.liskovsoft.smartyoutubetv2.common.kids.KidsLanguageDetector.getVariantLocale();
+            if (!locale.isEmpty()) {
+                com.liskovsoft.smartyoutubetv2.common.kids.KidsData.instance(mContext).setLanguageAllowed(locale, true);
+            }
+        }
         MessageHelpers.showLongMessage(mContext, R.string.kids_restart_needed);
     }
 

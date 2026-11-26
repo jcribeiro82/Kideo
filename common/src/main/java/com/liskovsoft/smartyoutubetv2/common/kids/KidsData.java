@@ -39,7 +39,6 @@ public class KidsData {
     private static final String KEY_HIGHLIGHTS = "kids_highlights";
     private static final String KEY_HIGHLIGHT_KEYWORDS = "kids_highlight_keywords";
     public static final String DEFAULT_HIGHLIGHT_KEYWORDS = ""; // the parent writes the keywords (none in the public build)
-    public static final String DEFAULT_HERO_NAME = "Herói";
     @SuppressLint("StaticFieldLeak")
     private static KidsData sInstance;
     private final AppPrefs mPrefs;
@@ -151,7 +150,7 @@ public class KidsData {
         if (name == null || name.trim().isEmpty()) {
             com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.Pack hero =
                     com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.hero(mContext);
-            return hero != null ? hero.manifest.displayName : DEFAULT_HERO_NAME;
+            return hero != null ? hero.manifest.displayName : getDefaultHeroName();
         }
         return name.trim();
     }
@@ -195,12 +194,19 @@ public class KidsData {
     }
 
     /**
+     * The built-in hero's name in the app language ("Hero", "Herói"...)
+     */
+    public String getDefaultHeroName() {
+        return mContext.getString(com.liskovsoft.smartyoutubetv2.common.R.string.kids_hero_default);
+    }
+
+    /**
      * The parent didn't rename the hero (the pre-made names library can be used)
      */
     public boolean isDefaultHeroName() {
         String name = mPrefs.getString("kids_hero_name", "");
         String say = mPrefs.getString("kids_hero_name_say", "");
-        return (name == null || name.trim().isEmpty() || DEFAULT_HERO_NAME.equals(name.trim())) && (say == null || say.trim().isEmpty());
+        return (name == null || name.trim().isEmpty() || getDefaultHeroName().equals(name.trim())) && (say == null || say.trim().isEmpty());
     }
 
     /**

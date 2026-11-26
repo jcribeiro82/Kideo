@@ -44,8 +44,6 @@ public final class KidsSectionIcons {
             0xFF43A047, 0xFFF4511E, 0xFF00897B, 0xFFFFB300, 0xFFE53935};
     private static final String[] KEYS = {"row_mais", "row_cancoes", "row_desenhos", "row_sem_palavras", "row_historias",
             "row_teatro", "row_concertos", "row_natureza", "row_aprender", "row_mexer", "row_destaques", "row_favoritos"};
-    private static final String[] PHRASES = {"Mais vídeos!", "Canções!", "Desenhos animados!", "Sem palavras!", "Histórias!",
-            "Teatro!", "Concertos!", "Natureza e ciência!", "Vamos aprender!", "Vamos mexer!", "Destaques!", "Os teus favoritos!"};
     @Nullable
     private static KidsVoice sVoice;
     @Nullable
@@ -69,33 +67,31 @@ public final class KidsSectionIcons {
         if (title.equals(KidsStrings.get(context, R.string.kids_favorites_row))) {
             return FAVORITES;
         }
-        String s = title.toLowerCase(Locale.ROOT);
-        if (s.contains("sem di") || s.contains("sem palavras")) {
-            return NO_WORDS;
+        String type = com.liskovsoft.smartyoutubetv2.common.kids.KidsLanguageDetector.sectionType(title); // keywords: language data
+        if (type == null) {
+            return OTHER;
         }
-        if (s.contains("clássica") || s.contains("classica") || s.contains("concerto")) {
-            return CONCERTS;
-        }
-        if (s.contains("canç") || s.contains("cantiga") || s.contains("música") || s.contains("musica") || s.contains("embala")) {
-            return SONGS;
-        }
-        if (s.contains("desenhos")) {
-            return CARTOONS;
-        }
-        if (s.contains("contos") || s.contains("hist")) {
-            return STORIES;
-        }
-        if (s.contains("teatro") || s.contains("marioneta")) {
-            return THEATRE;
-        }
-        if (s.contains("ciência") || s.contains("ciencia") || s.contains("natureza") || s.contains("museu")) {
-            return NATURE;
-        }
-        if (s.contains("aprender") || s.contains("letras")) {
-            return LEARN;
-        }
-        if (s.contains("desporto") || s.contains("yoga") || s.contains("movimento")) {
-            return MOVE;
+        switch (type) {
+            case "nowords":
+                return NO_WORDS;
+            case "concerts":
+                return CONCERTS;
+            case "songs":
+                return SONGS;
+            case "cartoons":
+                return CARTOONS;
+            case "stories":
+                return STORIES;
+            case "theatre":
+                return THEATRE;
+            case "nature":
+                return NATURE;
+            case "learn":
+                return LEARN;
+            case "move":
+                return MOVE;
+            case "favorites":
+                return FAVORITES;
         }
         return OTHER;
     }
@@ -131,7 +127,7 @@ public final class KidsSectionIcons {
         if (sVoice == null) {
             sVoice = new KidsVoice(context);
         }
-        sVoice.say(PHRASES[type], KEYS[type]);
+        sVoice.say(com.liskovsoft.smartyoutubetv2.common.kids.KidsManager.withName(context, com.liskovsoft.smartyoutubetv2.common.kids.voice.KidsPhraseBook.template(context, KEYS[type])), KEYS[type]);
     }
 
     /**

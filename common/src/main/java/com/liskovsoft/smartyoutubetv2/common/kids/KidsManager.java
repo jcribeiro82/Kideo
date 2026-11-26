@@ -245,18 +245,24 @@ public final class KidsManager {
                 hero != null ? hero.manifest.palette.get("primary") : null,
                 hero != null ? hero.manifest.palette.get("secondary") : null,
                 hero != null ? hero.manifest.palette.get("accent") : null);
-        Set<String>[] markers = com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.languageMarkers(context);
-        if (markers != null) {
-            KidsLanguageDetector.addMarkers(markers[0], markers[1]);
-        }
         com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.Pack country =
                 com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.country(context);
+        InputStream languageIs = null;
+        try { // language guess words, variant markers, section keywords: built-in + the pack's language.json
+            languageIs = context.getResources().openRawResource(R.raw.kids_language);
+            KidsLanguageDetector.load(Helpers.toString(languageIs), country != null ? country.readText(country.manifest.language) : null);
+        } catch (Exception e) {
+            Log.e(TAG, "Language data: %s", e.getMessage());
+        } finally {
+            FileHelpers.closeStream(languageIs);
+        }
         String quiz = country != null ? country.readText(country.manifest.quiz) : null;
-        try {
-            com.liskovsoft.smartyoutubetv2.common.kids.quiz.KidsQuestion.setFirstLetterWords(
-                    quiz != null ? com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManifest.parseFirstLetterWords(quiz) : null);
+        try { // the pack's quiz words, else the built-in ones (loaded when first needed)
+            com.liskovsoft.smartyoutubetv2.common.kids.quiz.KidsQuestion.setContent(
+                    quiz != null ? com.liskovsoft.smartyoutubetv2.common.kids.quiz.KidsQuizContent.parse(quiz) : null);
         } catch (IllegalArgumentException e) {
-            com.liskovsoft.smartyoutubetv2.common.kids.quiz.KidsQuestion.setFirstLetterWords(null);
+            Log.e(TAG, "Pack quiz.json: %s", e.getMessage());
+            com.liskovsoft.smartyoutubetv2.common.kids.quiz.KidsQuestion.setContent(null);
         }
     }
 
@@ -552,38 +558,35 @@ public final class KidsManager {
     }
 
     private static String sectionEmoji(String section, List<AllowedChannelData.Entry> channels) {
-        String s = section.toLowerCase(Locale.ROOT);
-        if (s.contains("sem di") || (channels.size() == 1 && channels.get(0).wordless)) {
-            return "🎬 "; // clapper board
+        String type = KidsLanguageDetector.sectionType(section); // keywords: language data (kids_language.json, pack)
+        if ("nowords".equals(type) || (channels.size() == 1 && channels.get(0).wordless)) {
+            return "\uD83C\uDFAC "; // clapper board
         }
-        if (s.contains("clássica") || s.contains("classica") || s.contains("concerto")) {
-            return "🎻 "; // violin
+        if (type == null) {
+            return "\uD83D\uDCCC "; // pin
         }
-        if (s.contains("canç") || s.contains("cantiga") || s.contains("música") || s.contains("musica")) {
-            return "🎵 "; // notes
+        switch (type) {
+            case "concerts":
+                return "\uD83C\uDFBB "; // violin
+            case "songs":
+                return "\uD83C\uDFB5 "; // notes
+            case "cartoons":
+                return "\uD83D\uDCFA "; // tv
+            case "stories":
+                return "\uD83D\uDCD6 "; // book
+            case "theatre":
+                return "\uD83C\uDFAD "; // masks
+            case "nature":
+                return "\uD83D\uDD2C "; // microscope
+            case "learn":
+                return "\u270F "; // pencil
+            case "move":
+                return "\u26BD "; // ball
+            case "favorites":
+                return "\uD83C\uDF88 "; // balloon
+            default:
+                return "\uD83D\uDCCC "; // pin
         }
-        if (s.contains("desenhos")) {
-            return "📺 "; // tv
-        }
-        if (s.contains("contos") || s.contains("hist")) {
-            return "📖 "; // book
-        }
-        if (s.contains("teatro") || s.contains("marioneta")) {
-            return "🎭 "; // masks
-        }
-        if (s.contains("ciência") || s.contains("ciencia") || s.contains("natureza")) {
-            return "🔬 "; // microscope
-        }
-        if (s.contains("aprender")) {
-            return "✏ "; // pencil
-        }
-        if (s.contains("desporto") || s.contains("yoga") || s.contains("movimento")) {
-            return "⚽ "; // ball
-        }
-        if (s.contains("preferidos")) {
-            return "🎈 "; // balloon
-        }
-        return "📌 "; // pin
     }
 
     private static List<MediaItem> fetchAndSave(Context context, AllowedChannelData.Entry channel) {

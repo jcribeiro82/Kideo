@@ -23,4 +23,8 @@ public final class KidsStrings {
         }
         return context.getString(resId);
     }
+
+    public static String get(Context context, int resId, Object... args) {
+        return String.format(java.util.Locale.getDefault(), get(context, resId), args);
+    }
 }

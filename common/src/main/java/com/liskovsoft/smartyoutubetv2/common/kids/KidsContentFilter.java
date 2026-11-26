@@ -72,7 +72,7 @@ public final class KidsContentFilter {
         }
 
         String text = video.getTitle();
-        int ptScore = KidsLanguageDetector.ptVariantScore(text);
+        int ptScore = KidsLanguageDetector.variantScore(text);
         String lang = KidsLanguageDetector.detectLanguage(text);
 
         KidsCandidateData.instance(context).record(channelId, channelName, ptScore, toTag(lang, ptScore));
@@ -132,7 +132,7 @@ public final class KidsContentFilter {
 
         String text = formatInfo != null ? join(formatInfo.getTitle(), formatInfo.getDescription()) :
                 video != null ? video.getTitle() : null;
-        int ptScore = KidsLanguageDetector.ptVariantScore(text);
+        int ptScore = KidsLanguageDetector.variantScore(text);
         String lang = getMediaLanguage(formatInfo);
         if (lang == null) {
             lang = toTag(KidsLanguageDetector.detectLanguage(text), ptScore);
@@ -256,15 +256,19 @@ public final class KidsContentFilter {
      */
     private static boolean isLanguageAllowed(KidsData data, String lang, int ptScore) {
         String lower = lang.toLowerCase();
+        // The pack's variant against a close one (pt-PT/pt-BR, en-GB/en-US...): generic "pt" + markers
+        String variant = KidsLanguageDetector.getVariantLocale();
+        String other = KidsLanguageDetector.getOtherLocale();
+        String variantBase = base(variant);
 
-        if (lower.startsWith("pt")) {
-            if (lower.equals("pt-br") || (lower.equals("pt") && ptScore < 0)) {
-                return data.isLanguageAllowed(KidsData.LANG_PT_BR);
+        if (!variant.isEmpty() && lower.startsWith(variantBase)) {
+            if (lower.equals(other.toLowerCase()) || (lower.equals(variantBase) && ptScore < 0)) {
+                return data.isLanguageAllowed(other);
             }
-            if (lower.equals("pt-pt") || ptScore > 0) {
-                return data.isLanguageAllowed(KidsData.LANG_PT_PT);
+            if (lower.equals(variant.toLowerCase()) || ptScore > 0) {
+                return data.isLanguageAllowed(variant);
             }
-            return data.isLanguageAllowed(KidsData.LANG_PT_PT) || data.isLanguageAllowed(KidsData.LANG_PT_BR);
+            return data.isLanguageAllowed(variant) || data.isLanguageAllowed(other) || data.isLanguageAllowed(variantBase);
         }
 
         int dash = lower.indexOf('-');
@@ -275,11 +279,17 @@ public final class KidsContentFilter {
 
     @Nullable
     private static String toTag(@Nullable String lang, int ptScore) {
-        if (!"pt".equals(lang)) {
+        String variant = KidsLanguageDetector.getVariantLocale();
+        if (lang == null || variant.isEmpty() || !lang.equals(base(variant))) {
             return lang;
         }
 
-        return ptScore > 0 ? KidsData.LANG_PT_PT : ptScore < 0 ? KidsData.LANG_PT_BR : lang;
+        return ptScore > 0 ? variant : ptScore < 0 ? KidsLanguageDetector.getOtherLocale() : lang;
+    }
+
+    private static String base(String locale) {
+        int dash = locale.indexOf('-');
+        return (dash != -1 ? locale.substring(0, dash) : locale).toLowerCase();
     }
 
     private static String join(String first, String second) {

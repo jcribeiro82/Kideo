@@ -218,4 +218,6 @@
     <string name="kids_name_voice_failed">A voz não ficou pronta (%1$s). As frases com o nome usam a voz sem o nome por agora; tente mais tarde.</string>
     <string name="kids_name_voice_listen">Ouvir</string>
     <string name="kids_name_voice_note">Usa o serviço de voz online da Microsoft (não oficial, pode deixar de funcionar)</string>
+    <string name="kids_hero_default">Herói</string>
+    <string name="kids_quiz_videos_today">Vídeos hoje: %1$d</string>
 </resources>
