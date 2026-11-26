@@ -12,6 +12,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsCandidateData;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsConfig;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsConfigIO;
+import com.liskovsoft.smartyoutubetv2.common.kids.KidsUpdateCheck;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsCandidateData.Candidate;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsData;
 import com.liskovsoft.smartyoutubetv2.common.kids.KidsFavorites;
@@ -619,10 +620,35 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
             settingsPresenter.closeDialog();
             KidsPacksPresenter.show(getContext());
         }));
+        String[] update = KidsUpdateCheck.getFound(getContext());
+        settingsPresenter.appendSingleButton(UiOptionItem.from(update != null ? getContext().getString(R.string.kids_update_found,
+                update[0], update[1]) : getContext().getString(R.string.kids_update), option -> {
+            settingsPresenter.closeDialog();
+            showUpdateDialog();
+        }));
+        KidsUpdateCheck.checkIfDue(getContext());
         settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_config), option -> {
             settingsPresenter.closeDialog();
             showConfigDialog();
         }));
+    }
+
+    private void showUpdateDialog() {
+        AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+        dialog.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.kids_update_auto),
+                option -> KidsUpdateCheck.setEnabled(getContext(), option.isSelected()), KidsUpdateCheck.isEnabled(getContext())));
+        dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_update_now,
+                KidsUpdateCheck.currentVersion(getContext())), option -> {
+            Context context = getContext();
+            new Thread(() -> {
+                String[] latest = KidsUpdateCheck.checkNow(context);
+                String message = latest == null ? context.getString(R.string.kids_update_error)
+                        : KidsUpdateCheck.compare(latest[0], KidsUpdateCheck.currentVersion(context)) > 0
+                        ? context.getString(R.string.kids_update_found, latest[0], latest[1]) : context.getString(R.string.kids_update_none);
+                com.liskovsoft.smartyoutubetv2.common.utils.Utils.post(() -> MessageHelpers.showLongMessage(context, message));
+            }, "KidsUpdateCheck").start();
+        }));
+        dialog.showDialog(getContext().getString(R.string.kids_update));
     }
 
     private void showConfigDialog() {

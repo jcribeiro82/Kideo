@@ -199,4 +199,10 @@
     <string name="kids_config_import_from">Configuração de %1$s</string>
     <string name="kids_config_imported">Configuração importada (%1$d canais novos)</string>
     <string name="kids_config_import_error">Não importado: %1$s</string>
+    <string name="kids_update">Atualizações (GitHub)</string>
+    <string name="kids_update_auto">Procurar uma vez por dia (só aparece aqui)</string>
+    <string name="kids_update_now">Procurar agora (esta versão: %1$s)</string>
+    <string name="kids_update_found">Nova versão %1$s: %2$s</string>
+    <string name="kids_update_none">Já tem a versão mais recente</string>
+    <string name="kids_update_error">Nenhuma versão publicada (ou sem internet)</string>
 </resources>
