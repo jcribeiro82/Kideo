@@ -43,14 +43,24 @@ public final class KidsQuiz {
             return false;
         }
 
-        sVideoCount++; // 'Vídeos hoje' is counted on the first frame (KidsFun)
-
+        // Time-based by default: at most once per N minutes of real playback, before the next video.
+        // The older count-based options count only videos watched for 30 s or more (onVideoCounted).
         int frequency = data.getQuizFrequency();
-        boolean ask = frequency == KidsData.QUIZ_ONLY_AUTOPLAY ? autoplay : sVideoCount % Math.max(1, frequency) == 0;
+        boolean ask;
+        if (frequency == KidsData.QUIZ_BY_TIME) {
+            ask = com.liskovsoft.smartyoutubetv2.common.kids.KidsPlayCounters.isQuizDueByTime(data.getQuizEveryMinutes(), data.getMsSinceQuiz());
+        } else if (frequency == KidsData.QUIZ_ONLY_AUTOPLAY) {
+            ask = autoplay;
+        } else {
+            ask = sVideoCount >= Math.max(1, frequency);
+        }
 
         if (!ask) {
             return false;
         }
+
+        sVideoCount = 0;
+        data.resetQuizTimer();
 
         sPending = onPass;
         Intent intent = new Intent(context, KidsQuizActivity.class);
@@ -66,6 +76,13 @@ public final class KidsQuiz {
         }
 
         return true;
+    }
+
+    /**
+     * A video was really watched (30 s or more)
+     */
+    public static void onVideoCounted() {
+        sVideoCount++;
     }
 
     /**

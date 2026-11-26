@@ -113,12 +113,65 @@ public class VideoLoaderController extends BasePlayerController {
         mPendingVideo = null;
     }
 
+    // SmartTubeKids: what happens when a video ends (close the player, or the next video of the same row)
+    private final Runnable mKidsCloseAfterEnd = this::kidsCloseAfterEnd;
+
+    /**
+     * @return true if the kids build handled the end of the video
+     */
+    private boolean kidsOnPlayEnd() {
+        if (!KidsManager.isKidsUiEnabled() || !com.liskovsoft.smartyoutubetv2.common.kids.KidsData.instance(getContext()).isFilterActive()) {
+            return false;
+        }
+
+        Video current = getVideo();
+        if (com.liskovsoft.smartyoutubetv2.common.kids.KidsData.instance(getContext()).isContinueSameRowEnabled()) {
+            Video next = kidsNextInRow(current);
+            if (next != null) {
+                KidsPerf.log("video end: next in the row %s", next.videoId);
+                openVideoInt(next); // screen time -> break -> challenge, as usual
+                return true;
+            }
+        }
+
+        // Close the player after ~2 s and go back to the Home (its focus and scroll are kept)
+        Utils.removeCallbacks(mKidsCloseAfterEnd);
+        Utils.postDelayed(mKidsCloseAfterEnd, 2_000);
+        return true;
+    }
+
+    private void kidsCloseAfterEnd() {
+        if (getPlayer() == null) {
+            return;
+        }
+        KidsPerf.log("video end: back to the Home");
+        getPlayer().finish();
+        com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsFun.sayIfForeground(getContext(),
+                KidsManager.withName(getContext(), getContext().getString(R.string.kids_pick_next)), "pick_next");
+    }
+
+    @androidx.annotation.Nullable
+    private static Video kidsNextInRow(@androidx.annotation.Nullable Video current) {
+        if (current == null || current.getGroup() == null || current.getGroup().getVideos() == null) {
+            return null;
+        }
+        java.util.List<Video> videos = current.getGroup().getVideos();
+        int index = videos.indexOf(current);
+        for (int i = index + 1; index >= 0 && i < videos.size(); i++) {
+            Video candidate = videos.get(i);
+            if (candidate != null && candidate.hasVideo() && !candidate.isLive) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
     @Override
     public void onPlay() {
+        Utils.removeCallbacks(mKidsCloseAfterEnd); // SmartTubeKids: played again (e.g. replay) - stay
         KidsPerf.onFirstFrame(getVideo() != null ? getVideo().videoId : null); // SmartTubeKids: timing log
-        KidsScreenTime.onPlay(getContext()); // SmartTubeKids: count playback time
+        KidsScreenTime.onPlay(getContext(), getVideo() != null ? getVideo().videoId : null); // SmartTubeKids: count playback time
         KidsVideoCache.onPlayStarted(getContext(), getVideo()); // SmartTubeKids: video cache stats
-        KidsFun.onFirstFrame(getContext(), getVideo() != null ? getVideo().videoId : null); // SmartTubeKids: videos today, confetti
         KidsPrefetch.onPlaying(getContext(), getVideo()); // SmartTubeKids: player data of the next video in the row
     }
 
@@ -197,8 +250,12 @@ public class VideoLoaderController extends BasePlayerController {
     @Override
     public void onPlayEnd() {
         KidsScreenTime.onStop(); // SmartTubeKids
-        KidsVideoCache.onStop(getContext(), getVideo() != null ? getVideo().videoId : null, true);
+        KidsVideoCache.onStop(getContext(), getVideo() != null ? getVideo().videoId : null, true); // completion counted first
         if (getPlayer() == null) {
+            return;
+        }
+
+        if (kidsOnPlayEnd()) { // SmartTubeKids: back to the Home (or the next video of the same row)
             return;
         }
 

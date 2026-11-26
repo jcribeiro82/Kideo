@@ -159,4 +159,9 @@
     <string name="kids_album">O teu álbum de autocolantes!</string>
     <string name="kids_album_reset">Recomeçar o álbum de autocolantes (%d)</string>
     <string name="kids_system_voice">Voz do sistema (se não houver voz gravada; só pt-PT)</string>
+    <string name="kids_pick_next">Escolhe outro vídeo, {name}!</string>
+    <string name="kids_continue_row">Continuar com o próximo vídeo da mesma linha</string>
+    <string name="kids_quiz_by_time">Desafio: no máximo um por cada… (tempo a ver vídeos)</string>
+    <string name="kids_quiz_every_minutes">%d min</string>
+    <string name="kids_quiz_by_time_short">Por tempo (recomendado)</string>
 </resources>

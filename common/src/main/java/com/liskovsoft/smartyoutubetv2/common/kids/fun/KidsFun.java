@@ -82,6 +82,24 @@ public final class KidsFun {
         sPlayer = new WeakReference<>(activity);
     }
 
+    private static boolean sForeground;
+
+    /**
+     * Any kids screen in the foreground (set by the Home and the player on resume/pause)
+     */
+    public static void setForeground(boolean foreground) {
+        sForeground = foreground;
+    }
+
+    /**
+     * Speaks only when the app is on screen (a video that ends in the background closes quietly)
+     */
+    public static void sayIfForeground(Context context, String text, String key) {
+        if (sForeground) {
+            say(context, text, key);
+        }
+    }
+
     @Nullable
     private static ViewGroup contentOf(@Nullable Activity activity) {
         if (activity == null || activity.isFinishing()) {
@@ -205,9 +223,10 @@ public final class KidsFun {
     }
 
     /**
-     * First frame of a video: "Vídeos hoje: N" (counted here, once per video) and confetti on the first one of the day
+     * A video was really watched (30 s): "Vídeos hoje: N" (counted here, once per video) and confetti on the first one
+     * of the day
      */
-    public static void onFirstFrame(Context context, @Nullable String videoId) {
+    public static void onVideoCounted(Context context, @Nullable String videoId) {
         if (context == null || videoId == null || videoId.equals(sLastFrameVideoId)) {
             return;
         }

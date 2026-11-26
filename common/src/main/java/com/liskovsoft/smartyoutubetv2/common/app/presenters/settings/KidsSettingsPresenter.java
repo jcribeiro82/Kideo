@@ -428,7 +428,21 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
                     mKidsData.isQuizEnabled()));
 
             List<OptionItem> frequency = new ArrayList<>();
-            int[][] frequencies = {{1, R.string.kids_quiz_every_1}, {2, R.string.kids_quiz_every_2}, {3, R.string.kids_quiz_every_3},
+            List<OptionItem> byTime = new ArrayList<>();
+            for (int minutes : new int[] {0, 5, 10, 15, 20}) {
+                byTime.add(UiOptionItem.from(minutes == 0 ? getContext().getString(R.string.kids_off) :
+                                getContext().getString(R.string.kids_quiz_every_minutes, minutes),
+                        option -> {
+                            mKidsData.setQuizEveryMinutes(minutes);
+                            mKidsData.setQuizFrequency(KidsData.QUIZ_BY_TIME);
+                        },
+                        mKidsData.getQuizFrequency() == KidsData.QUIZ_BY_TIME && mKidsData.getQuizEveryMinutes() == minutes));
+            }
+            dialog.appendRadioCategory(getContext().getString(R.string.kids_quiz_by_time), byTime);
+
+            // Secondary: count-based (only videos watched for 30 s or more count)
+            int[][] frequencies = {{KidsData.QUIZ_BY_TIME, R.string.kids_quiz_by_time_short}, {1, R.string.kids_quiz_every_1},
+                    {2, R.string.kids_quiz_every_2}, {3, R.string.kids_quiz_every_3},
                     {KidsData.QUIZ_ONLY_AUTOPLAY, R.string.kids_quiz_only_autoplay}};
             for (int[] pair : frequencies) {
                 frequency.add(UiOptionItem.from(getContext().getString(pair[1]),
@@ -542,6 +556,9 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
                     }
                 },
                 mKidsData.isPaused()));
+
+        options.add(UiOptionItem.from(getContext().getString(R.string.kids_continue_row),
+                option -> mKidsData.setContinueSameRowEnabled(option.isSelected()), mKidsData.isContinueSameRowEnabled()));
 
         options.add(UiOptionItem.from(getContext().getString(R.string.kids_system_voice),
                 option -> mKidsData.setSystemVoiceEnabled(option.isSelected()), mKidsData.isSystemVoiceEnabled()));

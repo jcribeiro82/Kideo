@@ -212,3 +212,6 @@ q_mais_pequeno | Qual é o mais pequeno?
 # Hora de dormir e álbum
 calm_time | Está quase na hora de dormir! Agora só vídeos calminhos! | Está quase na hora de dormir {nome}! Agora só vídeos calminhos!
 album | O teu álbum de autocolantes! | O teu álbum de autocolantes {nome}!
+
+# Fim do vídeo
+pick_next | Escolhe outro vídeo! | Escolhe outro vídeo, {nome}!

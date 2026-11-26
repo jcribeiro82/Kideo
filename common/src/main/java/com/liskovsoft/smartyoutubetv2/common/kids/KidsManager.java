@@ -170,6 +170,7 @@ public final class KidsManager {
             applyFirstRunDefaults(context);
             data.setInitialized();
         }
+        data.migrateToTimeBasedLimits(); // once: breaks and challenges by playback time
 
         // Bundled allow-list: new seed channels are merged on app updates
         mergeSeedAllowList(context);

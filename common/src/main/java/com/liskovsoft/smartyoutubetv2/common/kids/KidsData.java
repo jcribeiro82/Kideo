@@ -164,6 +164,17 @@ public class KidsData {
     }
 
     /**
+     * At the end of a video: play the next allowed video of the same row (off by default: back to the Home)
+     */
+    public boolean isContinueSameRowEnabled() {
+        return mPrefs.getBoolean("kids_continue_row", false);
+    }
+
+    public void setContinueSameRowEnabled(boolean enabled) {
+        mPrefs.putBoolean("kids_continue_row", enabled);
+    }
+
+    /**
      * Video cache + offline mode (off by default; the user is responsible for complying with YouTube's terms)
      */
     public boolean isVideoCacheEnabled() {
@@ -244,7 +255,7 @@ public class KidsData {
      * Break after N videos in a row, 0 = off (default 3)
      */
     public int getBreakEveryVideos() {
-        return mPrefs.getInt("kids_break_videos", 3);
+        return mPrefs.getInt("kids_break_videos", 0); // off by default: breaks are time-based
     }
 
     public void setBreakEveryVideos(int videos) {
@@ -328,6 +339,18 @@ public class KidsData {
         checkDay();
         mPrefs.putLong("kids_watched_ms", mPrefs.getLong("kids_watched_ms", 0) + ms);
         mPrefs.putLong("kids_since_break_ms", mPrefs.getLong("kids_since_break_ms", 0) + ms);
+        mPrefs.putLong("kids_since_quiz_ms", mPrefs.getLong("kids_since_quiz_ms", 0) + ms);
+    }
+
+    /**
+     * Real playback time since the last challenge
+     */
+    public long getMsSinceQuiz() {
+        return mPrefs.getLong("kids_since_quiz_ms", 0);
+    }
+
+    public void resetQuizTimer() {
+        mPrefs.putLong("kids_since_quiz_ms", 0);
     }
 
     public long getExtraMsToday() {
@@ -379,6 +402,10 @@ public class KidsData {
 
     // Learning challenge before the next video ("Desafio")
     public static final int QUIZ_ONLY_AUTOPLAY = 0;
+    /**
+     * Challenge frequency by playback time only (the default; see {@link #getQuizEveryMinutes()})
+     */
+    public static final int QUIZ_BY_TIME = -1;
     public static final String QUIZ_COUNT = "count";
     public static final String QUIZ_FINGERS = "fingers";
     public static final String QUIZ_DOMINO = "domino";
@@ -402,10 +429,38 @@ public class KidsData {
     }
 
     /**
-     * Every N videos (1, 2, 3) or {@link #QUIZ_ONLY_AUTOPLAY}
+     * {@link #QUIZ_BY_TIME} (default), every N counted videos (1, 2, 3) or {@link #QUIZ_ONLY_AUTOPLAY}
      */
     public int getQuizFrequency() {
-        return mPrefs.getInt("kids_quiz_frequency", 2);
+        return mPrefs.getInt("kids_quiz_frequency", QUIZ_BY_TIME);
+    }
+
+    /**
+     * Challenge at most once per N minutes of real playback (5, 10 default, 15, 20; 0 = never by time)
+     */
+    public int getQuizEveryMinutes() {
+        return mPrefs.getInt("kids_quiz_every_min", 10);
+    }
+
+    public void setQuizEveryMinutes(int minutes) {
+        mPrefs.putInt("kids_quiz_every_min", minutes);
+    }
+
+    /**
+     * Once: count-based limits of older versions -> the time-based defaults, unless the parent changed them
+     * (a stored value different from the old default)
+     */
+    void migrateToTimeBasedLimits() {
+        if (mPrefs.getBoolean("kids_limits_v2", false)) {
+            return;
+        }
+        if (mPrefs.getInt("kids_break_videos", 3) == 3) { // old default (or never set)
+            mPrefs.putInt("kids_break_videos", 0);
+        }
+        if (mPrefs.getInt("kids_quiz_frequency", 2) == 2) { // old default (or never set)
+            mPrefs.putInt("kids_quiz_frequency", QUIZ_BY_TIME);
+        }
+        mPrefs.putBoolean("kids_limits_v2", true);
     }
 
     public void setQuizFrequency(int frequency) {

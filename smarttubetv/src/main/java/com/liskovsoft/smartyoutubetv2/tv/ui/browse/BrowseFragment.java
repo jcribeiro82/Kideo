@@ -520,6 +520,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     public void onPause() {
         super.onPause();
         KidsFun.setHomeActivity(null); // SmartTubeKids
+        KidsFun.setForeground(false);
 
         if (!mIsFragmentCreated) {
             mBrowsePresenter.onViewPaused();
@@ -531,6 +532,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         super.onResume();
         if (KidsManager.isKidsUiEnabled()) {
             KidsFun.setHomeActivity(getActivity()); // SmartTubeKids: the hero waves here (first Home of the day)
+            KidsFun.setForeground(true);
         }
 
         if (!mIsFragmentCreated) {

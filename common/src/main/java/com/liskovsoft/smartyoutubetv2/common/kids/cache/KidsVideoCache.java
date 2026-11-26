@@ -295,8 +295,7 @@ public final class KidsVideoCache {
             return;
         }
         KidsVideoStats.Stat stat = KidsVideoStats.get(context, video.videoId);
-        stat.plays++;
-        stat.lastPlayedMs = System.currentTimeMillis();
+        stat.lastPlayedMs = System.currentTimeMillis(); // 'plays' counts only after 30 s (countPlay)
         if (itag != null) {
             stat.itag = itag;
             stat.audioItag = sCurrentAudioItag; // null for the progressive stream
@@ -307,6 +306,18 @@ public final class KidsVideoCache {
         stat.channelId = video.channelId;
         stat.thumbUrl = video.cardImageUrl;
         stat.durationMs = video.getDurationMs();
+        KidsVideoStats.save(context);
+    }
+
+    /**
+     * The video was really watched (30 s or more): one more play for the "most watched" eviction order
+     */
+    public static void countPlay(Context context, @Nullable String videoId) {
+        if (!isEnabled(context) || videoId == null) {
+            return;
+        }
+        KidsVideoStats.Stat stat = KidsVideoStats.get(context, videoId);
+        stat.plays++;
         KidsVideoStats.save(context);
     }
 

@@ -159,4 +159,9 @@
     <string name="kids_album">Your sticker album!</string>
     <string name="kids_album_reset">Restart the sticker album (%d)</string>
     <string name="kids_system_voice">System voice (when a recorded clip is missing; pt-PT only)</string>
+    <string name="kids_pick_next">Pick another video, {name}!</string>
+    <string name="kids_continue_row">Continue with the next video of the same row</string>
+    <string name="kids_quiz_by_time">Challenge: at most one every… (watching time)</string>
+    <string name="kids_quiz_every_minutes">%d min</string>
+    <string name="kids_quiz_by_time_short">By time (recommended)</string>
 </resources>

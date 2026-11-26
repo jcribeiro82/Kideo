@@ -30,6 +30,9 @@ public final class KidsScreenTime {
     @Nullable
     private static Runnable sPendingAfterBreak;
     private static final Runnable sTick = KidsScreenTime::tick;
+    private static final KidsPlayCounters sCounters = new KidsPlayCounters();
+    @Nullable
+    private static String sVideoId;
 
     private KidsScreenTime() {
     }
@@ -64,12 +67,18 @@ public final class KidsScreenTime {
             return true;
         }
 
-        data.incVideosSinceBreak();
-        return false;
+        return false; // the video counts only after 30 s of real playback (onVideoCounted)
     }
 
-    public static void onPlay(Context context) {
-        if (sPlaying || !KidsData.instance(context).isKidsBuild()) {
+    public static void onPlay(Context context, @Nullable String videoId) {
+        if (!KidsData.instance(context).isKidsBuild()) {
+            return;
+        }
+        if (sPlaying && videoId != null && !videoId.equals(sVideoId)) {
+            flush(); // the previous video's time goes to the previous video
+        }
+        sVideoId = videoId;
+        if (sPlaying) {
             return;
         }
 
@@ -136,11 +145,20 @@ public final class KidsScreenTime {
     }
 
     private static boolean isBreakDue(KidsData data) {
-        int videos = data.getBreakEveryVideos();
-        int minutes = data.getBreakEveryMinutes();
+        return KidsPlayCounters.isBreakDue(data.getBreakEveryVideos(), data.getBreakEveryMinutes(),
+                data.getVideosSinceBreak(), data.getMsSinceBreak());
+    }
 
-        return (videos > 0 && data.getVideosSinceBreak() >= videos) ||
-                (minutes > 0 && data.getMsSinceBreak() >= minutes * 60_000L);
+    /**
+     * A video reached 30 s of real playback: now it counts (videos today, break/challenge counters, stats)
+     */
+    private static void onVideoCounted(Context context, String videoId) {
+        KidsData data = KidsData.instance(context);
+        data.incVideosSinceBreak();
+        KidsQuiz.onVideoCounted();
+        com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoCache.countPlay(context, videoId);
+        com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsFun.onVideoCounted(context, videoId);
+        KidsPerf.log("video %s counted (30 s watched)", videoId);
     }
 
     /**
@@ -182,10 +200,14 @@ public final class KidsScreenTime {
 
     private static void flush() {
         long now = SystemClock.elapsedRealtime();
-        if (sContext != null) {
-            KidsData.instance(sContext).addWatchedMs(now - sPlayingSinceMs);
-        }
+        long delta = now - sPlayingSinceMs;
         sPlayingSinceMs = now;
+        if (sContext != null && sPlaying) {
+            KidsData.instance(sContext).addWatchedMs(delta);
+            if (sCounters.addPlayback(sVideoId, delta)) {
+                onVideoCounted(sContext, sVideoId);
+            }
+        }
     }
 
     private static void pausePlayer() {
