@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "type": "country",
+  "id": "org.smarttube.kids.country.en-gb",
+  "version": 1,
+  "name": "English (United Kingdom)",
+  "author": "SmartTube Kids contributors",
+  "licence": "CC-BY-4.0",
+  "credits": "Channel list, quiz words and phrases: SmartTube Kids contributors. Voice: generated with edge-tts (en-GB-MaisieNeural).",
+  "minApp": 1,
+  "locale": "en-GB",
+  "displayName": "English (United Kingdom)",
+  "content": { "hl": "en-GB", "gl": "GB" },
+  "quiz": "quiz.json",
+  "allowlist": "allowlist.txt",
+  "language": "language.json",
+  "voice": {
+    "phrases": "phrases.txt",
+    "generator": { "engine": "edge-tts", "voice": "en-GB-MaisieNeural", "rate": "+0%", "pitch": "+0Hz", "effect": "none", "hero": "Hero" },
+    "clips": "voice/"
+  }
+}

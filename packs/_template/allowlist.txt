@@ -1,0 +1,22 @@
+# SmartTube Kids - approved channels (Language, Country)
+# Format, one channel per line:
+#   CHANNEL_ID[,ALIAS_ID...] | name | notes
+# - CHANNEL_ID is the "UC..." id (24 characters). Extra ids after a comma are aliases of the same artist/show
+#   (the "- Topic" and VEVO channels), they are allowed together with the main one.
+# - "- " at the start = disabled: shown to the parents, unticked, ready to enable (content for older children,
+#   inactive channels...). Say why in the notes.
+# - "sem diálogos"/"sem palavras" in the notes = no dialogue (works in any language); "calma"/"calmo" = calm
+#   (allowed in the 30 minutes before bedtime).
+# - A SINGLE "# comment" line right above the channels (after a blank line) is the row title on the home screen.
+#   Two comment lines in a row are just comments. The title is cut at ":" or " - "; "(one-word)" is kept,
+#   longer explanations in brackets are dropped. "=====" lines are never titles.
+# Checked on YYYY-MM-DD with tools/packs/find_channels.py and verify_list.py.
+
+# Songs
+UCxxxxxxxxxxxxxxxxxxxxxx | Example Songs Channel (official) | why it is here: official, language checked in 10+ titles
+
+# Cartoons
+UCyyyyyyyyyyyyyyyyyyyyyy,UCzzzzzzzzzzzzzzzzzzzzzz | Example Cartoon (+ Topic) | dubbed in the local variant
+- UCwwwwwwwwwwwwwwwwwwwwww | Example Older Cartoon | 7+: action, for older children
+
+# Excluded after review (keep the reasons, so nobody re-adds them): Example Channel (other language variant)

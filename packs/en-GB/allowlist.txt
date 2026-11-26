@@ -1,0 +1,26 @@
+# SmartTube Kids - approved channels (English, United Kingdom): channels that TEACH English to young children
+# Format: channel ID[,alias IDs] | name | notes. "- " at the start = disabled (shown to parents, unticked).
+# A single "# comment" line right above the channels is the section (row) title; a ":" or " - " cuts it short.
+# Checked on 2026-11-26 with tools/packs/find_channels.py (RSS: the 15 latest titles of each channel).
+
+# Learn English (songs)
+UCLsooMJoIpl_7ux2jvdPB-Q | Super Simple Songs | official (verified); simple songs for 2-6, the classic ESL channel; North American spelling in some titles ("favorites", "preschool")
+- UC6LKuH7RPkvRmzS9-8URtqA | Dream English Kids | official (verified), teacher-led ESL songs; American spelling ("color"), more classroom style
+- UCJkWoS4RsldA1coEIot5yDA | Mother Goose Club | official (verified), nursery rhymes rather than teaching; about 2/3 of recent uploads are Shorts
+
+# Phonics & ABC
+UC_qs3c0ehDvZkbiEbOj6Drg | Alphablocks | official (verified, Blue Zoo/BBC), phonics and reading, British English; some Shorts
+- UCp5Nhw2YMCMUemXC1oWTkkA | Super Simple ABCs | official (verified), alphabet and letter sounds, but mostly Shorts and few uploads since 2025
+- UCVcQH8A634mauPrGbWs7QlQ | Jack Hartmann Kids Music Channel | official (verified), letter/number songs with movement; US curriculum (UFLI), very repetitive series titles
+
+# Numbers
+UCPlwvN0w4qFSP1FllALB92w | Numberblocks | official (verified, Blue Zoo/BBC), counting and early maths, British English; about half of recent uploads are Shorts
+
+# Colours & words
+UCQkuKPaVlYK7QCIVTb0lV2Q | Colourblocks | official (verified, Blue Zoo/BBC), colours, British spelling ("colour", "colourful")
+UCdHK6g8ddMEcMu9B3LgeKYg | Maple Leaf Learning | official (verified), ESL vocabulary ("Talking Flashcards") and simple skits with songs
+- UC-qWJlvaPME3MWvrY-yjXeA | British Council LearnEnglish Kids | official British Council channel, but inactive since 2022
+
+# Excluded: Cocomelon (entertainment, not teaching), Super Simple Live (24/7 live streams),
+# Maple Leaf Learning Playhouse (worksheets/crafts, US/Canada trivia), Numberblocks/Colourblocks in other languages,
+# fan and re-upload channels (e.g. "Alphablocks Full Episodes", "Numberblocks fan channel").

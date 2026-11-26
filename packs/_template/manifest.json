@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "type": "country",
+  "id": "org.example.kids.country.xx-yy",
+  "version": 1,
+  "name": "Language (Country)",
+  "author": "Your name or group",
+  "licence": "CC-BY-4.0",
+  "credits": "Channel list, quiz words and phrases: Your name. Voice: generated with edge-tts (xx-YY-SomeNeural).",
+  "minApp": 1,
+  "locale": "xx-YY",
+  "displayName": "Language (Country)",
+  "content": { "hl": "xx-YY", "gl": "YY" },
+  "strings": "strings.json",
+  "quiz": "quiz.json",
+  "allowlist": "allowlist.txt",
+  "language": "language.json",
+  "names": "names/",
+  "voice": {
+    "phrases": "phrases.txt",
+    "generator": { "engine": "edge-tts", "voice": "xx-YY-SomeNeural", "rate": "+0%", "pitch": "+0Hz", "effect": "child", "hero": "Hero" },
+    "clips": "voice/"
+  }
+}

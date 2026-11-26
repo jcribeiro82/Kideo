@@ -1,0 +1,8 @@
+# Names library: the most registered first names in the country (optional; say where the list comes from).
+# Source: <public statistics office / civil registry list, years>
+# Format: one name per line, optional "Name | how to say it" when the voice mispronounces the name.
+# build_pack.py generates names/<normalised>/<key>__nome.ogg for the phrases with {nome}
+# (normalised = lowercase, no accents, other characters -> "_": "José" -> jose, "Ana Rita" -> ana_rita).
+Rita
+Tiago
+Noah | Nóa

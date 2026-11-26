@@ -1,0 +1,270 @@
+# SmartTube Kids - hero voice phrases (<language>)
+# Format: key | generic phrase | phrase with names (optional: {nome} = child, {heroi} = hero) | @voz=preset (optional)
+# Translate the phrases, keep the KEYS: the app looks clips up by key in every language (see tools/voice/phrases.txt
+# for the full list). quiz.json words need q_comeca_<clip> lines. Write numbers and letters as they are said.
+# Avoid commas right next to {nome}/{heroi} in the spoken text (the generator drops them anyway).
+# Full example: packs/en-GB/phrases.txt
+
+# Greetings and encouragement
+hello | Hello! Shall we watch some videos? | Hello, {nome}! I'm {heroi}!
+# Praise (picked at random, never the same twice in a row)
+p_praise_1 | Well done! | Well done, {nome}!
+p_praise_2 | Brilliant! | Brilliant, {nome}!
+p_praise_3 | You did it! | You did it, {nome}!
+p_praise_4 | You're a star! | You're a star, {nome}!
+p_praise_5 | Fantastic! | Fantastic, {nome}!
+# Try again (variants)
+r_tenta_1 | Oops! Try again!
+r_tenta_2 | Ooh! Nearly! Try again!
+r_tenta_3 | Oh dear! Try again!
+r_tenta_4 | Not this one! Try again!
+r_tenta_5 | Hmm... nearly! Try again!
+r_e_este | It's this one! Let's go!
+time_warning | Five more minutes! | Five more minutes, {nome}!
+time_over | That's enough for today! See you tomorrow! | That's enough for today, {nome}! See you tomorrow!
+break_start | Time for a break! Let's move! | Time for a break, {nome}! Let's move with {heroi}!
+move_stretch | Stretch your arms!
+move_jump | Jump!
+move_toes | Touch your toes!
+move_turn | Turn around!
+# Breaks: one exercise at a time
+ex_stretch | Stretch your arms up high!
+ex_jump | Jump!
+ex_toes | Touch your toes with your hands!
+ex_turn | Turn around!
+ex_clap | Clap your hands!
+ex_shake | Shake your arms!
+ex_march | March on the spot!
+break_end | Well done! Now let's watch the video! | Well done {nome}! Now let's watch the video!
+# End screens and blocked video
+bedtime | It's bedtime! Night night! | It's bedtime {nome}! Night night!
+blocked | We can't watch this video! Let's pick another one!
+blocked_back | Touch here to go back!
+# Challenges: the hero counts with the child
+q_conta_comigo | Let's count together!
+loading | I'm loading the videos! | Wait a moment, {nome}! I'm loading the videos!
+fav_added | Saved in your favourites! | I saved it in your favourites, {nome}!
+
+# Counting
+q_quantos_macas | How many apples are there?
+q_quantos_estrelas | How many stars are there?
+q_quantos_baloes | How many balloons are there?
+q_quantos_peixes | How many fish are there?
+q_quantos_flores | How many flowers are there?
+q_quantos_carros | How many cars are there?
+q_quantos_dedos | How many fingers?
+q_bolinhas_pretas | How many black dots?
+q_bolinhas_peca | How many dots are on the tile?
+q_qual_mao_mostra_1 | Which hand shows one?
+q_qual_mao_mostra_2 | Which hand shows two?
+q_qual_mao_mostra_3 | Which hand shows three?
+q_qual_mao_mostra_4 | Which hand shows four?
+q_qual_mao_mostra_5 | Which hand shows five?
+q_qual_mao_mostra_6 | Which hand shows six?
+q_qual_mao_mostra_7 | Which hand shows seven?
+q_qual_mao_mostra_8 | Which hand shows eight?
+q_qual_mao_mostra_9 | Which hand shows nine?
+q_qual_mao_mostra_10 | Which hand shows ten?
+q_qual_peca_tem_1 | Which tile has one dot?
+q_qual_peca_tem_2 | Which tile has two dots?
+q_qual_peca_tem_3 | Which tile has three dots?
+q_qual_peca_tem_4 | Which tile has four dots?
+q_qual_peca_tem_5 | Which tile has five dots?
+q_qual_peca_tem_6 | Which tile has six dots?
+
+# Numbers
+q_toca_no_0 | Touch zero!
+q_toca_no_1 | Touch one!
+q_toca_no_2 | Touch two!
+q_toca_no_3 | Touch three!
+q_toca_no_4 | Touch four!
+q_toca_no_5 | Touch five!
+q_toca_no_6 | Touch six!
+q_toca_no_7 | Touch seven!
+q_toca_no_8 | Touch eight!
+q_toca_no_9 | Touch nine!
+q_toca_no_10 | Touch ten!
+q_toca_no_11 | Touch eleven!
+q_toca_no_12 | Touch twelve!
+q_toca_no_13 | Touch thirteen!
+q_toca_no_14 | Touch fourteen!
+q_toca_no_15 | Touch fifteen!
+q_toca_no_16 | Touch sixteen!
+q_toca_no_17 | Touch seventeen!
+q_toca_no_18 | Touch eighteen!
+q_toca_no_19 | Touch nineteen!
+q_toca_no_20 | Touch twenty!
+n_0 | Zero!
+n_1 | One!
+n_2 | Two!
+n_3 | Three!
+n_4 | Four!
+n_5 | Five!
+n_6 | Six!
+n_7 | Seven!
+n_8 | Eight!
+n_9 | Nine!
+n_10 | Ten!
+n_11 | Eleven!
+n_12 | Twelve!
+n_13 | Thirteen!
+n_14 | Fourteen!
+n_15 | Fifteen!
+n_16 | Sixteen!
+n_17 | Seventeen!
+n_18 | Eighteen!
+n_19 | Nineteen!
+n_20 | Twenty!
+
+# Where are there more
+q_onde_ha_mais_macas | Where are there more apples?
+q_onde_ha_mais_estrelas | Where are there more stars?
+q_onde_ha_mais_baloes | Where are there more balloons?
+q_onde_ha_mais_peixes | Where are there more fish?
+q_onde_ha_mais_flores | Where are there more flowers?
+q_onde_ha_mais_carros | Where are there more cars?
+
+# Letters (instead of the pt-PT q_comeca_* keys: the English words of quiz.json, key = q_comeca_<clip>)
+q_toca_na_letra_a | Touch the letter A!
+q_toca_na_letra_b | Touch the letter B!
+q_toca_na_letra_c | Touch the letter C!
+q_toca_na_letra_d | Touch the letter D!
+q_toca_na_letra_e | Touch the letter E!
+q_toca_na_letra_f | Touch the letter F!
+q_toca_na_letra_g | Touch the letter G!
+q_toca_na_letra_h | Touch the letter H!
+q_toca_na_letra_i | Touch the letter I!
+q_toca_na_letra_j | Touch the letter J!
+q_toca_na_letra_k | Touch the letter K!
+q_toca_na_letra_l | Touch the letter L!
+q_toca_na_letra_m | Touch the letter M!
+q_toca_na_letra_n | Touch the letter N!
+q_toca_na_letra_o | Touch the letter O!
+q_toca_na_letra_p | Touch the letter P!
+q_toca_na_letra_q | Touch the letter Q!
+q_toca_na_letra_r | Touch the letter R!
+q_toca_na_letra_s | Touch the letter S!
+q_toca_na_letra_t | Touch the letter T!
+q_toca_na_letra_u | Touch the letter U!
+q_toca_na_letra_v | Touch the letter V!
+q_toca_na_letra_w | Touch the letter W!
+q_toca_na_letra_x | Touch the letter X!
+q_toca_na_letra_y | Touch the letter Y!
+q_toca_na_letra_z | Touch the letter Zed!
+q_comeca_apple | What letter does apple start with?
+q_comeca_ball | What letter does ball start with?
+q_comeca_cat | What letter does cat start with?
+q_comeca_dog | What letter does dog start with?
+q_comeca_elephant | What letter does elephant start with?
+q_comeca_fish | What letter does fish start with?
+q_comeca_goat | What letter does goat start with?
+q_comeca_hat | What letter does hat start with?
+q_comeca_ice_cream | What letter does ice cream start with?
+q_comeca_jeans | What letter does jeans start with?
+q_comeca_key | What letter does key start with?
+q_comeca_leaf | What letter does leaf start with?
+q_comeca_moon | What letter does moon start with?
+q_comeca_nose | What letter does nose start with?
+q_comeca_orange | What letter does orange start with?
+q_comeca_pig | What letter does pig start with?
+q_comeca_rabbit | What letter does rabbit start with?
+q_comeca_sun | What letter does sun start with?
+q_comeca_tree | What letter does tree start with?
+q_comeca_umbrella | What letter does umbrella start with?
+q_comeca_van | What letter does van start with?
+q_comeca_whale | What letter does whale start with?
+
+# Colours and shapes
+q_toca_no_vermelho | Touch red!
+q_toca_no_azul | Touch blue!
+q_toca_no_amarelo | Touch yellow!
+q_toca_no_verde | Touch green!
+q_toca_no_laranja | Touch orange!
+q_toca_no_roxo | Touch purple!
+q_toca_no_preto | Touch black!
+q_toca_no_branco | Touch white!
+q_toca_no_circulo | Touch the circle!
+q_toca_no_quadrado | Touch the square!
+q_toca_no_triangulo | Touch the triangle!
+q_toca_na_estrela | Touch the star!
+
+# Home rows (the hero says the row name)
+row_cancoes | Songs!
+row_desenhos | Cartoons!
+row_sem_palavras | No words!
+row_historias | Stories!
+row_teatro | Theatre!
+row_concertos | Concerts!
+row_natureza | Nature and science!
+row_aprender | Let's learn!
+row_mexer | Let's move!
+row_destaques | Top picks!
+row_favoritos | Your favourites!
+row_mais | More videos!
+
+# Challenges: animals, shadows and sizes
+q_qual_vaca | Which one is the cow?
+q_qual_gato | Which one is the cat?
+q_qual_cao | Which one is the dog?
+q_qual_pato | Which one is the duck?
+q_qual_ovelha | Which one is the sheep?
+q_qual_porco | Which one is the pig?
+q_som_vaca | Which one says moo?
+q_som_gato | Which one says miaow?
+q_som_cao | Which one says woof woof?
+q_som_pato | Which one says quack quack?
+q_som_ovelha | Which one says baa?
+q_som_porco | Which one says oink oink?
+q_sombra | Which one is the shadow?
+q_maior | Which one is the biggest?
+q_mais_pequeno | Which one is the smallest?
+
+# Bedtime and sticker album
+calm_time | It's nearly bedtime! Only calm videos now! | It's nearly bedtime {nome}! Only calm videos now!
+album | Your sticker album! | Your sticker album {nome}!
+
+# End of the video
+pick_next | Pick another video! | Pick another video, {nome}!
+
+# Greeting (one phrase per movement: wave, point, cheer)
+g_bomdia | Good morning! | Good morning {nome}!
+g_boatarde | Good afternoon! | Good afternoon {nome}!
+g_boanoite | Good evening! | Good evening {nome}!
+g_ola | Hello! | Hello {nome}!
+g_eu_sou | I'm your hero! | I'm {heroi}!
+g_voltaste | You're back! Hooray! | You're back {nome}! Hooray!
+g_que_bom | It's lovely to see you!
+g_hoje_vamos | Today we're going to watch videos, count and jump!
+g_escolhe | Pick a video and off we go!
+g_tantos_videos | Look at all these videos for you!
+g_calminho | Shall we watch a calm video?
+g_fim_semana | It's the weekend! Hooray!
+g_pronto | Are you ready? | Are you ready {nome}?
+g_vamos_la | Let's go!
+
+# Hero chat (on Home, now and then; never the same phrase twice on the same day)
+c_gostaste | Did you like it? I did too!
+c_preferido | That's one of my favourites!
+c_que_giro | How lovely! Do you want to watch another one?
+c_bem_visto | Well spotted! | Well spotted {nome}!
+c_mais_um | One more? You choose!
+c_adorei | I loved that video!
+c_escolhe_video | Pick a video! | Pick a video {nome}!
+c_a_espera | I'm waiting! Which one will it be?
+c_toca_num | Touch a video to start!
+c_olha_linhas | Look at all these videos! Pick one!
+c_facto_ovelha | Did you know sheep say baa?
+c_facto_vaca | Did you know cows say moo?
+c_facto_sol | Did you know the Sun is a star?
+c_facto_polvo | Did you know an octopus has eight arms?
+c_facto_girafa | Did you know a giraffe has a very long neck?
+c_facto_abelhas | Did you know bees make honey?
+c_facto_arco_iris | Did you know a rainbow has seven colours?
+c_facto_gatos | Did you know cats sleep for lots of hours?
+c_es_fixe | You're awesome! | You're awesome {nome}!
+c_dia_fantastico | Today is a fantastic day!
+c_saltar_juntos | Later we'll jump together!
+c_gosto_brincar | I love playing with you! | I love playing with you {nome}!
+c_super | You're super! | You're super {nome}!
+c_autocolante | You won a sticker! Go and look at your album!
+c_album_bonito | Your album is looking so lovely!

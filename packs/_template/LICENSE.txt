@@ -1,0 +1,11 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+This pack's data (channel list and notes, quiz words, phrases, language markers, names list, texts) is shared
+under CC BY 4.0 by <author>. You may copy, adapt and share it if you give credit, link to the licence and say what
+you changed.
+
+Not covered by this licence:
+- The YouTube channels, videos, titles and thumbnails listed or referenced belong to their owners. The pack only
+  lists channel ids and short notes.
+- Generated voice clips follow the terms of the speech service used to make them (personal, non-commercial use).

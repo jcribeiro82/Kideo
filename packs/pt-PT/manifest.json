@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "type": "country",
+  "id": "org.smarttube.kids.country.pt-pt",
+  "version": 1,
+  "name": "Português (Portugal)",
+  "author": "SmartTube Kids contributors",
+  "licence": "CC-BY-4.0",
+  "credits": "Lista de canais, palavras dos desafios e frases: contribuidores do SmartTube Kids. Voz: gerada com edge-tts (pt-PT-DuarteNeural) e efeito de voz de criança (Praat).",
+  "minApp": 1,
+  "locale": "pt-PT",
+  "displayName": "Português (Portugal)",
+  "content": { "hl": "pt-PT", "gl": "PT" },
+  "strings": "strings.json",
+  "quiz": "quiz.json",
+  "allowlist": "allowlist.txt",
+  "language": "language.json",
+  "names": "names/",
+  "voice": {
+    "phrases": "phrases.txt",
+    "generator": { "engine": "edge-tts", "voice": "pt-PT-DuarteNeural", "rate": "+0%", "pitch": "+0Hz", "effect": "child", "hero": "Herói" },
+    "clips": "voice/"
+  }
+}

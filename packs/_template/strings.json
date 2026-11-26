@@ -1,0 +1,7 @@
+{
+  "kids_hello": "Hi, {name}! I'm {hero}!",
+  "kids_time_warning": "5 more minutes, {name}!",
+  "kids_time_over": "That's all for today, {name}! See you tomorrow!",
+  "kids_quiz": "Challenge before the next video",
+  "kids_quiz_cat_colours": "Colours"
+}

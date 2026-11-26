@@ -1,0 +1,12 @@
+{
+  "_comment": "Markers of this language variant against a close one (e.g. pt-PT vs pt-BR, en-GB vs en-US): words of the wanted variant score +2, words of the other -2; *Weak lists score 1; patterns are Java regexes. Leave the lists empty if there is no close variant.",
+  "variant": {
+    "locale": "xx-YY",
+    "other": "xx-ZZ",
+    "positive": ["word used here", "another"],
+    "negative": ["word used in the other variant"],
+    "negativeWeak": [],
+    "positivePatterns": [],
+    "negativePatterns": []
+  }
+}

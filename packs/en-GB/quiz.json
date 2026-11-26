@@ -1,0 +1,299 @@
+{
+  "letters": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  "easyLetters": "ABCDEFST",
+  "numbers": [
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten"
+  ],
+  "count": {
+    "prompt": "How many {word} are there?",
+    "objects": [
+      {
+        "emoji": "🍎",
+        "word": "apples",
+        "clip": "macas"
+      },
+      {
+        "emoji": "⭐",
+        "word": "stars",
+        "clip": "estrelas"
+      },
+      {
+        "emoji": "🎈",
+        "word": "balloons",
+        "clip": "baloes"
+      },
+      {
+        "emoji": "🐟",
+        "word": "fish",
+        "clip": "peixes"
+      },
+      {
+        "emoji": "🌼",
+        "word": "flowers",
+        "clip": "flores"
+      },
+      {
+        "emoji": "🚗",
+        "word": "cars",
+        "clip": "carros"
+      }
+    ]
+  },
+  "fingers": "How many fingers?",
+  "whichHand": "Which hand shows {n}?",
+  "dominoTile": "How many dots are on the tile?",
+  "dominoBlack": "How many black dots?",
+  "whichDomino": "Which tile has {n} dots?",
+  "touchNumber": "Touch {n}",
+  "whereMore": "Where are there more {word}?",
+  "touchLetter": "Touch {x}",
+  "touchLetterSpeech": "Touch the letter {x}",
+  "firstLetterPrompt": "What letter does {word} start with?",
+  "firstLetter": [
+    {
+      "letter": "A",
+      "word": "Apple",
+      "emoji": "🍎",
+      "clip": "apple"
+    },
+    {
+      "letter": "B",
+      "word": "Ball",
+      "emoji": "⚽",
+      "clip": "ball"
+    },
+    {
+      "letter": "C",
+      "word": "Cat",
+      "emoji": "🐱",
+      "clip": "cat"
+    },
+    {
+      "letter": "D",
+      "word": "Dog",
+      "emoji": "🐶",
+      "clip": "dog"
+    },
+    {
+      "letter": "E",
+      "word": "Elephant",
+      "emoji": "🐘",
+      "clip": "elephant"
+    },
+    {
+      "letter": "F",
+      "word": "Fish",
+      "emoji": "🐟",
+      "clip": "fish"
+    },
+    {
+      "letter": "G",
+      "word": "Goat",
+      "emoji": "🐐",
+      "clip": "goat"
+    },
+    {
+      "letter": "H",
+      "word": "Hat",
+      "emoji": "🎩",
+      "clip": "hat"
+    },
+    {
+      "letter": "I",
+      "word": "Ice cream",
+      "emoji": "🍦",
+      "clip": "ice_cream"
+    },
+    {
+      "letter": "J",
+      "word": "Jeans",
+      "emoji": "👖",
+      "clip": "jeans"
+    },
+    {
+      "letter": "K",
+      "word": "Key",
+      "emoji": "🔑",
+      "clip": "key"
+    },
+    {
+      "letter": "L",
+      "word": "Leaf",
+      "emoji": "🍃",
+      "clip": "leaf"
+    },
+    {
+      "letter": "M",
+      "word": "Moon",
+      "emoji": "🌙",
+      "clip": "moon"
+    },
+    {
+      "letter": "N",
+      "word": "Nose",
+      "emoji": "👃",
+      "clip": "nose"
+    },
+    {
+      "letter": "O",
+      "word": "Orange",
+      "emoji": "🍊",
+      "clip": "orange"
+    },
+    {
+      "letter": "P",
+      "word": "Pig",
+      "emoji": "🐷",
+      "clip": "pig"
+    },
+    {
+      "letter": "R",
+      "word": "Rabbit",
+      "emoji": "🐰",
+      "clip": "rabbit"
+    },
+    {
+      "letter": "S",
+      "word": "Sun",
+      "emoji": "☀️",
+      "clip": "sun"
+    },
+    {
+      "letter": "T",
+      "word": "Tree",
+      "emoji": "🌳",
+      "clip": "tree"
+    },
+    {
+      "letter": "U",
+      "word": "Umbrella",
+      "emoji": "☔",
+      "clip": "umbrella"
+    },
+    {
+      "letter": "V",
+      "word": "Van",
+      "emoji": "🚐",
+      "clip": "van"
+    },
+    {
+      "letter": "W",
+      "word": "Whale",
+      "emoji": "🐳",
+      "clip": "whale"
+    }
+  ],
+  "colors": [
+    {
+      "name": "red",
+      "color": "#E53935",
+      "clip": "vermelho"
+    },
+    {
+      "name": "blue",
+      "color": "#1E88E5",
+      "clip": "azul"
+    },
+    {
+      "name": "yellow",
+      "color": "#FDD835",
+      "clip": "amarelo"
+    },
+    {
+      "name": "green",
+      "color": "#43A047",
+      "clip": "verde"
+    },
+    {
+      "name": "orange",
+      "color": "#FB8C00",
+      "clip": "laranja"
+    },
+    {
+      "name": "purple",
+      "color": "#8E24AA",
+      "clip": "roxo"
+    },
+    {
+      "name": "black",
+      "color": "#212121",
+      "clip": "preto"
+    },
+    {
+      "name": "white",
+      "color": "#FFFFFF",
+      "clip": "branco"
+    }
+  ],
+  "touchColor": "Touch {x}",
+  "shapes": [
+    {
+      "symbol": "●",
+      "target": "the circle",
+      "clip": "no_circulo"
+    },
+    {
+      "symbol": "■",
+      "target": "the square",
+      "clip": "no_quadrado"
+    },
+    {
+      "symbol": "▲",
+      "target": "the triangle",
+      "clip": "no_triangulo"
+    },
+    {
+      "symbol": "★",
+      "target": "the star",
+      "clip": "na_estrela"
+    }
+  ],
+  "touchShape": "Touch {target}",
+  "animals": [
+    {
+      "name": "the cow",
+      "sound": "moo",
+      "clip": "vaca"
+    },
+    {
+      "name": "the cat",
+      "sound": "miaow",
+      "clip": "gato"
+    },
+    {
+      "name": "the dog",
+      "sound": "woof woof",
+      "clip": "cao"
+    },
+    {
+      "name": "the duck",
+      "sound": "quack quack",
+      "clip": "pato"
+    },
+    {
+      "name": "the sheep",
+      "sound": "baa",
+      "clip": "ovelha"
+    },
+    {
+      "name": "the pig",
+      "sound": "oink oink",
+      "clip": "porco"
+    }
+  ],
+  "animalSound": "Which one says {sound}?",
+  "animalWhich": "Which one is {name}?",
+  "shadow": "Which one is the shadow?",
+  "biggest": "Which one is the biggest?",
+  "smallest": "Which one is the smallest?"
+}

@@ -1,0 +1,260 @@
+# SmartTube Kids PT-PT - frases da voz do herói (pt-PT)
+# Formato: chave | frase genérica | frase com nomes (opcional: {nome} = criança, {heroi} = herói) | @voz=predefinição (opcional)
+# Vozes: heroi (Duarte) em todas as frases; outras predefinições (ex.: treinadora) existem no gerador
+# Cada frase é sintetizada inteira (sem juntar bocados). As frases com nomes geram <chave>__nome.ogg.
+# Evitar palavras inglesas e interjeições como "Ups" (a voz pronuncia mal).
+
+# Saudações e incentivos
+hello | Olá! Vamos ver vídeos? | Olá, {nome}! Eu sou o {heroi}!
+# Elogios (variantes escolhidas ao acaso, sem repetir a anterior)
+p_praise_1 | Boa! | Boa, {nome}!
+p_praise_2 | Muito bem! | Muito bem, {nome}!
+p_praise_3 | Conseguiste! | Conseguiste, {nome}!
+p_praise_4 | És um campeão! | És um campeão, {nome}!
+p_praise_5 | Fantástico! | Fantástico, {nome}!
+# Tentar outra vez (variantes)
+r_tenta_1 | Opa! Tenta outra vez!
+r_tenta_2 | Ui! Quase! Tenta outra vez!
+r_tenta_3 | Oh, oh! Tenta outra vez!
+r_tenta_4 | Ai, ai! Não foi desta! Tenta outra vez!
+r_tenta_5 | Hmm... quase! Tenta outra vez!
+r_e_este | É este! Vamos lá!
+time_warning | Mais cinco minutos! | Mais cinco minutos, {nome}!
+time_over | Por hoje chega! Até amanhã! | Por hoje chega, {nome}! Até amanhã!
+break_start | Hora de uma pausa! Vamos mexer! | Hora de uma pausa, {nome}! Vamos mexer com o {heroi}!
+move_stretch | Estica os braços!
+move_jump | Salta!
+move_toes | Toca nos pés!
+move_turn | Dá uma volta!
+# Pausas: um exercício de cada vez (a voz começa com o movimento do herói)
+ex_stretch | Estica os braços para cima!
+ex_jump | Salta!
+ex_toes | Toca com as mãos nos pés!
+ex_turn | Dá uma volta!
+ex_clap | Bate palmas!
+ex_shake | Abana os braços!
+ex_march | Marcha sem sair do lugar!
+break_end | Muito bem! Agora vamos ver o vídeo! | Muito bem {nome}! Agora vamos ver o vídeo!
+# Ecrãs de fim e de vídeo bloqueado
+bedtime | Está na hora de dormir! Boa noite! | Está na hora de dormir {nome}! Boa noite!
+blocked | Este vídeo não dá para ver! Vamos escolher outro!
+blocked_back | Toca aqui para voltar!
+# Desafios: o herói conta com a criança
+q_conta_comigo | Vamos contar juntos!
+loading | Estou a carregar os vídeos! | Espera um bocadinho, {nome}! Estou a carregar os vídeos!
+fav_added | Guardado nos favoritos! | Guardei nos favoritos, {nome}!
+
+# Contar
+q_quantos_macas | Quantas maçãs há?
+q_quantos_estrelas | Quantas estrelas há?
+q_quantos_baloes | Quantos balões há?
+q_quantos_peixes | Quantos peixes há?
+q_quantos_flores | Quantas flores há?
+q_quantos_carros | Quantos carros há?
+q_quantos_dedos | Quantos dedos?
+q_bolinhas_pretas | Quantas bolinhas pretas?
+q_bolinhas_peca | Quantas bolinhas há na peça?
+q_qual_mao_mostra_1 | Qual mão mostra um?
+q_qual_mao_mostra_2 | Qual mão mostra dois?
+q_qual_mao_mostra_3 | Qual mão mostra três?
+q_qual_mao_mostra_4 | Qual mão mostra quatro?
+q_qual_mao_mostra_5 | Qual mão mostra cinco?
+q_qual_mao_mostra_6 | Qual mão mostra seis?
+q_qual_mao_mostra_7 | Qual mão mostra sete?
+q_qual_mao_mostra_8 | Qual mão mostra oito?
+q_qual_mao_mostra_9 | Qual mão mostra nove?
+q_qual_mao_mostra_10 | Qual mão mostra dez?
+q_qual_peca_tem_1 | Qual peça tem uma bolinha?
+q_qual_peca_tem_2 | Qual peça tem duas bolinhas?
+q_qual_peca_tem_3 | Qual peça tem três bolinhas?
+q_qual_peca_tem_4 | Qual peça tem quatro bolinhas?
+q_qual_peca_tem_5 | Qual peça tem cinco bolinhas?
+q_qual_peca_tem_6 | Qual peça tem seis bolinhas?
+
+# Números
+q_toca_no_0 | Toca no zero!
+q_toca_no_1 | Toca no um!
+q_toca_no_2 | Toca no dois!
+q_toca_no_3 | Toca no três!
+q_toca_no_4 | Toca no quatro!
+q_toca_no_5 | Toca no cinco!
+q_toca_no_6 | Toca no seis!
+q_toca_no_7 | Toca no sete!
+q_toca_no_8 | Toca no oito!
+q_toca_no_9 | Toca no nove!
+q_toca_no_10 | Toca no dez!
+q_toca_no_11 | Toca no onze!
+q_toca_no_12 | Toca no doze!
+q_toca_no_13 | Toca no treze!
+q_toca_no_14 | Toca no catorze!
+q_toca_no_15 | Toca no quinze!
+q_toca_no_16 | Toca no dezasseis!
+q_toca_no_17 | Toca no dezassete!
+q_toca_no_18 | Toca no dezoito!
+q_toca_no_19 | Toca no dezanove!
+q_toca_no_20 | Toca no vinte!
+n_0 | Zero!
+n_1 | Um!
+n_2 | Dois!
+n_3 | Três!
+n_4 | Quatro!
+n_5 | Cinco!
+n_6 | Seis!
+n_7 | Sete!
+n_8 | Oito!
+n_9 | Nove!
+n_10 | Dez!
+n_11 | Onze!
+n_12 | Doze!
+n_13 | Treze!
+n_14 | Catorze!
+n_15 | Quinze!
+n_16 | Dezasseis!
+n_17 | Dezassete!
+n_18 | Dezoito!
+n_19 | Dezanove!
+n_20 | Vinte!
+
+# Onde há mais
+q_onde_ha_mais_macas | Onde há mais maçãs?
+q_onde_ha_mais_estrelas | Onde há mais estrelas?
+q_onde_ha_mais_baloes | Onde há mais balões?
+q_onde_ha_mais_peixes | Onde há mais peixes?
+q_onde_ha_mais_flores | Onde há mais flores?
+q_onde_ha_mais_carros | Onde há mais carros?
+
+# Letras
+q_toca_na_letra_a | Toca na letra á!
+q_toca_na_letra_b | Toca na letra bê!
+q_toca_na_letra_c | Toca na letra cê!
+q_toca_na_letra_d | Toca na letra dê!
+q_toca_na_letra_e | Toca na letra é!
+q_toca_na_letra_f | Toca na letra éfe!
+q_toca_na_letra_g | Toca na letra guê!
+q_toca_na_letra_h | Toca na letra agá!
+q_toca_na_letra_i | Toca na letra i!
+q_toca_na_letra_j | Toca na letra jota!
+q_toca_na_letra_l | Toca na letra éle!
+q_toca_na_letra_m | Toca na letra éme!
+q_toca_na_letra_n | Toca na letra éne!
+q_toca_na_letra_o | Toca na letra ó!
+q_toca_na_letra_p | Toca na letra pê!
+q_toca_na_letra_q | Toca na letra quê!
+q_toca_na_letra_r | Toca na letra érre!
+q_toca_na_letra_s | Toca na letra ésse!
+q_toca_na_letra_t | Toca na letra tê!
+q_toca_na_letra_u | Toca na letra u!
+q_toca_na_letra_v | Toca na letra vê!
+q_toca_na_letra_x | Toca na letra xis!
+q_toca_na_letra_z | Toca na letra zê!
+q_comeca_abelha | Abelha começa com que letra?
+q_comeca_bola | Bola começa com que letra?
+q_comeca_casa | Casa começa com que letra?
+q_comeca_dado | Dado começa com que letra?
+q_comeca_elefante | Elefante começa com que letra?
+q_comeca_gato | Gato começa com que letra?
+q_comeca_lua | Lua começa com que letra?
+q_comeca_maca | Maçã começa com que letra?
+q_comeca_peixe | Peixe começa com que letra?
+q_comeca_rato | Rato começa com que letra?
+q_comeca_sapo | Sapo começa com que letra?
+q_comeca_vaca | Vaca começa com que letra?
+q_comeca_urso | Urso começa com que letra?
+q_comeca_carro | Carro começa com que letra?
+q_comeca_navio | Navio começa com que letra?
+q_comeca_banana | Banana começa com que letra?
+
+# Cores e formas
+q_toca_no_vermelho | Toca no vermelho!
+q_toca_no_azul | Toca no azul!
+q_toca_no_amarelo | Toca no amarelo!
+q_toca_no_verde | Toca no verde!
+q_toca_no_laranja | Toca no laranja!
+q_toca_no_roxo | Toca no roxo!
+q_toca_no_preto | Toca no preto!
+q_toca_no_branco | Toca no branco!
+q_toca_no_circulo | Toca no círculo!
+q_toca_no_quadrado | Toca no quadrado!
+q_toca_no_triangulo | Toca no triângulo!
+q_toca_na_estrela | Toca na estrela!
+
+# Linhas do Início (o herói diz o nome da linha)
+row_cancoes | Canções!
+row_desenhos | Desenhos animados!
+row_sem_palavras | Sem palavras!
+row_historias | Histórias!
+row_teatro | Teatro!
+row_concertos | Concertos!
+row_natureza | Natureza e ciência!
+row_aprender | Vamos aprender!
+row_mexer | Vamos mexer!
+row_destaques | Destaques!
+row_favoritos | Os teus favoritos!
+row_mais | Mais vídeos!
+
+# Desafios: animais, sombras e tamanhos
+q_qual_vaca | Qual é a vaca?
+q_qual_gato | Qual é o gato?
+q_qual_cao | Qual é o cão?
+q_qual_pato | Qual é o pato?
+q_qual_ovelha | Qual é a ovelha?
+q_qual_porco | Qual é o porco?
+q_som_vaca | Qual faz muuu?
+q_som_gato | Qual faz miau?
+q_som_cao | Qual faz ão ão?
+q_som_pato | Qual faz quá quá?
+q_som_ovelha | Qual faz mé?
+q_som_porco | Qual faz óinc óinc?
+q_sombra | Qual é a sombra?
+q_maior | Qual é o maior?
+q_mais_pequeno | Qual é o mais pequeno?
+
+# Hora de dormir e álbum
+calm_time | Está quase na hora de dormir! Agora só vídeos calminhos! | Está quase na hora de dormir {nome}! Agora só vídeos calminhos!
+album | O teu álbum de autocolantes! | O teu álbum de autocolantes {nome}!
+
+# Fim do vídeo
+pick_next | Escolhe outro vídeo! | Escolhe outro vídeo, {nome}!
+
+# Saudação (uma frase por movimento: acenar, apontar, festejar)
+g_bomdia | Bom dia! | Bom dia {nome}!
+g_boatarde | Boa tarde! | Boa tarde {nome}!
+g_boanoite | Boa noite! | Boa noite {nome}!
+g_ola | Olá! | Olá {nome}!
+g_eu_sou | Eu sou o teu herói! | Eu sou o {heroi}!
+g_voltaste | Voltaste! Que bom! | Voltaste {nome}! Que bom!
+g_que_bom | Que bom ver-te!
+g_hoje_vamos | Hoje vamos ver vídeos, contar e saltar!
+g_escolhe | Escolhe um vídeo e vamos lá!
+g_tantos_videos | Olha quantos vídeos para ti!
+g_calminho | Vamos ver um vídeo calminho?
+g_fim_semana | É fim de semana! Iupi!
+g_pronto | Estás pronto? | Estás pronto {nome}?
+g_vamos_la | Vamos lá!
+
+# Conversa do herói (no Início, de vez em quando; nunca a mesma frase duas vezes no mesmo dia)
+c_gostaste | Gostaste? Eu também!
+c_preferido | Esse é dos meus preferidos!
+c_que_giro | Que giro! Queres ver outro?
+c_bem_visto | Bem visto! | Bem visto {nome}!
+c_mais_um | Mais um? Escolhe tu!
+c_adorei | Adorei esse vídeo!
+c_escolhe_video | Escolhe um vídeo! | Escolhe um vídeo {nome}!
+c_a_espera | Estou à espera! Qual vai ser?
+c_toca_num | Toca num vídeo para começar!
+c_olha_linhas | Olha quantos vídeos! Escolhe um!
+c_facto_ovelha | Sabias que as ovelhas dizem mé?
+c_facto_vaca | Sabias que as vacas dizem muuu?
+c_facto_sol | Sabias que o Sol é uma estrela?
+c_facto_polvo | Sabias que o polvo tem oito braços?
+c_facto_girafa | Sabias que a girafa tem um pescoço muito comprido?
+c_facto_abelhas | Sabias que as abelhas fazem mel?
+c_facto_arco_iris | Sabias que o arco-íris tem sete cores?
+c_facto_gatos | Sabias que os gatos dormem muitas horas?
+c_es_fixe | És mesmo fixe! | És mesmo fixe {nome}!
+c_dia_fantastico | Hoje está a ser um dia fantástico!
+c_saltar_juntos | Depois vamos saltar juntos!
+c_gosto_brincar | Gosto muito de brincar contigo! | Gosto muito de brincar contigo {nome}!
+c_super | Tu és super! | Tu és super {nome}!
+c_autocolante | Ganhaste um autocolante! Vai ver o teu álbum!
+c_album_bonito | O teu álbum está a ficar tão bonito!
