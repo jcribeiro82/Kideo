@@ -69,20 +69,67 @@ public final class KidsSfx {
         });
     }
 
+    /**
+     * Builds the tracks in the background before they are needed (the first play of a fresh static track can be
+     * silent on some Android 5 devices). Call when a screen with sounds opens.
+     */
+    public static void warmUp(Context context) {
+        if (context == null) {
+            return;
+        }
+        KidsData data = KidsData.instance(context);
+        if (!data.isKidsBuild() || !data.isSoundsEnabled()) {
+            return;
+        }
+        if (sExecutor == null) {
+            sExecutor = Executors.newSingleThreadExecutor();
+        }
+        sExecutor.execute(() -> {
+            for (int i = 0; i < sTracks.length; i++) {
+                prepare(i);
+            }
+        });
+    }
+
+    private static AudioTrack prepare(int sound) {
+        AudioTrack track = sTracks[sound];
+        if (track != null) {
+            return track;
+        }
+        try {
+            short[] pcm = synth(sound);
+            // Static tracks shorter than the minimum buffer can fail or stay silent: pad with silence
+            int minBytes = AudioTrack.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
+            if (minBytes > 0 && pcm.length * 2 < minBytes) {
+                short[] padded = new short[(minBytes + 1) / 2];
+                System.arraycopy(pcm, 0, padded, 0, pcm.length);
+                pcm = padded;
+            }
+            track = new AudioTrack(AudioManager.STREAM_MUSIC, SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT, pcm.length * 2, AudioTrack.MODE_STATIC);
+            int written = track.write(pcm, 0, pcm.length);
+            if (track.getState() != AudioTrack.STATE_INITIALIZED || written <= 0) {
+                track.release();
+                com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("sound %d: AudioTrack not ready (%d)", sound, written);
+                return null;
+            }
+            track.setStereoVolume(AudioTrack.getMaxVolume(), AudioTrack.getMaxVolume());
+            sTracks[sound] = track;
+            return track;
+        } catch (Exception e) {
+            com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("sound %d: %s", sound, e.getMessage());
+            return null;
+        }
+    }
+
     private static void playInt(int sound) {
         try {
-            AudioTrack track = sTracks[sound];
+            boolean fresh = sTracks[sound] == null;
+            AudioTrack track = prepare(sound);
             if (track == null) {
-                short[] pcm = synth(sound);
-                track = new AudioTrack(AudioManager.STREAM_MUSIC, SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO,
-                        AudioFormat.ENCODING_PCM_16BIT, pcm.length * 2, AudioTrack.MODE_STATIC);
-                track.write(pcm, 0, pcm.length);
-                if (track.getState() != AudioTrack.STATE_INITIALIZED) {
-                    track.release();
-                    return;
-                }
-                sTracks[sound] = track;
-            } else {
+                return;
+            }
+            if (!fresh) {
                 track.stop();
                 track.reloadStaticData();
             }
@@ -112,18 +159,31 @@ public final class KidsSfx {
     /**
      * A soft balloon "pop": noise burst + a quick falling tone, ~70 ms
      */
+    /**
+     * A clear balloon "POP": a bright noise crack (sharp attack, ~50 ms) over a short low thump, normalised loud
+     */
     private static short[] pop() {
-        int n = (int) (SAMPLE_RATE * 0.07);
-        short[] pcm = new short[n];
+        int n = (int) (SAMPLE_RATE * 0.09);
+        double[] mix = new double[n];
         Random random = new Random(7);
+        double last = 0;
         double phase = 0;
+        double peak = 0;
         for (int i = 0; i < n; i++) {
-            double t = (double) i / n;
-            double env = Math.exp(-t * 7);
-            double freq = 900 - 600 * t;
-            phase += 2 * Math.PI * freq / SAMPLE_RATE;
-            double value = 0.55 * (random.nextDouble() * 2 - 1) * Math.exp(-t * 14) + 0.45 * Math.sin(phase);
-            pcm[i] = (short) (value * env * 0.6 * Short.MAX_VALUE);
+            double t = (double) i / SAMPLE_RATE;
+            double attack = Math.min(1, t / 0.0015); // 1.5 ms
+            double noise = random.nextDouble() * 2 - 1;
+            double bright = noise - 0.7 * last; // emphasise the highs: a "crack", not a hiss
+            last = noise;
+            double crack = bright * Math.exp(-t / 0.012) * (t < 0.05 ? 1 : 0.2);
+            phase += 2 * Math.PI * (160 - 900 * t) / SAMPLE_RATE; // low thump, falling
+            double thump = Math.sin(phase) * Math.exp(-t / 0.025);
+            mix[i] = attack * (0.85 * crack + 0.55 * thump);
+            peak = Math.max(peak, Math.abs(mix[i]));
+        }
+        short[] pcm = new short[n];
+        for (int i = 0; i < n; i++) {
+            pcm[i] = (short) (mix[i] / peak * 0.95 * Short.MAX_VALUE);
         }
         return pcm;
     }

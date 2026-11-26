@@ -45,6 +45,7 @@ public final class KidsBalloonLayer extends FrameLayout {
     private final Random mRandom = new Random();
     private final BalloonView[] mBalloons = new BalloonView[MAX_BALLOONS];
     private final TextView mCounter;
+    private final BurstView mBurst;
     private boolean mRunning;
 
     public KidsBalloonLayer(Context context) {
@@ -61,6 +62,10 @@ public final class KidsBalloonLayer extends FrameLayout {
             mBalloons[i] = balloon;
             addView(balloon, new LayoutParams(dp(76), dp(122)));
         }
+
+        // The explosion (fragments, falling string, "POP!"), one reusable view above the balloons
+        mBurst = new BurstView(context);
+        addView(mBurst, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
         mCounter = new TextView(context);
         mCounter.setTextSize(20);
@@ -137,6 +142,7 @@ public final class KidsBalloonLayer extends FrameLayout {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        KidsSfx.warmUp(getContext()); // the first pop must be heard
         update();
     }
 
@@ -192,6 +198,141 @@ public final class KidsBalloonLayer extends FrameLayout {
 
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    /**
+     * Balloon explosion: 10 rubber fragments in the balloon colour fly out with gravity and fade (~450 ms), the string
+     * falls, and a yellow comic star with "POP!" (Luckiest Guy) flashes. One view and one animator, reused.
+     */
+    private static final class BurstView extends View {
+        private static final int FRAGMENTS = 10;
+        private static final long DURATION_MS = 450;
+        private final android.graphics.Paint mPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Paint mText = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final Path mPath = new Path();
+        private final float[] mAngle = new float[FRAGMENTS];
+        private final float[] mSpeed = new float[FRAGMENTS];
+        private final float[] mSize = new float[FRAGMENTS];
+        private final float[] mSpin = new float[FRAGMENTS];
+        private final Random mRandom = new Random();
+        private ValueAnimator mAnimator;
+        private float mT = 1;
+        private float mX;
+        private float mY;
+        private float mRadius;
+        private int mColor;
+        private float mStringX;
+        private float mStringY;
+        private float mStringLength;
+
+        BurstView(Context context) {
+            super(context);
+            setClickable(false);
+            setFocusable(false);
+            mText.setTypeface(com.liskovsoft.smartyoutubetv2.common.kids.KidsFonts.fun(context));
+            mText.setTextAlign(android.graphics.Paint.Align.CENTER);
+        }
+
+        void burst(float x, float y, float radius, int color, float stringX, float stringY, float stringLength) {
+            mX = x;
+            mY = y;
+            mRadius = radius;
+            mColor = color;
+            mStringX = stringX;
+            mStringY = stringY;
+            mStringLength = stringLength;
+            for (int i = 0; i < FRAGMENTS; i++) {
+                mAngle[i] = (float) (Math.PI * 2 * i / FRAGMENTS + (mRandom.nextFloat() - 0.5f) * 0.5f);
+                mSpeed[i] = radius * (3.5f + mRandom.nextFloat() * 3f); // px per second
+                mSize[i] = radius * (0.16f + mRandom.nextFloat() * 0.14f);
+                mSpin[i] = (mRandom.nextFloat() - 0.5f) * 1_400;
+            }
+            if (mAnimator != null) {
+                mAnimator.cancel();
+            }
+            mAnimator = ValueAnimator.ofFloat(0, 1);
+            mAnimator.setDuration(DURATION_MS);
+            mAnimator.setInterpolator(new LinearInterpolator());
+            mAnimator.addUpdateListener(a -> {
+                mT = (float) a.getAnimatedValue();
+                invalidate();
+            });
+            mAnimator.start();
+        }
+
+        @Override
+        protected void onDetachedFromWindow() {
+            if (mAnimator != null) {
+                mAnimator.cancel();
+                mAnimator = null;
+            }
+            super.onDetachedFromWindow();
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            if (mT >= 1) {
+                return;
+            }
+            float seconds = mT * DURATION_MS / 1000f;
+            float gravity = getHeight() * 2.2f;
+            int alpha = (int) (255 * (1 - mT));
+
+            // Falling string
+            mPaint.setStyle(android.graphics.Paint.Style.STROKE);
+            mPaint.setStrokeWidth(Math.max(2, mRadius * 0.06f));
+            mPaint.setColor((alpha << 24) | 0x00FFFFFF);
+            float drop = 0.5f * gravity * seconds * seconds;
+            canvas.drawLine(mStringX, mStringY + drop, mStringX + mRadius * 0.15f * mT, mStringY + drop + mStringLength, mPaint);
+
+            // Rubber fragments
+            mPaint.setStyle(android.graphics.Paint.Style.FILL);
+            mPaint.setColor((alpha << 24) | (mColor & 0x00FFFFFF));
+            for (int i = 0; i < FRAGMENTS; i++) {
+                float fx = mX + (float) Math.cos(mAngle[i]) * mSpeed[i] * seconds;
+                float fy = mY + (float) Math.sin(mAngle[i]) * mSpeed[i] * seconds + 0.5f * gravity * seconds * seconds;
+                float s = mSize[i];
+                int save = canvas.save();
+                canvas.rotate(mSpin[i] * seconds, fx, fy);
+                mPath.reset(); // a jagged rubber bit
+                mPath.moveTo(fx - s, fy - s * 0.4f);
+                mPath.lineTo(fx + s * 0.2f, fy - s * 0.7f);
+                mPath.lineTo(fx + s, fy - s * 0.1f);
+                mPath.lineTo(fx + s * 0.4f, fy + s * 0.6f);
+                mPath.lineTo(fx - s * 0.6f, fy + s * 0.4f);
+                mPath.close();
+                canvas.drawPath(mPath, mPaint);
+                canvas.restoreToCount(save);
+            }
+
+            // Comic "POP!" star (grows fast, then fades)
+            float k = mT < 0.3f ? mT / 0.3f : 1;
+            float scale = 0.6f + 0.5f * k;
+            int starAlpha = mT < 0.6f ? 255 : (int) (255 * (1 - (mT - 0.6f) / 0.4f));
+            float r = mRadius * 1.3f * scale;
+            mPath.reset();
+            for (int i = 0; i < 16; i++) {
+                double a = -Math.PI / 2 + Math.PI * i / 8;
+                float rr = i % 2 == 0 ? r : r * 0.62f;
+                float px = mX + (float) Math.cos(a) * rr;
+                float py = mY + (float) Math.sin(a) * rr;
+                if (i == 0) {
+                    mPath.moveTo(px, py);
+                } else {
+                    mPath.lineTo(px, py);
+                }
+            }
+            mPath.close();
+            mPaint.setColor((starAlpha << 24) | 0x00FFD54F);
+            canvas.drawPath(mPath, mPaint);
+            mPaint.setStyle(android.graphics.Paint.Style.STROKE);
+            mPaint.setStrokeWidth(Math.max(2, r * 0.05f));
+            mPaint.setColor((starAlpha << 24) | 0x00E53935);
+            canvas.drawPath(mPath, mPaint);
+            mText.setTextSize(r * 0.55f);
+            mText.setColor((starAlpha << 24) | 0x00D32F2F);
+            canvas.drawText("POP!", mX, mY + r * 0.2f, mText);
+        }
     }
 
     private final class BalloonView extends View {
@@ -273,12 +414,18 @@ public final class KidsBalloonLayer extends FrameLayout {
                 mAnimator = null;
             }
             onPopped();
-            animate().scaleX(1.5f).scaleY(1.5f).alpha(0f).setDuration(140).withEndAction(() -> {
-                setVisibility(View.INVISIBLE);
-                if (mRunning) {
-                    launch(250); // a new one appears
+            // Gone at once: rubber bits fly out, the string falls, "POP!"
+            float w = getWidth();
+            float bodyH = getHeight() * 0.72f;
+            float x = getTranslationX();
+            float y = getTranslationY();
+            mBurst.burst(x + w / 2, y + bodyH / 2, Math.min(w, bodyH) / 2, mColor, x + w / 2, y + bodyH, getHeight() - bodyH);
+            setVisibility(View.INVISIBLE);
+            postDelayed(() -> {
+                if (mRunning && mPopping) {
+                    launch(0); // a new one appears
                 }
-            }).start();
+            }, 350);
         }
 
         @Override
