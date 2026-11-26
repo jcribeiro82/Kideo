@@ -195,6 +195,19 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     }
 
     private void initIntentChain() {
+        // SmartTubeKids, debuggable builds only: scripted replays
+        // adb shell am start -n org.smarttube.kids/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity --es kids_test_play <videoId>
+        mIntentChain.add(intent -> {
+            String videoId = intent != null ? intent.getStringExtra("kids_test_play") : null;
+            boolean debuggable = (getContext().getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+            if (videoId == null || !debuggable || !KidsManager.isKidsUiEnabled()) {
+                return false;
+            }
+            com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("test play %s", videoId);
+            KidsManager.onLinkVideo(getContext(), videoId);
+            PlaybackPresenter.instance(getContext()).openVideo(videoId); // the normal kids path (gate, limits, challenge)
+            return true;
+        });
         mIntentChain.add(intent -> {
             String accountName = IntentExtractor.extractAccountName(intent);
 

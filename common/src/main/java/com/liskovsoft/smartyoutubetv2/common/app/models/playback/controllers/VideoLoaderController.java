@@ -172,6 +172,36 @@ public class VideoLoaderController extends BasePlayerController {
     private boolean mKidsErrorRecorded; // one error per load attempt (the error fixer may retry several times)
     private final Runnable mKidsNoFirstFrame = () -> kidsRecordError(mKidsWatchedVideo, "no first frame in 30 s");
 
+    // A start from kept/prefetched player data that shows no picture in 12 s: forget it and ask again once
+    private Video mKidsReusedVideo;
+    private boolean mKidsRetriedFresh;
+    private final Runnable mKidsReusedFailed = this::kidsRetryFresh;
+
+    private void kidsWatchReusedData(Video video) {
+        Utils.removeCallbacks(mKidsReusedFailed);
+        if (!KidsManager.isKidsUiEnabled() || video == null) {
+            return;
+        }
+        boolean reused = com.liskovsoft.youtubeapi.service.UrlFormatsOption.getLastReused();
+        if (reused && !(mKidsRetriedFresh && video == mKidsReusedVideo)) {
+            mKidsReusedVideo = video;
+            KidsPerf.log("player data: reused kept data for %s", video.videoId);
+            Utils.postDelayed(mKidsReusedFailed, 12_000);
+        }
+    }
+
+    private void kidsRetryFresh() {
+        Video video = mKidsReusedVideo;
+        if (video == null || getPlayer() == null || getVideo() != video) {
+            return;
+        }
+        KidsPerf.log("reused player data failed, retrying fresh (%s)", video.videoId);
+        mKidsRetriedFresh = true;
+        com.liskovsoft.youtubeapi.service.UrlFormatsOption.invalidate(video.videoId);
+        kidsWatchFirstFrame(video); // the error counts only if the fresh request fails too
+        loadFormatInfo(video);
+    }
+
     private void kidsWatchFirstFrame(Video video) {
         Utils.removeCallbacks(mKidsNoFirstFrame);
         mKidsErrorRecorded = false;
@@ -199,6 +229,8 @@ public class VideoLoaderController extends BasePlayerController {
     @Override
     public void onPlay() {
         Utils.removeCallbacks(mKidsNoFirstFrame); // SmartTubeKids: the first frame came
+        Utils.removeCallbacks(mKidsReusedFailed);
+        mKidsRetriedFresh = false;
         Utils.removeCallbacks(mKidsCloseAfterEnd); // SmartTubeKids: played again (e.g. replay) - stay
         KidsPerf.onFirstFrame(getVideo() != null ? getVideo().videoId : null); // SmartTubeKids: timing log
         KidsScreenTime.onPlay(getContext(), getVideo() != null ? getVideo().videoId : null); // SmartTubeKids: count playback time
@@ -403,6 +435,7 @@ public class VideoLoaderController extends BasePlayerController {
         getVideo().sync(formatInfo);
         KidsPerf.onFormatInfo(getVideo().videoId);
         KidsVideoCache.onNetworkPlayback(getContext(), getVideo().videoId, formatInfo); // SmartTubeKids: cache key of this video
+        kidsWatchReusedData(getVideo()); // SmartTubeKids: kept player data that doesn't start -> one fresh retry
 
         // SmartTubeKids: the final gate (links, remote control, autoplay, queue)
         if (!KidsContentFilter.allowPlayback(getVideo(), formatInfo)) {
