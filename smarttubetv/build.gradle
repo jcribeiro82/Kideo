@@ -131,6 +131,10 @@ android {
             arch = arch != null ? arch : "universal"
 
             def newApkName = sprintf("%s_%s_%s_%s.apk", [project, flavor, version, arch])
+            if (flavor == "kids" && variant.buildType.name == "release") {
+                // SmartTubeKids releases: SmartTube_Kids_PT-PT_32.83-kids.1_armeabi-v7a.apk
+                newApkName = sprintf("SmartTube_Kids_PT-PT_%s_%s.apk", [version, arch])
+            }
 
             // gradle 4.6 migration
             output.outputFileName = new File(newApkName)
@@ -176,6 +180,8 @@ android {
         // No Google services/Crashlytics, no built-in updater (falls back to the fdroid variant of the libraries).
         stkids {
             applicationId "org.smarttube.kids"
+            // Kids release number on top of the upstream version, e.g. 32.83-kids.1 (-PkidsRelease=2)
+            versionNameSuffix "-kids." + (project.findProperty('kidsRelease') ?: '1')
             minSdkVersion 21
             targetSdkVersion project.properties.compileSdkVersion
             matchingFallbacks = ['stfdroid', 'ststable']

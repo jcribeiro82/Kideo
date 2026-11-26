@@ -79,3 +79,13 @@ tools/voice/out/
 # Python bytecode
 __pycache__/
 *.pyc
+
+# SmartTubeKids: release signing (never committed) and generated audio/packs
+keystore.properties
+*.jks
+*.keystore
+/dist/
+packs/*/build/
+packs/*/voice/
+packs/*/names/
+packs/*/snapshot/
