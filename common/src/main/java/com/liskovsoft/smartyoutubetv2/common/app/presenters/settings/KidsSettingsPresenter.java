@@ -379,6 +379,14 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
                     KidsVideoCache.getUsedBytes(getContext()) / (1024 * 1024), KidsVideoCache.getFullyCachedCount(getContext())),
                     option -> { }));
 
+            dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_video_errors,
+                    com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoStats.getPenalisedCount(getContext())),
+                    getContext().getString(R.string.kids_video_errors_desc), option -> {
+                com.liskovsoft.smartyoutubetv2.common.kids.cache.KidsVideoStats.clearErrors(getContext());
+                MessageHelpers.showMessage(getContext(), R.string.kids_video_errors_cleared);
+                dialog.closeDialog();
+            }));
+
             dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.kids_video_cache_clear), option -> {
                 KidsVideoCache.clear(getContext());
                 MessageHelpers.showMessage(getContext(), R.string.kids_video_cache_cleared);

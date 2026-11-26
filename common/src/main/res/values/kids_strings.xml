@@ -164,4 +164,7 @@
     <string name="kids_quiz_by_time">Challenge: at most one every… (watching time)</string>
     <string name="kids_quiz_every_minutes">%d min</string>
     <string name="kids_quiz_by_time_short">By time (recommended)</string>
+    <string name="kids_video_errors">Videos with errors (%d) - Clear</string>
+    <string name="kids_video_errors_desc">Failing videos go to the end of the rows or are hidden; clearing gives them a new chance</string>
+    <string name="kids_video_errors_cleared">Video errors cleared</string>
 </resources>

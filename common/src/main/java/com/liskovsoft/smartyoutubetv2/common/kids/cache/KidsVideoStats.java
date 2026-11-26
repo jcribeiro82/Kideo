@@ -28,6 +28,7 @@ import java.util.Map;
 public final class KidsVideoStats {
     private static final String FILE_NAME = "kids_video_stats.json";
     public static final long ERROR_DECAY_MS = 7L * 24 * 60 * 60 * 1000;
+    public static final int PERMANENT_ERRORS = 100; // >= KidsRowOrder.HIDE_ERRORS
     private static Map<String, Stat> sStats;
 
     public static final class Stat {
@@ -48,12 +49,45 @@ public final class KidsVideoStats {
         public int errors; // failed loads/plays (see recordError)
         public long lastErrorMs;
         public String lastErrorReason;
+        public boolean hadErrors; // stays after the counter decays
+        public boolean permanent; // failed again after a decayed penalty: hidden and never prefetched (parent clears it)
 
         /**
-         * Errors that still count: forgotten 7 days after the last one
+         * Errors that still count: forgotten 7 days after the last one; a permanent penalty always counts as hidden
          */
         public int effectiveErrors(long nowMs) {
+            if (permanent) {
+                return PERMANENT_ERRORS;
+            }
             return errors > 0 && nowMs - lastErrorMs <= ERROR_DECAY_MS ? errors : 0;
+        }
+
+        /**
+         * A new failure
+         * @return true if it made the penalty permanent (it had failed before and that penalty had decayed)
+         */
+        public boolean applyError(long nowMs, String reason) {
+            boolean decayedBefore = hadErrors && nowMs - lastErrorMs > ERROR_DECAY_MS;
+            if (effectiveErrors(nowMs) == 0) {
+                errors = 0; // the old ones have decayed
+            }
+            errors++;
+            lastErrorMs = nowMs;
+            lastErrorReason = reason;
+            hadErrors = true;
+            if (decayedBefore && !permanent) {
+                permanent = true;
+                return true;
+            }
+            return false;
+        }
+
+        public void clearErrors() {
+            errors = 0;
+            lastErrorMs = 0;
+            lastErrorReason = null;
+            hadErrors = false;
+            permanent = false;
         }
 
         Stat(String videoId) {
@@ -120,19 +154,17 @@ public final class KidsVideoStats {
             return;
         }
         int errors;
+        boolean permanent;
         synchronized (KidsVideoStats.class) {
             Stat stat = get(context, videoId);
-            long now = System.currentTimeMillis();
-            if (stat.effectiveErrors(now) == 0) {
-                stat.errors = 0; // the old ones have decayed
-            }
-            stat.errors++;
-            stat.lastErrorMs = now;
-            stat.lastErrorReason = reason;
+            permanent = stat.applyError(System.currentTimeMillis(), reason);
             errors = stat.errors;
             save(context);
         }
         com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("video error penalty %s: %d (%s)", videoId, errors, reason);
+        if (permanent) {
+            com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("video error penalty %s: permanent", videoId);
+        }
     }
 
     /**
@@ -147,6 +179,32 @@ public final class KidsVideoStats {
             stat.errors--;
             save(context);
         }
+    }
+
+    /**
+     * Parent settings: videos penalised now (recent errors or permanent)
+     */
+    public static synchronized int getPenalisedCount(Context context) {
+        ensureLoaded(context);
+        long now = System.currentTimeMillis();
+        int count = 0;
+        for (Stat stat : sStats.values()) {
+            if (stat.effectiveErrors(now) > 0) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * Parent settings "Limpar": all penalties, including the permanent ones and the history
+     */
+    public static synchronized void clearErrors(Context context) {
+        ensureLoaded(context);
+        for (Stat stat : sStats.values()) {
+            stat.clearErrors();
+        }
+        save(context);
     }
 
     public static synchronized int getErrors(Context context, @Nullable String videoId) {
@@ -189,10 +247,12 @@ public final class KidsVideoStats {
                 json.putOpt("ch", stat.channelId);
                 json.putOpt("th", stat.thumbUrl);
                 json.put("d", stat.durationMs);
-                if (stat.errors > 0) {
+                if (stat.errors > 0 || stat.hadErrors) {
                     json.put("e", stat.errors);
                     json.put("el", stat.lastErrorMs);
                     json.putOpt("er", stat.lastErrorReason);
+                    json.put("he", stat.hadErrors);
+                    json.put("pp", stat.permanent);
                 }
                 array.put(json);
             }
@@ -248,6 +308,8 @@ public final class KidsVideoStats {
                 stat.errors = json.optInt("e");
                 stat.lastErrorMs = json.optLong("el");
                 stat.lastErrorReason = json.has("er") ? json.optString("er", null) : null;
+                stat.hadErrors = json.optBoolean("he", stat.errors > 0);
+                stat.permanent = json.optBoolean("pp", false);
                 sStats.put(stat.videoId, stat);
             }
         } catch (Exception e) {

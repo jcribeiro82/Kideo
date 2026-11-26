@@ -74,6 +74,9 @@ Quem usa a app escolhe estes nomes e é responsável pela escolha. O projeto só
     saem dos primeiros lugares e vão para o fim da linha (mais erros, mais atrás); com 3 ou mais erros deixam de
     aparecer nas linhas (continuam na página do canal) e não são pré-carregados. Cada vez que um vídeo toca até ao
     fim tira um erro, e os erros esquecem-se 7 dias depois do último (`video error penalty <id>: n (motivo)`).
+    Se um vídeo que já tinha falhado (e cuja penalização já tinha passado) falhar outra vez, fica **escondido para
+    sempre** nas linhas e nunca é pré-carregado (`… permanent`). Só os pais limpam: *Vídeos guardados → Vídeos com
+    erro (N) - Limpar*.
   - A ordem é "⭐ Destaques" primeiro e os concertos no fim.
   - Os vídeos guardados no disco aparecem logo. Os canais desatualizados (mais de 3 h) e os que ainda não estão guardados são pedidos em segundo plano, aos poucos.
   - `adb logcat -s KidsPerf` mostra os tempos: arranque até à primeira linha, tempo de cada canal, toque até começar o vídeo e tamanho da cache de miniaturas.

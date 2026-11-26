@@ -164,4 +164,7 @@
     <string name="kids_quiz_by_time">Desafio: no máximo um por cada… (tempo a ver vídeos)</string>
     <string name="kids_quiz_every_minutes">%d min</string>
     <string name="kids_quiz_by_time_short">Por tempo (recomendado)</string>
+    <string name="kids_video_errors">Vídeos com erro (%d) - Limpar</string>
+    <string name="kids_video_errors_desc">Vídeos que falharam ficam no fim das linhas ou escondidos; limpar dá-lhes nova oportunidade</string>
+    <string name="kids_video_errors_cleared">Erros dos vídeos limpos</string>
 </resources>
