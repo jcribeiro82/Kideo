@@ -281,9 +281,21 @@ dependencies {
     implementation 'androidx.work:work-runtime:' + workVersion
 }
 
-// SmartTubeKids: copy the phrase list into the generated assets (see sourceSets above)
+// SmartTubeKids: copy the phrase list into the generated assets (see sourceSets above), and the small built-in
+// country packs offered on the first run (packs/<name>/ without audio, names or build output)
 task kidsPhraseAssets(type: Copy) {
-    from rootProject.file('tools/voice/phrases.txt')
-    into "$buildDir/generated/kidsAssets/kids"
+    from(rootProject.file('tools/voice/phrases.txt')) {
+        into 'kids'
+    }
+    from(rootProject.file('packs')) {
+        include 'en-GB/**'
+        exclude '**/voice/**', '**/names/**', '**/build/**', '**/README.md', '**/names.txt'
+        into 'kids/packs'
+    }
+    from(rootProject.file('packs/pt-PT/snapshot')) { // built-in language: its Home snapshot (build_pack.py --snapshot)
+        include 'home.json'
+        into 'kids/snapshot'
+    }
+    into "$buildDir/generated/kidsAssets"
 }
 preBuild.dependsOn kidsPhraseAssets

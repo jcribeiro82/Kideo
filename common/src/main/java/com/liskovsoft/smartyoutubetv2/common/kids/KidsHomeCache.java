@@ -284,6 +284,7 @@ final class KidsHomeCache {
         sThumbsDir = getThumbsDir(context);
 
         if (!file.exists()) {
+            seedFromSnapshot(context); // first run: the pack's Home snapshot, refreshed in the background
             return;
         }
 
@@ -306,6 +307,40 @@ final class KidsHomeCache {
         } finally {
             FileHelpers.closeStream(is);
         }
+    }
+
+    /**
+     * The active country pack's snapshot/home.json (else the built-in assets/kids/snapshot/home.json): rows saved
+     * with time 0, so they are shown at once and fetched again in the background (stale-while-revalidate)
+     */
+    private static void seedFromSnapshot(Context context) {
+        String json = null;
+        com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.Pack country =
+                com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.country(context);
+        if (country != null) {
+            json = country.readText("snapshot/home.json");
+        }
+        if (json == null) {
+            InputStream is = null;
+            try {
+                is = context.getAssets().open("kids/snapshot/home.json");
+                json = Helpers.toString(is);
+            } catch (Exception e) {
+                return; // no snapshot
+            } finally {
+                FileHelpers.closeStream(is);
+            }
+        }
+        int count = 0;
+        for (Map.Entry<String, List<JSONObject>> row : KidsHomeSnapshot.parse(json).entrySet()) {
+            List<MediaItem> items = new ArrayList<>();
+            for (JSONObject item : row.getValue()) {
+                items.add(fromJson(item));
+            }
+            sRows.put(row.getKey(), new Row(0, items));
+            count += items.size();
+        }
+        KidsPerf.log("Home: snapshot with %d videos in %d channels", count, sRows.size());
     }
 
     private static void save(Context context) {
