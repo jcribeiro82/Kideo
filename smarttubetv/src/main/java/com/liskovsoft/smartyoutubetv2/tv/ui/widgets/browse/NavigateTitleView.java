@@ -246,7 +246,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
             mKidsGreeting.setText(KidsManager.getGreeting(getContext()));
             addView(mKidsGreeting, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT, Gravity.CENTER)); // centred in the bar
 
-            // Big sticker album button (right): the child opens the album without reading
+            // Big sticker album button (left; the logo with 'PT-PT' is on the right): the child opens the album without reading
             android.widget.ImageView album = new android.widget.ImageView(getContext());
             int albumSize = (int) (52 * getResources().getDisplayMetrics().density);
             album.setImageDrawable(com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsSectionIcons.drawable(getContext(),
@@ -254,8 +254,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
             album.setContentDescription(getContext().getString(R.string.kids_album));
             album.setFocusable(false);
             album.setOnClickListener(v -> com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsStickers.openAlbum(getContext()));
-            LayoutParams albumParams = new LayoutParams(albumSize, albumSize, Gravity.END | Gravity.CENTER_VERTICAL);
-            albumParams.rightMargin = (int) (16 * getResources().getDisplayMetrics().density);
+            LayoutParams albumParams = new LayoutParams(albumSize, albumSize, Gravity.START | Gravity.CENTER_VERTICAL);
+            albumParams.leftMargin = (int) (16 * getResources().getDisplayMetrics().density);
             addView(album, albumParams);
             for (int id : new int[] {R.id.title_badge, R.id.title_text}) {
                 View view = findViewById(id);

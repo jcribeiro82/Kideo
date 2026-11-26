@@ -104,8 +104,12 @@ public final class KidsFun {
             return;
         }
         View veil = content.findViewWithTag(CALM_DIM_TAG);
-        boolean calm = com.liskovsoft.smartyoutubetv2.common.kids.KidsScreenTime.isCalmTime(KidsData.instance(activity));
+        KidsData data = KidsData.instance(activity);
+        // Only with bedtime switched on (off by default) and in the 30 min before it
+        boolean calm = data.isBedtimeEnabled() && com.liskovsoft.smartyoutubetv2.common.kids.KidsScreenTime.isCalmTime(data);
         if (calm && veil == null) {
+            com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("bedtime: calm veil on (bedtime %02d:%02d)",
+                    data.getBedtimeStart() / 60, data.getBedtimeStart() % 60);
             veil = new View(activity);
             veil.setTag(CALM_DIM_TAG);
             veil.setBackgroundColor(0x55000814);
@@ -113,6 +117,7 @@ public final class KidsFun {
             veil.setFocusable(false);
             content.addView(veil, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         } else if (!calm && veil != null) {
+            com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("bedtime: calm veil off");
             content.removeView(veil);
         }
     }
