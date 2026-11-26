@@ -130,7 +130,7 @@ public class KidsData {
     }
 
     /**
-     * Child's first name for friendly texts ("Olá, José!"). Stored only in the app preferences, never sent anywhere.
+     * Child's first name for friendly texts ("Olá, Rita!"). Stored only in the app preferences, never sent anywhere.
      */
     public String getChildName() {
         return mPrefs.getString("kids_child_name", "");

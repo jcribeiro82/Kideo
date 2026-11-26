@@ -2,7 +2,7 @@
 # Generates the original SmartTube Kids PT-PT vector art (no external assets).
 # Composition: a big round "play" shield is the main element; below it the KIDS lettering with the kid hero
 # peeking over it (gripping the panel edge), and PT-PT underneath.
-R=/c/Users/JoseRibeiro/SmartTubeKids/smarttubetv/src/stkids/res
+R="$(cd "$(dirname "$0")/../.." && pwd)/smarttubetv/src/stkids/res"
 NS='xmlns:android="http://schemas.android.com/apk/res/android"'
 mkdir -p $R/drawable $R/mipmap-anydpi-v26 $R/mipmap-nodpi $R/values
 

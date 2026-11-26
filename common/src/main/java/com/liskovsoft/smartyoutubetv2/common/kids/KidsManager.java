@@ -907,7 +907,7 @@ public final class KidsManager {
     }
 
     /**
-     * Puts the child's name into a text with a '{name}' token ("Olá, {name}!" -> "Olá, José!" or "Olá!")
+     * Puts the child's name into a text with a '{name}' token ("Olá, {name}!" -> "Olá, Rita!" or "Olá!")
      */
     public static String withName(Context context, String template) {
         KidsData data = KidsData.instance(context);
@@ -922,7 +922,7 @@ public final class KidsManager {
     }
 
     /**
-     * 'Bom dia, José!' (06-12h), 'Boa tarde, José!' (12-20h), 'Boa noite, José!' (20-06h); without a name: 'Bom dia!'
+     * 'Bom dia, Rita!' (06-12h), 'Boa tarde, Rita!' (12-20h), 'Boa noite, Rita!' (20-06h); without a name: 'Bom dia!'
      */
     public static String getGreeting(Context context) {
         int hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);

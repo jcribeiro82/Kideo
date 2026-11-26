@@ -7,7 +7,7 @@ Equipamento alvo: Alcatel Pixi 3 (10), Android 5.0.1 (API 21), armeabi-v7a, 1 GB
 
 ## 1. Estado do repositório
 
-- Clonado em `C:\Users\JoseRibeiro\SmartTubeKids` com `git clone --recurse-submodules`. **Todos os submódulos foram clonados sem erros:**
+- Clonado com `git clone --recurse-submodules`. **Todos os submódulos foram clonados sem erros:**
   - `MediaServiceCore` @ `09a1e13d` (com o submódulo aninhado `MediaServiceCore/SharedModules` @ `3ba376dd`)
   - `SharedModules` @ `3ba376dd`
   - `exoplayer-amzn-2.10.6` está no repositório principal (não é submódulo).
@@ -190,8 +190,8 @@ Lidos do repositório:
 - `.tools\jdk\jdk-17.0.21.1+2`: Temurin 17 portátil (fica como alternativa).
 - `.tools\android-sdk\cmdline-tools\latest`, `platforms\android-34`, `build-tools\30.0.3` (licenças aceites).
 - `.tools\gradle-home`: `GRADLE_USER_HOME` local (cache do Gradle e das dependências).
-- `local.properties`: `sdk.dir=C\:/Users/JoseRibeiro/SmartTubeKids/.tools/android-sdk`. Atenção: com barras invertidas simples, o Gradle falha com "A sintaxe do nome do ficheiro … é incorreta".
-- Script: `.tools\build.sh` (Git Bash). Uso: `C:/Users/JoseRibeiro/SmartTubeKids/.tools/build.sh` (por omissão corre `:smarttubetv:assembleStstableDebug`) ou `.tools/build.sh <tarefa>`.
+- `local.properties`: `sdk.dir=C\:/caminho/para/SmartTubeKids/.tools/android-sdk`. Atenção: com barras invertidas simples, o Gradle falha com "A sintaxe do nome do ficheiro … é incorreta".
+- Script: `.tools\build.sh` (Git Bash). Uso: `<repositório>/.tools/build.sh` (por omissão corre `:smarttubetv:assembleStstableDebug`) ou `.tools/build.sh <tarefa>`.
 
 ## 5. Resultado da compilação
 

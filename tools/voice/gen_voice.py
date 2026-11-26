@@ -22,8 +22,8 @@ Effect "child" (Praat "Change gender" via praat-parselmouth) turns the adult voi
   written as Ogg Vorbis mono with soundfile. The parameters go into pack.json.
 
 Usage:
-  python gen_voice.py --name José --hero Heroi --hero-say Eroi   # pack in tools/voice/out/pack (generic + named)
-  python gen_voice.py --name José --zip                          # also tools/voice/out/voz.zip (parent imports it: Download/voz.zip)
+  python gen_voice.py --name Rita --hero Heroi --hero-say Eroi   # pack in tools/voice/out/pack (generic + named)
+  python gen_voice.py --name Rita --zip                          # also tools/voice/out/voz.zip (parent imports it: Download/voz.zip)
   python gen_voice.py --bundle                                    # generic phrases into smarttubetv/src/stkids/assets/voice/
   python gen_voice.py --median 250 --formant 1.18 --force         # a slightly older-sounding hero
   python gen_voice.py --effect none --rate +15% --pitch +35Hz --force   # the previous voice (no effect)
@@ -97,7 +97,7 @@ def read_phrases(path):
 def spoken_text(named, args):
     """
     Text for synthesis: the names with their spoken spelling and no commas next to the names
-    (a comma makes the voice pause too long): 'Muito bem, {nome}!' -> 'Muito bem José!'.
+    (a comma makes the voice pause too long): 'Muito bem, {nome}!' -> 'Muito bem Rita!'.
     The on-screen text in the app keeps the normal punctuation.
     """
     text = re.sub(r"\s*,\s*(\{nome\}|\{heroi\})", r" \1", named)

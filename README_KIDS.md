@@ -3,7 +3,9 @@
 Versão do [SmartTube](https://github.com/yuliskov/SmartTube) pensada para uma criança portuguesa. Os vídeos vêm só de canais aprovados pelos pais, e existe um filtro de idioma (pt-PT por omissão).
 Foi pensada para equipamentos modestos, como o Alcatel Pixi 3 (10): Android 5.0.1, armeabi-v7a, 1 GB de RAM e sem Google Play Services.
 
-> Fork não oficial. Todo o código está no ramo `kids`. As alterações são pequenas e marcadas com `SmartTubeKids`, para ser fácil acompanhar o upstream.
+> Fork não oficial do SmartTube. **Não é afiliado, patrocinado nem aprovado pelo YouTube nem pela Google**, nem pelo autor
+> do SmartTube. Todo o código está no ramo `kids`. As alterações são pequenas e marcadas com `SmartTubeKids`, para ser
+> fácil acompanhar o upstream. YouTube é uma marca da Google LLC.
 
 ## Funcionalidades
 
@@ -274,6 +276,15 @@ https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxxx
 ## Compilar
 
 Requisitos: JDK 17, Android SDK (`platforms;android-34`, `build-tools;30.0.3`). Não é preciso NDK.
+
+O código usa submódulos (`MediaServiceCore`, `SharedModules`); a versão Kids precisa do ramo `kids` do
+`MediaServiceCore` deste fork:
+
+```sh
+git clone --recurse-submodules -b kids <url-deste-repositório> SmartTubeKids
+# ou, num clone já feito:
+git submodule update --init --recursive
+```
 
 ```sh
 # Git Bash. O script usa o JDK 17 instalado (ou o portátil em .tools/) e o SDK portátil em .tools/
