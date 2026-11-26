@@ -359,6 +359,7 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
                                    RowPresenter.ViewHolder rowViewHolder, Row row) {
             if (row != null && row.getHeaderItem() != null && getContext() != null) { // SmartTubeKids: the hero names the row
                 com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsSectionIcons.onRowSelected(getContext(), row.getHeaderItem().getName(), false);
+                com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsChatter.onUserActivity(); // not idle
             }
             if (item instanceof Video) {
                 mBackgroundManager.setBackgroundFrom((Video) item);

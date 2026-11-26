@@ -167,4 +167,9 @@
     <string name="kids_video_errors">Vídeos com erro (%d) - Limpar</string>
     <string name="kids_video_errors_desc">Vídeos que falharam ficam no fim das linhas ou escondidos; limpar dá-lhes nova oportunidade</string>
     <string name="kids_video_errors_cleared">Erros dos vídeos limpos</string>
+    <string name="kids_hero_talk">O herói fala</string>
+    <string name="kids_hero_talk_essential">Só o essencial (só instruções)</string>
+    <string name="kids_hero_talk_little">Pouco</string>
+    <string name="kids_hero_talk_normal">Normal</string>
+    <string name="kids_hero_talk_lots">Muito</string>
 </resources>

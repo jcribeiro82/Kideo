@@ -521,6 +521,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         super.onPause();
         KidsFun.setHomeActivity(null); // SmartTubeKids
         KidsFun.setForeground(false);
+        com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsChatter.onHomePaused();
 
         if (!mIsFragmentCreated) {
             mBrowsePresenter.onViewPaused();
@@ -533,6 +534,8 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         if (KidsManager.isKidsUiEnabled()) {
             KidsFun.setHomeActivity(getActivity()); // SmartTubeKids: the hero waves here (first Home of the day)
             KidsFun.setForeground(true);
+            com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsChatter.onHomeResumed(getActivity(),
+                    com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsChatter.consumeFromVideo());
         }
 
         if (!mIsFragmentCreated) {

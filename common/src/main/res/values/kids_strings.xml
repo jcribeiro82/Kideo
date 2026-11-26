@@ -167,4 +167,9 @@
     <string name="kids_video_errors">Videos with errors (%d) - Clear</string>
     <string name="kids_video_errors_desc">Failing videos go to the end of the rows or are hidden; clearing gives them a new chance</string>
     <string name="kids_video_errors_cleared">Video errors cleared</string>
+    <string name="kids_hero_talk">The hero talks</string>
+    <string name="kids_hero_talk_essential">Only the essentials (instructions)</string>
+    <string name="kids_hero_talk_little">A little</string>
+    <string name="kids_hero_talk_normal">Normal</string>
+    <string name="kids_hero_talk_lots">A lot</string>
 </resources>

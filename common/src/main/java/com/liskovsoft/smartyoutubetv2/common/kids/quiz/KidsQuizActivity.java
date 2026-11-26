@@ -359,6 +359,7 @@ public class KidsQuizActivity extends Activity {
         int sticker = com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsStickers.earn(this);
         if (sticker >= 0) {
             showNewSticker(sticker);
+            com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsChatter.onStickerEarned();
             delay = Math.max(delay, 2_200);
         }
 

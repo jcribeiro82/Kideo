@@ -104,6 +104,14 @@ Quem usa a app escolhe estes nomes e é responsável pela escolha. O projeto só
   "Abana os braços!", "Marcha sem sair do lugar!". Cada exercício dura 8–12 s; a frase é dita quando o movimento começa
   e repetida a meio. À esquerda há um pictograma grande do exercício e à direita um anel que se vai enchendo (sem
   contador de segundos). A criança não o pode saltar; os pais (PIN) podem.
+- **O herói fala mais** (opção dos pais *O herói fala*: Só o essencial / Pouco / Normal / Muito; Normal por omissão):
+  - **Saudação** ao abrir: 2–4 frases curtas conforme a hora, o fim de semana e se é a primeira vez no dia ou um
+    regresso ("Bom dia! Eu sou o … Hoje vamos ver vídeos, contar e saltar! Estás pronto?", "Voltaste! Que bom!").
+    Cada frase é um clip próprio e começa o seu movimento (acenar → apontar para as linhas → festejar).
+  - **Conversa** só no Início (nunca durante um vídeo): ao voltar de um vídeo, depois de 45 s sem mexer, depois de
+    ganhar um autocolante; curiosidades e elogios. No máximo uma vez a cada 12/6/3 min (Pouco/Normal/Muito), nunca a
+    mesma frase duas vezes no mesmo dia. O herói (corpo inteiro, ~30% da altura) entra pelo canto, fala e sai.
+  - *Só o essencial*: só a saudação curta e as instruções (desafios, pausas).
 - **O herói mostra tudo** (a criança ainda não sabe ler): desenhado em código, corpo inteiro (cerca de 70% da altura
   do ecrã nas pausas e despedidas, metade nos desafios), com braços e pernas articulados (ombro/cotovelo, anca/joelho),
   linha do chão e sombra. Os movimentos começam quando a frase começa e o passo seguinte espera pelo fim da frase
@@ -325,6 +333,14 @@ A versão Kids traz dois tipos de letra (só no flavor `stkids`, em `smarttubetv
 
 Vêm do repositório oficial `google/fonts` e são reduzidos a Latin + Latin-1 + Latin Extended-A (todos os acentos pt-PT)
 por `tools/fonts/make_fonts.py` (`pip install fonttools`), ~120 KB no total. As licenças vão também dentro da app.
+
+## Sons
+
+Todos os efeitos são **sintetizados no código** (`KidsSfxSynth`), sem ficheiros de áudio nem sons de terceiros:
+palmas (3–4 estalos curtos filtrados em banda 1,3–2 kHz, corpo ~600 Hz e cauda de sala; 4 variantes que alternam),
+balão (estalo + baque, afinados para altifalantes pequenos), certo (dois sinos a subir), confettis (arpejo de sinos com
+brilhos) e errado ("uh-oh" suave). Para os ouvir num computador: `sh tools/sfx_preview/run.sh` →
+`build/sfx-preview/*.wav` (mesmo código da app).
 
 ## Licença e créditos
 

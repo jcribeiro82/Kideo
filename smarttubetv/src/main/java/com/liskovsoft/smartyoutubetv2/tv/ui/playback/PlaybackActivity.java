@@ -59,6 +59,7 @@ public class PlaybackActivity extends LeanbackActivity {
         super.onResume();
         if (mKidsControls != null) {
             KidsFun.setForeground(true); // SmartTubeKids
+            com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsChatter.onPlayerShown();
         }
     }
 

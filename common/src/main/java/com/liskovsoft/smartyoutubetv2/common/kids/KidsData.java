@@ -175,6 +175,31 @@ public class KidsData {
     }
 
     /**
+     * "O herói fala": 0 = só o essencial, 1 = pouco, 2 = normal (default), 3 = muito (see KidsChatter)
+     */
+    public int getHeroTalkLevel() {
+        return mPrefs.getInt("kids_hero_talk", 2);
+    }
+
+    public void setHeroTalkLevel(int level) {
+        mPrefs.putInt("kids_hero_talk", level);
+    }
+
+    /**
+     * Chatter lines already said today (never the same line twice in a day)
+     */
+    public boolean isChatterUsedToday(String key) {
+        return today().equals(mPrefs.getString("kids_chatter_day", ""))
+                && ("," + mPrefs.getString("kids_chatter_used", "") + ",").contains("," + key + ",");
+    }
+
+    public void markChatterUsedToday(String key) {
+        String used = today().equals(mPrefs.getString("kids_chatter_day", "")) ? mPrefs.getString("kids_chatter_used", "") : "";
+        mPrefs.putString("kids_chatter_day", today());
+        mPrefs.putString("kids_chatter_used", used.isEmpty() ? key : used + "," + key);
+    }
+
+    /**
      * Video cache + offline mode (off by default; the user is responsible for complying with YouTube's terms)
      */
     public boolean isVideoCacheEnabled() {

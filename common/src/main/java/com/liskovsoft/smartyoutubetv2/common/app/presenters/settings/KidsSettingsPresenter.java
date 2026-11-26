@@ -505,6 +505,16 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
             dialog.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.kids_fun_animations),
                     getContext().getString(R.string.kids_fun_desc),
                     option -> mKidsData.setFunAnimationsEnabled(option.isSelected()), mKidsData.isFunAnimationsEnabled()));
+            List<OptionItem> talk = new ArrayList<>();
+            int[] talkNames = {R.string.kids_hero_talk_essential, R.string.kids_hero_talk_little, R.string.kids_hero_talk_normal,
+                    R.string.kids_hero_talk_lots};
+            for (int level = 0; level < talkNames.length; level++) {
+                final int value = level;
+                talk.add(UiOptionItem.from(getContext().getString(talkNames[level]),
+                        option -> mKidsData.setHeroTalkLevel(value), mKidsData.getHeroTalkLevel() == value));
+            }
+            dialog.appendRadioCategory(getContext().getString(R.string.kids_hero_talk), talk);
+
             dialog.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.kids_sounds),
                     option -> mKidsData.setSoundsEnabled(option.isSelected()), mKidsData.isSoundsEnabled()));
             dialog.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.kids_favorites),

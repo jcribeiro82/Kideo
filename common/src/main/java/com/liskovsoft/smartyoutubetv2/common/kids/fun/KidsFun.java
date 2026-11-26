@@ -200,7 +200,13 @@ public final class KidsFun {
     /**
      * Home rows are on screen (called with the greeting voice): the hero waves, first time of the day only
      */
-    public static void onHomeReady(Context context) {
+    @Nullable
+    public static Activity getHomeActivity() {
+        Activity home = sHome.get();
+        return home != null && !home.isFinishing() ? home : null;
+    }
+
+    public static void onHomeReady(Context context, boolean wave) {
         KidsData kidsData = KidsData.instance(context);
         if (com.liskovsoft.smartyoutubetv2.common.kids.KidsScreenTime.isCalmTime(kidsData) && kidsData.takeFirstToday("calm")) {
             Activity home = sHome.get();
@@ -210,7 +216,7 @@ public final class KidsFun {
                 return; // no big wave at calm time
             }
         }
-        if (!isAnimationsEnabled(context) || !kidsData.takeFirstToday("wave")) {
+        if (!wave || !isAnimationsEnabled(context) || !kidsData.takeFirstToday("wave")) {
             return;
         }
 

@@ -215,3 +215,46 @@ album | O teu álbum de autocolantes! | O teu álbum de autocolantes {nome}!
 
 # Fim do vídeo
 pick_next | Escolhe outro vídeo! | Escolhe outro vídeo, {nome}!
+
+# Saudação (uma frase por movimento: acenar, apontar, festejar)
+g_bomdia | Bom dia! | Bom dia {nome}!
+g_boatarde | Boa tarde! | Boa tarde {nome}!
+g_boanoite | Boa noite! | Boa noite {nome}!
+g_ola | Olá! | Olá {nome}!
+g_eu_sou | Eu sou o teu herói! | Eu sou o {heroi}!
+g_voltaste | Voltaste! Que bom! | Voltaste {nome}! Que bom!
+g_que_bom | Que bom ver-te!
+g_hoje_vamos | Hoje vamos ver vídeos, contar e saltar!
+g_escolhe | Escolhe um vídeo e vamos lá!
+g_tantos_videos | Olha quantos vídeos para ti!
+g_calminho | Vamos ver um vídeo calminho?
+g_fim_semana | É fim de semana! Iupi!
+g_pronto | Estás pronto? | Estás pronto {nome}?
+g_vamos_la | Vamos lá!
+
+# Conversa do herói (no Início, de vez em quando; nunca a mesma frase duas vezes no mesmo dia)
+c_gostaste | Gostaste? Eu também!
+c_preferido | Esse é dos meus preferidos!
+c_que_giro | Que giro! Queres ver outro?
+c_bem_visto | Bem visto! | Bem visto {nome}!
+c_mais_um | Mais um? Escolhe tu!
+c_adorei | Adorei esse vídeo!
+c_escolhe_video | Escolhe um vídeo! | Escolhe um vídeo {nome}!
+c_a_espera | Estou à espera! Qual vai ser?
+c_toca_num | Toca num vídeo para começar!
+c_olha_linhas | Olha quantos vídeos! Escolhe um!
+c_facto_ovelha | Sabias que as ovelhas dizem mé?
+c_facto_vaca | Sabias que as vacas dizem muuu?
+c_facto_sol | Sabias que o Sol é uma estrela?
+c_facto_polvo | Sabias que o polvo tem oito braços?
+c_facto_girafa | Sabias que a girafa tem um pescoço muito comprido?
+c_facto_abelhas | Sabias que as abelhas fazem mel?
+c_facto_arco_iris | Sabias que o arco-íris tem sete cores?
+c_facto_gatos | Sabias que os gatos dormem muitas horas?
+c_es_fixe | És mesmo fixe! | És mesmo fixe {nome}!
+c_dia_fantastico | Hoje está a ser um dia fantástico!
+c_saltar_juntos | Depois vamos saltar juntos!
+c_gosto_brincar | Gosto muito de brincar contigo! | Gosto muito de brincar contigo {nome}!
+c_super | Tu és super! | Tu és super {nome}!
+c_autocolante | Ganhaste um autocolante! Vai ver o teu álbum!
+c_album_bonito | O teu álbum está a ficar tão bonito!

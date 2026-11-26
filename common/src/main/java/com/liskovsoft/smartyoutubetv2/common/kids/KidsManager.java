@@ -928,6 +928,12 @@ public final class KidsManager {
         }
         sGreeted = true;
         Utils.post(() -> {
+            // The hero greets with a few sentences and movements (KidsChatter); "Só o essencial": the short hello
+            android.app.Activity home = KidsFun.getHomeActivity();
+            if (home != null && com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsChatter.greet(home)) {
+                KidsFun.onHomeReady(context, false); // calm time only, no extra wave
+                return;
+            }
             String text = withName(context, context.getString(R.string.kids_hello));
             MessageHelpers.showMessage(context, text);
             if (sGreetingVoice == null) {
@@ -935,7 +941,7 @@ public final class KidsManager {
             }
             sGreetingVoice.say(text, "hello");
             com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsSectionIcons.quietFor(4_000); // let the greeting finish
-            KidsFun.onHomeReady(context); // the hero waves (first Home of the day)
+            KidsFun.onHomeReady(context, true); // the hero waves (first Home of the day)
         });
     }
 
