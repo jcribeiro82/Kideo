@@ -352,6 +352,10 @@ def main():
                 raise BuildError("--snapshot needs an allowlist")
             print("snapshot: fetching the channels' videos")
             files["snapshot/home.json"] = build_snapshot(pack, manifest)
+            # also next to the pack sources (gitignored): the app build bundles packs/pt-PT/snapshot/home.json
+            os.makedirs(os.path.join(pack, "snapshot"), exist_ok=True)
+            with open(os.path.join(pack, "snapshot", "home.json"), "wb") as f:
+                f.write(files["snapshot/home.json"])
 
         os.makedirs(args.out, exist_ok=True)
         main_zip = os.path.join(args.out, f"{manifest['id']}-{manifest['version']}.zip")

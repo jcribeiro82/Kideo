@@ -259,6 +259,9 @@ public class VideoCardPresenter extends LongClickPresenter {
     }
 
     protected boolean isCardTextAutoScrollEnabled(Context context) {
+        if (com.liskovsoft.smartyoutubetv2.common.kids.KidsManager.isKidsUiEnabled()) {
+            return false; // kids: the title always starts at its beginning (multiline, no scrolling)
+        }
         return MainUIData.instance(context).isCardTextAutoScrollEnabled();
     }
 

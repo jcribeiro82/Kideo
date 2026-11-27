@@ -171,6 +171,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // We should use internal progress manager because it's used in many places like Exo engine etc.
         // ProgressBar.setRootView already called at this moment.
         ProgressBarManager.setup(getProgressBarManager(), (ViewGroup) root);
+        if (com.liskovsoft.smartyoutubetv2.common.kids.KidsManager.isKidsUiEnabled() && getProgressBarManager() != null) {
+            getProgressBarManager().setInitialDelay(0); // kids: hero + balloons from the first frame (hidden when the video plays)
+            getProgressBarManager().show();
+        }
 
         return root;
     }

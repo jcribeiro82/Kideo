@@ -62,6 +62,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     private SearchOrbView mExitPip;
     private TextView mPipTitle;
     private TextView mKidsGreeting;
+    private View mKidsAlbum;
     private int mSearchVisibility = View.INVISIBLE;
     private int mBrandingVisibility = View.INVISIBLE;
     private DateTimeView mGlobalClock;
@@ -226,7 +227,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mGlobalDate.showTime(false);
         mGlobalDate.showDate(true);
 
-        if (KidsManager.isKidsUiEnabled()) { // SmartTubeKids: hidden parent entry (long-press on the logo/title)
+        if (KidsManager.isKidsUiEnabled() && mKidsAlbum == null) { // SmartTubeKids: hidden parent entry (long-press on the logo/title); once
             // Touch: a 3-second hold (a quick long-press does nothing); remote/keyboard: the normal long-press
             final Runnable holdDone = () -> KidsManager.openParentSettings(getContext());
             final boolean[] touched = {false};
@@ -265,7 +266,10 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
             mKidsGreeting.setTextColor(0xFFFFD54F);
             mKidsGreeting.setShadowLayer(4, 0, 2, 0xAA000000);
             mKidsGreeting.setText(KidsManager.getGreeting(getContext()));
-            addView(mKidsGreeting, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT, Gravity.CENTER)); // centred in the bar
+            // Centred in the bar, never wider than 40% of the screen (ellipsized); the clock steps aside if they meet
+            mKidsGreeting.setMaxWidth((int) (getResources().getDisplayMetrics().widthPixels * 0.4f));
+            addView(mKidsGreeting, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT, Gravity.CENTER));
+            mKidsGreeting.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> post(this::kidsAvoidOverlaps));
 
             // Big sticker album button (left; the logo with 'PT-PT' is on the right): the child opens the album without reading
             android.widget.ImageView album = new android.widget.ImageView(getContext());
@@ -278,6 +282,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
             LayoutParams albumParams = new LayoutParams(albumSize, albumSize, Gravity.START | Gravity.CENTER_VERTICAL);
             albumParams.leftMargin = (int) (16 * getResources().getDisplayMetrics().density);
             addView(album, albumParams);
+            mKidsAlbum = album;
             for (int id : new int[] {R.id.title_badge, R.id.title_text}) {
                 View view = findViewById(id);
                 if (view != null) {
@@ -304,9 +309,45 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mGlobalClock.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);
         mGlobalDate.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);
 
+        if (KidsManager.isKidsUiEnabled()) { // SmartTubeKids: no adult buttons in the bar, whatever the saved settings
+            mAccountView.setVisibility(View.GONE);
+            mLanguageView.setVisibility(View.GONE);
+            if (com.liskovsoft.smartyoutubetv2.common.kids.KidsData.instance(getContext()).getSearchMode()
+                    == com.liskovsoft.smartyoutubetv2.common.kids.KidsData.SEARCH_HIDDEN) {
+                mSearchOrbView.setVisibility(View.GONE);
+            }
+            post(this::kidsAvoidOverlaps);
+        }
+
         Utils.postDelayed(this::updateAccountIcon, 1_000); // give a time to engine to fetch an updated icon url
         //updateAccountIcon();
         updateLanguageIcon();
+    }
+
+    /**
+     * SmartTubeKids: the album button goes right of the search orb (if shown); the clock hides if the greeting reaches it
+     */
+    private void kidsAvoidOverlaps() {
+        if (mKidsAlbum != null) {
+            float gap = 8 * getResources().getDisplayMetrics().density;
+            boolean orb = mSearchOrbView != null && mSearchOrbView.getVisibility() == View.VISIBLE && mSearchOrbView.getWidth() > 0;
+            mKidsAlbum.setTranslationX(orb ? mSearchOrbView.getRight() + gap - mKidsAlbum.getLeft() : 0);
+        }
+        if (mKidsGreeting == null || mGlobalClock == null || !mIsGlobalClockEnabled) {
+            return;
+        }
+        android.graphics.Rect greeting = new android.graphics.Rect();
+        android.graphics.Rect clock = new android.graphics.Rect();
+        mGlobalClock.setVisibility(View.VISIBLE); // measure in place, then decide
+        if (mKidsGreeting.getGlobalVisibleRect(greeting) && mGlobalClock.getGlobalVisibleRect(clock)) {
+            int gap = (int) (12 * getResources().getDisplayMetrics().density);
+            greeting.inset(-gap, 0);
+            boolean overlap = android.graphics.Rect.intersects(greeting, clock);
+            mGlobalClock.setVisibility(overlap ? View.GONE : View.VISIBLE);
+            if (mGlobalDate != null) {
+                mGlobalDate.setVisibility(overlap ? View.GONE : View.VISIBLE);
+            }
+        }
     }
 
     @Override

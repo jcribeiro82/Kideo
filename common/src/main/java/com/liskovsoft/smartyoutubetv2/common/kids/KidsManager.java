@@ -81,6 +81,7 @@ public final class KidsManager {
     public static final long PAUSE_DURATION_MS = 30 * 60 * 1_000;
     private static final String KEY_KIDS_UI_V1 = "kids_ui_v1";
     private static final String KEY_KIDS_UI_V2 = "kids_ui_v2";
+    private static final String KEY_KIDS_UI_V3 = "kids_ui_v3";
     // Row label for channels without dialogue (clapper board emoji)
     private static final String WORDLESS_PREFIX = ""; // emoji not available on all Android 5 devices
     private static final String KEY_SEED_SEEN = "kids_seed_seen";
@@ -187,6 +188,11 @@ public final class KidsManager {
         if (!prefs.getBoolean(KEY_KIDS_UI_V1, false)) {
             applyKidsUiDefaults(context);
             prefs.putBoolean(KEY_KIDS_UI_V1, true);
+        }
+
+        if (!prefs.getBoolean(KEY_KIDS_UI_V3, false)) {
+            applyKidsUiDefaultsV3(context);
+            prefs.putBoolean(KEY_KIDS_UI_V3, true);
         }
 
         if (!prefs.getBoolean(KEY_KIDS_UI_V2, false)) {
@@ -1197,6 +1203,20 @@ public final class KidsManager {
         mainUIData.setCardMultilineTitleEnabled(true);
         mainUIData.setTopButtonDisabled(MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS | MainUIData.TOP_BUTTON_CHANGE_LANGUAGE);
         SidebarService.instance(context).enableSettingsSection(false);
+    }
+
+    /**
+     * The kids Home is the start section and the only YouTube feed: the YouTube sections (YouTube Kids, trending,
+     * music, gaming, news, sports, live, shorts) are off, so a fresh install never opens them first
+     */
+    private static void applyKidsUiDefaultsV3(Context context) {
+        BrowsePresenter browsePresenter = BrowsePresenter.instance(context);
+        for (int section : new int[] {MediaGroup.TYPE_KIDS_HOME, MediaGroup.TYPE_TRENDING, MediaGroup.TYPE_MUSIC,
+                MediaGroup.TYPE_GAMING, MediaGroup.TYPE_NEWS, MediaGroup.TYPE_SPORTS, MediaGroup.TYPE_LIVE, MediaGroup.TYPE_SHORTS}) {
+            browsePresenter.enableSection(section, false);
+        }
+        browsePresenter.enableSection(MediaGroup.TYPE_HOME, true);
+        SidebarService.instance(context).setBootSectionId(MediaGroup.TYPE_HOME);
     }
 
     /**

@@ -142,6 +142,9 @@ public class ChannelCardPresenter extends LongClickPresenter {
     }
 
     protected boolean isCardTextAutoScrollEnabled(Context context) {
+        if (com.liskovsoft.smartyoutubetv2.common.kids.KidsManager.isKidsUiEnabled()) {
+            return false; // kids: no scrolling titles
+        }
         return MainUIData.instance(context).isCardTextAutoScrollEnabled();
     }
 
