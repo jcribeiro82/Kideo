@@ -228,6 +228,10 @@ public class VideoCardPresenter extends LongClickPresenter {
             if (sKidsThumbDecisions++ < 20) {
                 com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("thumb: %s %s %s", video.videoId, decision, thumbModel);
             }
+            if (video.videoId != null && saved != null) { // no Glide result in 8 s: loaded without Glide
+                KidsThumbWatchdog.watch(cardView.getMainImageView(), video.videoId, saved,
+                        "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg", mWidth, mHeight);
+            }
         }
 
         Glide.with(context)
@@ -335,6 +339,10 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         @Override
         public boolean onResourceReady(Drawable resource, Object model, Target<Drawable> target, DataSource dataSource, boolean isFirstResource) {
+            if (target instanceof com.bumptech.glide.request.target.ViewTarget
+                    && ((com.bumptech.glide.request.target.ViewTarget<?, ?>) target).getView() instanceof android.widget.ImageView) {
+                KidsThumbWatchdog.done((android.widget.ImageView) ((com.bumptech.glide.request.target.ViewTarget<?, ?>) target).getView());
+            }
             if (KidsManager.isKidsUiEnabled() && sKidsThumbReady++ < 5) {
                 com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("thumb: ready %s (%s, %dx%d)", model, dataSource,
                         resource.getIntrinsicWidth(), resource.getIntrinsicHeight());

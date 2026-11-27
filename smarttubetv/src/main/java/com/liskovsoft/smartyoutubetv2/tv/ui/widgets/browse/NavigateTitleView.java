@@ -201,26 +201,10 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
                 == com.liskovsoft.smartyoutubetv2.common.kids.KidsData.SEARCH_HIDDEN) {
             hide(mSearchOrbView);
         }
-        if (mKidsGreeting != null && mGlobalClock != null && getWidth() > 0 && !kidsClockFits()) {
+        if (mKidsGreeting != null) { // the greeting takes the middle of the bar: no clock/date in kids mode
             hide(mGlobalClock);
             hide(mGlobalDate);
         }
-    }
-
-    /**
-     * The clock fits right of the centred greeting and left of the logo (measured, not toggled)
-     */
-    private boolean kidsClockFits() {
-        CharSequence text = mKidsGreeting.getText();
-        float greeting = text != null ? mKidsGreeting.getPaint().measureText(text.toString()) : 0;
-        greeting = Math.min(greeting, getResources().getDisplayMetrics().widthPixels * 0.4f);
-        mGlobalClock.measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-        int clock = mGlobalClock.getMeasuredWidth();
-        View badge = findViewById(R.id.title_badge);
-        int logo = badge != null ? badge.getWidth() : 0;
-        float gap = 24 * getResources().getDisplayMetrics().density;
-        float available = getWidth() / 2f - greeting / 2f - logo - gap;
-        return clock <= available;
     }
 
     private static void hide(@androidx.annotation.Nullable View view) {
