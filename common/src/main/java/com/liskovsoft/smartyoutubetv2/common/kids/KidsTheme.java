@@ -128,9 +128,9 @@ public final class KidsTheme {
         String code = country != null ? country.manifest.locale.toUpperCase(java.util.Locale.ROOT) : "PT-PT";
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setTypeface(KidsFonts.fun(context));
-        paint.setTextSize(30 * u);
-        float x = 110 * u;
-        float y = 62 * u;
+        paint.setTextSize(22 * u);
+        float x = 104 * u; // under the wordmark (logo 240x100: wordmark at 100..221, 16..50)
+        float y = 82 * u;
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(4 * u);
         paint.setStrokeJoin(Paint.Join.ROUND);
@@ -149,7 +149,8 @@ public final class KidsTheme {
             flag = res != 0 ? ContextCompat.getDrawable(context, res) : null;
         }
         if (flag != null) {
-            flag.setBounds((int) (150 * u), (int) (70 * u), (int) (180 * u), (int) (90 * u));
+            float textEnd = x + paint.measureText(code) + 8 * u;
+            flag.setBounds((int) textEnd, (int) (65 * u), (int) (textEnd + 27 * u), (int) (83 * u));
             flag.draw(canvas);
         }
         return new BitmapDrawable(context.getResources(), bitmap);

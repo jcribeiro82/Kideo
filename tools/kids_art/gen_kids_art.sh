@@ -116,10 +116,7 @@ mark() {
     # KIDS fitted inside the triangle (blue letters, red outline)
     if [ "$style" = web ]; then
         text "$KIDS" $(p "$1 - 15 * $f") $(p "$2 - 5.75 * $f") $(p "1.155 * $f") '#1565C0' '#B71C1C' 0.9
-    else # the Kideo wordmark fitted inside the triangle
-        k=$(p "0.82 * $f")
-        text "$KIDEO" $(p "$1 - 2.5 * $f - $KIDEO_W * $k / 2") $(p "$2 - 5 * $k") $k '#12355B' '#E65100' 1.2
-    fi
+    fi # plain: no lettering (unreadable at launcher/title size); the wordmark goes beside the shield
 }
 
 # Simplified Portuguese flag (3:2): green 2/5 (hoist), red 3/5, yellow sphere with a red/white shield on the border.
@@ -180,12 +177,14 @@ header() {
     echo '</vector>'
 } > $R/drawable/kids_banner.xml
 
-# Browse badge (title) 240x100, transparent: the mark left; KidsTheme draws the country badge (flag + code) on the right
+# Browse badge (title) 240x100, transparent: the mark left, the Kideo wordmark right; KidsTheme adds the country badge below it
 for style in plain web; do
     out=kids_logo; [ $style = web ] && out=kids_logo_web
     {
         header 240 100
         mark 50 54 44 $style
+        # the wordmark beside the shield (the country badge - flag + code - is drawn below it at runtime, KidsTheme)
+        text "$KIDEO" 100 16 3.4 '#FFFFFF' '#12355B' 0.7
         echo '</vector>'
     } > $R/drawable/$out.xml
 done
