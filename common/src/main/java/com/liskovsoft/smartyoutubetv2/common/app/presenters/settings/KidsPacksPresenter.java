@@ -56,6 +56,11 @@ public final class KidsPacksPresenter {
         String active = PackManager.getActiveId(mContext, type);
         List<OptionItem> options = new ArrayList<>();
         options.add(UiOptionItem.from(mContext.getString(builtinId), option -> select(type, null), active.isEmpty()));
+        if (PackManifest.TYPE_HERO.equals(type)) { // built-in optional hero with the web theme
+            options.add(UiOptionItem.from(mContext.getString(R.string.kids_packs_web_hero),
+                    option -> select(type, com.liskovsoft.smartyoutubetv2.common.kids.KidsTheme.WEB_HERO_ID),
+                    com.liskovsoft.smartyoutubetv2.common.kids.KidsTheme.WEB_HERO_ID.equals(active)));
+        }
         for (PackManager.Pack pack : PackManager.list(mContext, type)) {
             options.add(UiOptionItem.from(pack.manifest.name, pack.manifest.displayName,
                     option -> select(type, pack.manifest.id), pack.manifest.id.equals(active)));
@@ -138,7 +143,7 @@ public final class KidsPacksPresenter {
                         m.credits.isEmpty() ? m.id + " v" + m.version : m.credits, option -> { }, false));
             }
         }
-        items.add(UiOptionItem.from("SmartTube Kids", "Fredoka (OFL), Luckiest Guy (Apache 2.0), voice: Microsoft Edge TTS", option -> { }, false));
+        items.add(UiOptionItem.from(com.liskovsoft.smartyoutubetv2.common.kids.KidsStrings.appName(mContext), "Fredoka (OFL), Luckiest Guy (Apache 2.0), voice: Microsoft Edge TTS", option -> { }, false));
         dialog.appendStringsCategory(mContext.getString(R.string.kids_packs_credits), items);
         dialog.showDialog(mContext.getString(R.string.kids_packs_credits));
     }

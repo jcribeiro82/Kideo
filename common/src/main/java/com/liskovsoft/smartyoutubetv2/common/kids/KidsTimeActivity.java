@@ -177,12 +177,7 @@ public class KidsTimeActivity extends Activity {
 
     private FrameLayout buildLayout() {
         FrameLayout root = new FrameLayout(this);
-        int bg = getResources().getIdentifier("kids_web_background", "drawable", getPackageName());
-        if (bg != 0) {
-            root.setBackgroundResource(bg);
-        } else {
-            root.setBackgroundColor(BLUE);
-        }
+        root.setBackground(com.liskovsoft.smartyoutubetv2.common.kids.KidsTheme.background(this)); // the hero's theme
 
         int screenW = getResources().getDisplayMetrics().widthPixels;
         int screenH = getResources().getDisplayMetrics().heightPixels;

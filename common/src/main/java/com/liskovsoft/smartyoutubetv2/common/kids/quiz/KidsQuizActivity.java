@@ -93,12 +93,7 @@ public class KidsQuizActivity extends Activity {
 
     private View buildLayout() {
         FrameLayout root = new FrameLayout(this);
-        int bg = getResources().getIdentifier("kids_web_background", "drawable", getPackageName());
-        if (bg != 0) {
-            root.setBackgroundResource(bg);
-        } else {
-            root.setBackgroundColor(BLUE);
-        }
+        root.setBackground(com.liskovsoft.smartyoutubetv2.common.kids.KidsTheme.background(this)); // the hero's theme
 
         // Left: the hero, full body (~70% of the screen height): points, counts, cheers
         int heroWidth = (int) (getResources().getDisplayMetrics().widthPixels * 0.32f);

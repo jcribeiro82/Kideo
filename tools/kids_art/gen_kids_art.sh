@@ -1,5 +1,7 @@
 #!/bin/sh
 # Generates the original SmartTube Kids PT-PT vector art (no external assets).
+# Two themes: the core (neutral: plain navy/teal, a plain play shield) and the built-in optional "web hero"
+# (red/blue with web lines: kids_web_background, kids_logo_web, progress_large_web), see KidsTheme.java.
 # Composition: a big round "play" shield is the main element; below it the KIDS lettering with the kid hero
 # peeking over it (gripping the panel edge), and PT-PT underneath.
 R="$(cd "$(dirname "$0")/../.." && pwd)/smarttubetv/src/stkids/res"
@@ -86,16 +88,18 @@ panel() {
 
 # The mark: blue web disc (shield) with a big white rounded "play" triangle that has KIDS inside,
 # and the hero peeking over the shield rim (drawn first, so the disc hides the body).
-# mark <cx> <cy> <discRadius>   (proportions designed for r = 27)
+# mark <cx> <cy> <discRadius> [web]   (proportions designed for r = 27; "web" adds the web lines on the disc)
 mark() {
     f=$(awk "BEGIN { print $3 / 27 }")
+    style=${4:-plain}
     p() { awk "BEGIN { print $1 }"; }
     hero $(p "$1 + 18 * $f") $(p "$2 - 20 * $f") $(p "0.38 * $f")
-    # disc: blue, yellow rim, web lines
+    # disc: yellow rim; blue with web lines (web hero) or teal and plain (core)
     s=$(p "$3 / 10")
     echo "    <group android:translateX=\"$1\" android:translateY=\"$2\" android:scaleX=\"$s\" android:scaleY=\"$s\">"
-    echo '        <path android:pathData="M-10,0 A10,10 0 1,1 10,0 A10,10 0 1,1 -10,0 Z" android:fillColor="#1565C0" android:strokeColor="#FFD54F" android:strokeWidth="0.9" />'
-    echo '        <path android:pathData="M0,-9.5 L0,9.5 M-8.2,-4.75 L8.2,4.75 M-8.2,4.75 L8.2,-4.75 M-6.5,0 A6.5,6.5 0 1,1 6.5,0 A6.5,6.5 0 1,1 -6.5,0 Z M-3.5,0 A3.5,3.5 0 1,1 3.5,0 A3.5,3.5 0 1,1 -3.5,0 Z" android:strokeColor="#FFFFFF" android:strokeAlpha="0.4" android:strokeWidth="0.3" />'
+    if [ "$style" = web ]; then DISC='#1565C0'; else DISC='#00897B'; fi
+    echo "        <path android:pathData=\"M-10,0 A10,10 0 1,1 10,0 A10,10 0 1,1 -10,0 Z\" android:fillColor=\"$DISC\" android:strokeColor=\"#FFD54F\" android:strokeWidth=\"0.9\" />"
+    [ "$style" = web ] && echo '        <path android:pathData="M0,-9.5 L0,9.5 M-8.2,-4.75 L8.2,4.75 M-8.2,4.75 L8.2,-4.75 M-6.5,0 A6.5,6.5 0 1,1 6.5,0 A6.5,6.5 0 1,1 -6.5,0 Z M-3.5,0 A3.5,3.5 0 1,1 3.5,0 A3.5,3.5 0 1,1 -3.5,0 Z" android:strokeColor="#FFFFFF" android:strokeAlpha="0.4" android:strokeWidth="0.3" />'
     echo '    </group>'
     gloves $(p "$1 + 12 * $f") $(p "$1 + 23 * $f") $(p "$2 - 19 * $f") $(p "1.8 * $f")
     # big rounded play triangle (red outline, white fill), relative vertices (-18,-26) (28,0) (-18,26)
@@ -137,8 +141,7 @@ header() {
 # Adaptive background
 {
     header 108 108
-    echo '    <path android:pathData="M0,0h108v108h-108z" android:fillColor="#D32F2F" />'
-    web 54 37 0.4 1.4 1
+    echo '    <path android:pathData="M0,0h108v108h-108z" android:fillColor="#1F6F8B" />'
     echo '</vector>'
 } > $R/drawable/kids_icon_background.xml
 
@@ -152,9 +155,8 @@ header() {
 # Legacy icon (API 21-25): rounded square with everything, content scaled up to fill
 {
     header 108 108
-    echo '    <path android:pathData="M20,2 h68 a18,18 0 0 1 18,18 v68 a18,18 0 0 1 -18,18 h-68 a18,18 0 0 1 -18,-18 v-68 a18,18 0 0 1 18,-18 z" android:fillColor="#D32F2F" />'
+    echo '    <path android:pathData="M20,2 h68 a18,18 0 0 1 18,18 v68 a18,18 0 0 1 -18,18 h-68 a18,18 0 0 1 -18,-18 v-68 a18,18 0 0 1 18,-18 z" android:fillColor="#1F6F8B" />'
     echo '    <group android:pivotX="54" android:pivotY="54" android:scaleX="1.3" android:scaleY="1.3">'
-    web 54 37 0.4 1.1 0.62
     icon_content
     echo '    </group>'
     echo '</vector>'
@@ -163,24 +165,35 @@ header() {
 # Leanback banner 320x180: the mark left, PT-PT big on the right
 {
     header 320 180
-    echo '    <path android:pathData="M0,0h320v180h-320z" android:fillColor="#D32F2F" />'
-    web 90 92 0.35 2 1.8
+    echo '    <path android:pathData="M0,0h320v180h-320z" android:fillColor="#1F6F8B" />'
     mark 90 94 70
     text "$PTPT" 192 66 3.4 '#FFFFFF' '#0D47A1' 0.6
     flag 223 110 32
     echo '</vector>'
 } > $R/drawable/kids_banner.xml
 
-# Browse badge (title) 240x100, transparent: the mark left, PT-PT on the right
-{
-    header 240 100
-    mark 50 54 44
-    text "$PTPT" 110 32 3.4 '#FFFFFF' '#0D47A1' 0.6
-    flag 150 72 20
-    echo '</vector>'
-} > $R/drawable/kids_logo.xml
+# Browse badge (title) 240x100, transparent: the mark left, PT-PT on the right (core: plain; web hero: web lines)
+for style in plain web; do
+    out=kids_logo; [ $style = web ] && out=kids_logo_web
+    {
+        header 240 100
+        mark 50 54 44 $style
+        text "$PTPT" 110 32 3.4 '#FFFFFF' '#0D47A1' 0.6
+        flag 150 72 20
+        echo '</vector>'
+    } > $R/drawable/$out.xml
+done
 
-# Browse background (window + Leanback default background): deep blue, a large web top-right and a smaller one bottom-left
+# Core background (window, Leanback default): a plain navy-to-teal gradient (shape drawable, fine on API 21)
+cat > $R/drawable/kids_theme_background.xml <<'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartTube Kids: neutral core background (the web hero uses kids_web_background) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="315" android:startColor="#12355B" android:endColor="#1F6F8B" android:type="linear" />
+</shape>
+EOF
+
+# Web hero background: deep blue, a large web top-right and a smaller one bottom-left
 {
     header 640 400
     echo '    <path android:pathData="M0,0h640v400h-640z" android:fillColor="#0D3C8C" />'
@@ -190,16 +203,23 @@ header() {
 } > $R/drawable/kids_web_background.xml
 
 # Loader (replaces the spinning circle, hero big: ~60% of the drawable height): the hero swinging on a web line (AnimatedVectorDrawable, API 21+)
-{
-    header 120 120
-    echo '    <path android:pathData="M36,2 Q60,8 84,2" android:strokeColor="#FFFFFF" android:strokeAlpha="0.6" android:strokeWidth="1.5" android:strokeLineCap="round" />'
-    echo '    <group android:name="swing" android:pivotX="60" android:pivotY="3" android:rotation="-15">'
-    echo '        <path android:pathData="M60,3 L60,42" android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" />'
-    hero 60 68 1.6
-    gloves 60 60 42 3.5
-    echo '    </group>'
-    echo '</vector>'
-} > $R/drawable/kids_loader_vector.xml
+for style in plain web; do
+    out=kids_loader_vector; [ $style = web ] && out=kids_loader_web_vector
+    {
+        header 120 120
+        if [ $style = web ]; then
+            echo '    <path android:pathData="M36,2 Q60,8 84,2" android:strokeColor="#FFFFFF" android:strokeAlpha="0.6" android:strokeWidth="1.5" android:strokeLineCap="round" />'
+            echo '    <group android:name="swing" android:pivotX="60" android:pivotY="3" android:rotation="-15">'
+            echo '        <path android:pathData="M60,3 L60,42" android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" />'
+        else
+            echo '    <group android:name="swing" android:pivotX="60" android:pivotY="118" android:rotation="-15">'
+        fi
+        hero 60 68 1.6
+        gloves 60 60 42 3.5
+        echo '    </group>'
+        echo '</vector>'
+    } > $R/drawable/$out.xml
+done
 
 mkdir -p $R/animator
 cat > $R/animator/kids_loader_swing.xml <<'EOF'
@@ -219,9 +239,17 @@ EOF
 # Overrides the spinner used by ProgressBarManager (Home/Channel loading and player buffering)
 cat > $R/drawable/progress_large_holo.xml <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
-<!-- SmartTube Kids PT-PT: original animated loader (hero swinging on a web line) -->
+<!-- SmartTube Kids PT-PT: original animated loader (the hero rocking) -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:drawable="@drawable/kids_loader_vector">
+    <target android:name="swing" android:animation="@animator/kids_loader_swing" />
+</animated-vector>
+EOF
+cat > $R/drawable/progress_large_web.xml <<'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartTube Kids PT-PT: web hero loader (the hero swinging on a web line) -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/kids_loader_web_vector">
     <target android:name="swing" android:animation="@animator/kids_loader_swing" />
 </animated-vector>
 EOF
@@ -233,12 +261,10 @@ EOF
     echo '</vector>'
 } > $R/drawable/kids_hero.xml
 
-# Launch screen (first frame on a cold start): web background + the mark + PT-PT, landscape 16:10
+# Launch screen (first frame on a cold start, before any theme is known): plain background + the mark + PT-PT
 {
     header 640 400
-    echo '    <path android:pathData="M0,0h640v400h-640z" android:fillColor="#0D3C8C" />'
-    web 640 0 0.28 0.9 4.2
-    web 0 400 0.22 1.5 2.0
+    echo '    <path android:pathData="M0,0h640v400h-640z" android:fillColor="#12355B" />'
     mark 320 185 105
     flag 237 318 33
     text "$PTPT" 294.5 318 3.3 '#FFFFFF' '#0D47A1' 0.6

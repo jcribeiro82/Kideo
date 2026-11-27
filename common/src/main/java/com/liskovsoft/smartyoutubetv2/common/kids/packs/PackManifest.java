@@ -42,6 +42,8 @@ public final class PackManifest {
     public final Map<String, Integer> palette = new LinkedHashMap<>(); // primary, secondary, accent, background
     public final Map<String, String> art = new LinkedHashMap<>(); // mark, hero, glove, logo, splash, ...
     public final Map<String, String> voice = new LinkedHashMap<>(); // locale -> folder (hero) / "clips" (country)
+    /** Hero theme: "web" (web decorations) or "plain" (default) */
+    public String style = "plain";
 
     // Country
     public String locale;
@@ -103,6 +105,10 @@ public final class PackManifest {
                     }
                     m.palette.put(key, (int) (0xFF000000L | Long.parseLong(value.substring(1), 16)));
                 }
+            }
+            JSONObject theme = root.optJSONObject("theme");
+            if (theme != null && "web".equals(theme.optString("style"))) {
+                m.style = "web";
             }
             JSONObject art = root.optJSONObject("art");
             if (art == null) {

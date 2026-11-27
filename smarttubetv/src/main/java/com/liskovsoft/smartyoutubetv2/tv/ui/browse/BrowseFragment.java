@@ -130,13 +130,10 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                     ((android.widget.ImageView) badge).setScaleType(android.widget.ImageView.ScaleType.FIT_START);
                 }
             }
-            Integer packColor = null; // the hero pack palette "background", else kids blue
-            com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.Pack hero =
-                    com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager.hero(titleView.getContext());
-            if (hero != null) {
-                packColor = hero.manifest.palette.get("background");
+            titleView.setBackgroundColor(com.liskovsoft.smartyoutubetv2.common.kids.KidsTheme.barColor(titleView.getContext())); // opaque
+            if (getActivity() != null) { // the hero's theme: background
+                com.liskovsoft.smartyoutubetv2.common.kids.KidsTheme.applyWindow(getActivity());
             }
-            titleView.setBackgroundColor(packColor != null ? packColor : 0xFF0D3C8C); // opaque
             titleView.bringToFront();
             if (android.os.Build.VERSION.SDK_INT >= 21) {
                 titleView.setElevation(32 * getResources().getDisplayMetrics().density); // above the cards' shadows/zoom
@@ -599,6 +596,10 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         }
 
         int appLogoRes = Helpers.getThemeAttr(getContext(), R.attr.appLogo);
+        if (com.liskovsoft.smartyoutubetv2.common.kids.KidsManager.isKidsUiEnabled()) { // the hero's shield (web or plain)
+            int themeLogo = com.liskovsoft.smartyoutubetv2.common.kids.KidsTheme.logoRes(getContext());
+            appLogoRes = themeLogo != 0 ? themeLogo : appLogoRes;
+        }
 
         Drawable bridgeIcon = Utils.getDrawable(getContext(), splashPresenter.getBridgePackageName(), "app_icon");
 

@@ -171,6 +171,7 @@ public final class KidsManager {
                 KidsPerf.log("thumbnail disk cache: %d KB", KidsPerf.dirSize(thumbnailCache) / 1024));
         Schedulers.io().scheduleDirect(() -> KidsHomeCache.pruneThumbnails(context.getApplicationContext()));
 
+        KidsTheme.migrate(context, data.isInitialized()); // existing installs keep the web hero
         if (!data.isInitialized()) {
             applyFirstRunDefaults(context);
             data.setInitialized();

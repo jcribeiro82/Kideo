@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SmartTubeKids -->
 <resources>
-    <string name="kids_settings_title">SmartTube Kids (pais)</string>
+    <string name="kids_settings_title">%1$s (pais)</string>
     <string name="kids_create_pin">Criar PIN dos pais (mínimo 4 dígitos)</string>
     <string name="kids_enter_pin">PIN dos pais</string>
     <string name="kids_video_not_allowed">Este vídeo não está na tua lista! Pede a um adulto.</string>
@@ -48,7 +48,7 @@
     <string name="kids_clear_device_owner">Remover device owner (permite desinstalar)</string>
     <string name="kids_device_owner_cleared">Device owner removido</string>
     <string name="kids_device_owner_clear_error">Não foi possível remover o device owner</string>
-    <string name="kids_color_scheme">SmartTube Kids</string>
+    <string name="kids_color_scheme">Kids</string>
     <string name="kids_parent_settings_hint">Pais: toque longo no logótipo para abrir as definições</string>
     <string name="kids_highlights">Destaques</string>
     <string name="kids_highlights_enabled">Linha Destaques no topo do Início</string>
@@ -223,4 +223,5 @@
     <string name="kids_setup_country">País e língua</string>
     <string name="kids_parent_closing">A fechar o modo pais…</string>
     <string name="kids_parent_timeout">Fechar o modo pais após</string>
+    <string name="kids_packs_web_hero">Herói das teias (incluído)</string>
 </resources>

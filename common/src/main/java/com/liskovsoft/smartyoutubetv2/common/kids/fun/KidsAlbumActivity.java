@@ -36,12 +36,7 @@ public class KidsAlbumActivity extends Activity {
         mVoice = new KidsVoice(this);
 
         FrameLayout root = new FrameLayout(this);
-        int bg = getResources().getIdentifier("kids_web_background", "drawable", getPackageName());
-        if (bg != 0) {
-            root.setBackgroundResource(bg);
-        } else {
-            root.setBackgroundColor(0xFF0D3C8C);
-        }
+        root.setBackground(com.liskovsoft.smartyoutubetv2.common.kids.KidsTheme.background(this)); // the hero's theme
 
         int screenW = getResources().getDisplayMetrics().widthPixels;
         int screenH = getResources().getDisplayMetrics().heightPixels;

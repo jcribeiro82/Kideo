@@ -53,8 +53,11 @@ final class KidsToolTransitionView extends View {
         mHero = hero;
     }
 
-    static int randomMode() {
-        return new java.util.Random().nextInt(3);
+    /**
+     * @param web the web line only with the web hero's theme (KidsTheme)
+     */
+    static int randomMode(boolean web) {
+        return new java.util.Random().nextInt(web ? 3 : 2);
     }
 
     void start(ViewGroup parent) {

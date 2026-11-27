@@ -42,7 +42,8 @@ final class KidsLoaderView extends LinearLayout {
             rock.setRepeatCount(android.animation.ValueAnimator.INFINITE);
             mImage.setTag(rock);
         } else {
-            mImage.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.progress_large_holo));
+            int loader = com.liskovsoft.smartyoutubetv2.common.kids.KidsTheme.loaderRes(context); // web line or rocking
+            mImage.setImageDrawable(ContextCompat.getDrawable(context, loader != 0 ? loader : R.drawable.progress_large_holo));
         }
         mImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
         addView(mImage, new LayoutParams((int) (210 * density), (int) (210 * density)));

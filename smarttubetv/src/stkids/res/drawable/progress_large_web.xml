@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartTube Kids PT-PT: web hero loader (the hero swinging on a web line) -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/kids_loader_web_vector">
+    <target android:name="swing" android:animation="@animator/kids_loader_swing" />
+</animated-vector>

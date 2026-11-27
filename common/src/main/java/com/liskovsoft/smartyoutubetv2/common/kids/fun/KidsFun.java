@@ -192,7 +192,7 @@ public final class KidsFun {
 
         try {
             RectF rect = KidsToolTransitionView.rectIn(card, content);
-            int mode = KidsToolTransitionView.randomMode();
+            int mode = KidsToolTransitionView.randomMode(com.liskovsoft.smartyoutubetv2.common.kids.KidsTheme.isWeb(card.getContext()));
             KidsToolTransitionView view = new KidsToolTransitionView(card.getContext(), card, rect, mode, heroDrawable(card.getContext()));
             content.addView(view, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
             view.start(content);

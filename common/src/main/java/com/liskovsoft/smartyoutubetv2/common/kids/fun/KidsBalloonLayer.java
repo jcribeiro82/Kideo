@@ -112,6 +112,9 @@ public final class KidsBalloonLayer extends FrameLayout {
      * The hero loader: a web line goes from the top-left corner to its top
      */
     public void setWebAnchor(@androidx.annotation.Nullable View anchor) {
+        if (anchor != null && !com.liskovsoft.smartyoutubetv2.common.kids.KidsTheme.isWeb(getContext())) {
+            anchor = null; // no web line in the neutral theme (the balloons still avoid the loader)
+        }
         mAnchor = anchor;
         invalidate();
     }

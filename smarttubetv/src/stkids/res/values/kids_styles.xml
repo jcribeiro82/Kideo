@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- SmartTube Kids color scheme: original red/blue "web" theme (not affiliated with any third-party brand) -->
+<!-- SmartTube Kids color scheme. Backgrounds/shield/loader come from the hero's theme at runtime (KidsTheme): neutral
+     core, or the built-in optional web hero (red/blue, webs). Not affiliated with any third-party brand. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <color name="kids_red">#D32F2F</color>
     <color name="kids_red_dark">#B71C1C</color>
@@ -59,14 +60,14 @@
     </style>
 
     <style name="App.Theme.Kids.Browse" parent="App.Theme.Leanback.Browse">
-        <item name="android:windowBackground">@drawable/kids_web_background</item>
+        <item name="android:windowBackground">@drawable/kids_theme_background</item>
         <!-- Leanback BackgroundManager default background (UriBackgroundManager) -->
         <!-- Headers (side bar) -->
         <item name="brandColor">@color/kids_red</item>
         <!-- Search button -->
         <item name="brandAccentColor">@color/kids_yellow</item>
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.Kids</item>
-        <item name="shelfBackground">@drawable/kids_web_background</item>
+        <item name="shelfBackground">@drawable/kids_theme_background</item>
         <item name="cardDefaultBackground">@color/kids_blue</item>
         <item name="appLogo">@mipmap/app_logo</item>
         <item name="rowHeaderStyle">@style/Widget.Kids.Row.Header</item>
