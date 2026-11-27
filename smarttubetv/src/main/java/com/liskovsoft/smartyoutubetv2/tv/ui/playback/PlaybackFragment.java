@@ -170,10 +170,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         // We should use internal progress manager because it's used in many places like Exo engine etc.
         // ProgressBar.setRootView already called at this moment.
-        ProgressBarManager.setup(getProgressBarManager(), (ViewGroup) root);
+        mKidsLoader = ProgressBarManager.setup(getProgressBarManager(), (ViewGroup) root);
         if (com.liskovsoft.smartyoutubetv2.common.kids.KidsManager.isKidsUiEnabled() && getProgressBarManager() != null) {
             getProgressBarManager().setInitialDelay(0); // kids: hero + balloons from the first frame (hidden when the video plays)
-            getProgressBarManager().show();
+            kidsShowLoader();
         }
 
         return root;
@@ -904,9 +904,33 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mPlayerGlue.setTitle(title);
     }
 
+    @Nullable
+    private View mKidsLoader;
+
+    /**
+     * SmartTubeKids: the loader on top of everything in the player (its background/overlays are added later)
+     */
+    private void kidsShowLoader() {
+        getProgressBarManager().show();
+        if (mKidsLoader != null) {
+            mKidsLoader.bringToFront();
+            mKidsLoader.post(() -> {
+                if (mKidsLoader != null) {
+                    mKidsLoader.bringToFront();
+                    com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("player loader: %s %dx%d",
+                            mKidsLoader.getVisibility() == View.VISIBLE ? "visible" : "hidden", mKidsLoader.getWidth(), mKidsLoader.getHeight());
+                }
+            });
+        }
+    }
+
     @Override
     public void showProgressBar(boolean show) {
         if (getProgressBarManager() == null) {
+            return;
+        }
+        if (show && mKidsLoader != null && com.liskovsoft.smartyoutubetv2.common.kids.KidsManager.isKidsUiEnabled()) {
+            kidsShowLoader();
             return;
         }
 

@@ -14,7 +14,8 @@ import androidx.annotation.Nullable;
  * </pre>
  * Screens: home, pausa (break; kids_demo_exercise picks the exercise), desafio-&lt;category&gt; (count, fingers, domino,
  * numbers, more, letters, colours, shapes, animals, shadows, sizes), album, adeus (daily limit), adeus-noite (bedtime),
- * bloqueado (blocked video), pais (parent settings). Balloons while loading: kids_test_play &lt;videoId&gt;.
+ * bloqueado (blocked video), pais (parent settings), loading (the hero loader + balloons, no video).
+ * First-run dialogs are not shown while a demo runs.
  * The demo names live in memory only (the real names are untouched).
  */
 public final class KidsDemo {
@@ -60,6 +61,15 @@ public final class KidsDemo {
             start(context, KidsTimeActivity.MODE_BLOCKED);
         } else if ("album".equals(screen)) {
             com.liskovsoft.smartyoutubetv2.common.kids.fun.KidsStickers.openAlbum(context);
+        } else if ("loading".equals(screen)) {
+            com.liskovsoft.smartyoutubetv2.common.utils.Utils.postDelayed(() -> {
+                com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView view =
+                        com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter.instance(app).getView();
+                if (view != null) {
+                    view.showProgressBar(true); // stays until the next Home load
+                }
+            }, 3_000);
+            return false; // the Home opens below
         } else if ("pais".equals(screen)) {
             com.liskovsoft.smartyoutubetv2.common.utils.Utils.postDelayed(() ->
                     com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.KidsSettingsPresenter.instance(app).showForDemo(), 2_500);

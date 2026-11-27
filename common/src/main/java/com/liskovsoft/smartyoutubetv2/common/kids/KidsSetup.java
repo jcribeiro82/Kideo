@@ -61,8 +61,8 @@ public final class KidsSetup {
      * @return true if the setup dialog is shown (the greeting waits)
      */
     public static boolean showIfPending(Activity activity) {
-        if (!isPending(activity) || activity.isFinishing()) {
-            return false;
+        if (!isPending(activity) || activity.isFinishing() || KidsDemo.isActive()) {
+            return false; // screenshots (debug demo intents): no first-run dialogs
         }
         if (offerFoundConfig(activity)) {
             return true;

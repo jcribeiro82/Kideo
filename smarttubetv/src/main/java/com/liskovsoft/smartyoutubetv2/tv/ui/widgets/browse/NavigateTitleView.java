@@ -179,6 +179,78 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         if (mIsGlobalClockEnabled) {
             mGlobalDate.setVisibility(mBrandingVisibility);
         }
+
+        kidsEnforceButtons();
+    }
+
+    /**
+     * SmartTubeKids: no account/language/exit-PiP orbs and no search orb (when search is off) in the bar, applied on
+     * every visibility update and layout (not via the saved settings, which the upstream code re-applies)
+     */
+    private void kidsEnforceButtons() {
+        if (!KidsManager.isKidsUiEnabled()) {
+            return;
+        }
+        hide(mAccountView);
+        hide(mLanguageView);
+        if (mExitPip != null && !PlaybackPresenter.instance(getContext()).isRunningInBackground()) {
+            hide(mExitPip);
+            hide(mPipTitle);
+        }
+        if (com.liskovsoft.smartyoutubetv2.common.kids.KidsData.instance(getContext()).getSearchMode()
+                == com.liskovsoft.smartyoutubetv2.common.kids.KidsData.SEARCH_HIDDEN) {
+            hide(mSearchOrbView);
+        }
+    }
+
+    private static void hide(@androidx.annotation.Nullable View view) {
+        if (view != null && view.getVisibility() != View.GONE) {
+            view.setVisibility(View.GONE);
+        }
+    }
+
+    private boolean mKidsDumped;
+
+    /**
+     * Debug log of the bar's views (KidsPerf "titlebar: ..."), once per start
+     */
+    private void kidsDumpTitleBar() {
+        if (mKidsDumped || getWidth() == 0) {
+            return;
+        }
+        mKidsDumped = true;
+        StringBuilder out = new StringBuilder();
+        dump(this, 0, out);
+        com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("titlebar: %s", out.toString());
+    }
+
+    private static void dump(View view, int depth, StringBuilder out) {
+        String id;
+        try {
+            id = view.getId() != View.NO_ID ? view.getResources().getResourceEntryName(view.getId()) : "-";
+        } catch (Exception e) {
+            id = "?";
+        }
+        int[] xy = new int[2];
+        view.getLocationOnScreen(xy);
+        out.append(" | ").append(depth).append(':').append(view.getClass().getSimpleName()).append('#').append(id)
+                .append(view.getVisibility() == View.VISIBLE ? " V" : view.getVisibility() == View.GONE ? " G" : " I")
+                .append(" @").append(xy[0]).append(',').append(xy[1]).append(' ').append(view.getWidth()).append('x').append(view.getHeight());
+        if (view instanceof android.view.ViewGroup && depth < 3) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                dump(group.getChildAt(i), depth + 1, out);
+            }
+        }
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        if (KidsManager.isKidsUiEnabled()) {
+            kidsEnforceButtons();
+            post(this::kidsDumpTitleBar);
+        }
     }
 
     private void init() {
@@ -310,12 +382,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mGlobalDate.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);
 
         if (KidsManager.isKidsUiEnabled()) { // SmartTubeKids: no adult buttons in the bar, whatever the saved settings
-            mAccountView.setVisibility(View.GONE);
-            mLanguageView.setVisibility(View.GONE);
-            if (com.liskovsoft.smartyoutubetv2.common.kids.KidsData.instance(getContext()).getSearchMode()
-                    == com.liskovsoft.smartyoutubetv2.common.kids.KidsData.SEARCH_HIDDEN) {
-                mSearchOrbView.setVisibility(View.GONE);
-            }
+            kidsEnforceButtons();
             post(this::kidsAvoidOverlaps);
         }
 

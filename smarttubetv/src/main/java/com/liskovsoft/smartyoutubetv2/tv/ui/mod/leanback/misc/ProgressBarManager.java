@@ -187,9 +187,13 @@ public final class ProgressBarManager {
         mPosition = position;
     }
 
-    public static void setup(androidx.leanback.app.ProgressBarManager manager, ViewGroup rootView) {
+    @androidx.annotation.Nullable
+    public static View setup(androidx.leanback.app.ProgressBarManager manager, ViewGroup rootView) {
         if (rootView != null) {
-            manager.setProgressBarView(createProgressBar(rootView, Gravity.CENTER, true));
+            View view = createProgressBar(rootView, Gravity.CENTER, true);
+            manager.setProgressBarView(view);
+            return view;
         }
+        return null;
     }
 }

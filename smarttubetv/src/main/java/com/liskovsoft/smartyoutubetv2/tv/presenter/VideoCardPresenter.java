@@ -297,10 +297,15 @@ public class VideoCardPresenter extends LongClickPresenter {
         return true;
     }
 
+    private static int sKidsThumbFailures;
     private final RequestListener<Drawable> mErrorListener = new RequestListener<Drawable>() {
         @Override
         public boolean onLoadFailed(@Nullable GlideException e, Object model, Target<Drawable> target, boolean isFirstResource) {
             Log.e(TAG, "Glide load failed: " + e);
+            if (KidsManager.isKidsUiEnabled() && sKidsThumbFailures++ < 20) { // SmartTubeKids: why a card has no picture
+                Throwable cause = e != null && !e.getRootCauses().isEmpty() ? e.getRootCauses().get(0) : e;
+                com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("thumb: failed %s (%s)", model, cause);
+            }
             return false;
         }
 
