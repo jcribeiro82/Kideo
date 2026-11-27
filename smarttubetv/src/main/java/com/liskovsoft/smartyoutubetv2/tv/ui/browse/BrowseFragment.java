@@ -596,9 +596,12 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         }
 
         int appLogoRes = Helpers.getThemeAttr(getContext(), R.attr.appLogo);
-        if (com.liskovsoft.smartyoutubetv2.common.kids.KidsManager.isKidsUiEnabled()) { // the hero's shield (web or plain)
-            int themeLogo = com.liskovsoft.smartyoutubetv2.common.kids.KidsTheme.logoRes(getContext());
-            appLogoRes = themeLogo != 0 ? themeLogo : appLogoRes;
+        if (com.liskovsoft.smartyoutubetv2.common.kids.KidsManager.isKidsUiEnabled()) { // the hero's shield + country badge
+            Drawable themeLogo = com.liskovsoft.smartyoutubetv2.common.kids.KidsTheme.titleLogo(getContext());
+            if (themeLogo != null) {
+                setBadgeDrawable(themeLogo);
+                return;
+            }
         }
 
         Drawable bridgeIcon = Utils.getDrawable(getContext(), splashPresenter.getBridgePackageName(), "app_icon");

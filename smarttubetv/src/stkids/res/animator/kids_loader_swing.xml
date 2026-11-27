@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- SmartTube Kids PT-PT loader: back and forth swing (~0.7 s per side) -->
+<!-- Kideo loader: back and forth swing (~0.7 s per side) -->
 <objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
     android:propertyName="rotation"
     android:valueType="floatType"

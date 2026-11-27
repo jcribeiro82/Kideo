@@ -3,10 +3,13 @@ package com.liskovsoft.smartyoutubetv2.common.kids;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.liskovsoft.smartyoutubetv2.common.kids.packs.PackManager;
@@ -101,6 +104,55 @@ public final class KidsTheme {
      */
     public static int logoRes(Context context) {
         return resource(context, isWeb(context) ? "kids_logo_web" : "kids_logo");
+    }
+
+    /**
+     * The title logo: the hero's shield (logoRes) with the active country's badge on its right - flag and code
+     * (built-in: PT-PT; a country pack: its flag image and locale). Same 240x100 layout as the old static logo.
+     */
+    @Nullable
+    public static Drawable titleLogo(Context context) {
+        int logo = logoRes(context);
+        Drawable shield = logo != 0 ? ContextCompat.getDrawable(context, logo) : null;
+        if (shield == null) {
+            return null;
+        }
+        float density = context.getResources().getDisplayMetrics().density;
+        float u = density; // 1 logo unit = 1 dp
+        Bitmap bitmap = Bitmap.createBitmap((int) (240 * u), (int) (100 * u), Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        shield.setBounds(0, 0, bitmap.getWidth(), bitmap.getHeight());
+        shield.draw(canvas);
+
+        PackManager.Pack country = PackManager.country(context);
+        String code = country != null ? country.manifest.locale.toUpperCase(java.util.Locale.ROOT) : "PT-PT";
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setTypeface(KidsFonts.fun(context));
+        paint.setTextSize(30 * u);
+        float x = 110 * u;
+        float y = 62 * u;
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(4 * u);
+        paint.setStrokeJoin(Paint.Join.ROUND);
+        paint.setColor(0xFF12355B);
+        canvas.drawText(code, x, y, paint);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(0xFFFFFFFF);
+        canvas.drawText(code, x, y, paint);
+
+        Drawable flag = null;
+        if (country != null && country.manifest.flag != null) {
+            Bitmap image = android.graphics.BitmapFactory.decodeFile(country.file(country.manifest.flag).getPath());
+            flag = image != null ? new BitmapDrawable(context.getResources(), image) : null;
+        } else if (country == null) {
+            int res = resource(context, "kids_flag_pt");
+            flag = res != 0 ? ContextCompat.getDrawable(context, res) : null;
+        }
+        if (flag != null) {
+            flag.setBounds((int) (150 * u), (int) (70 * u), (int) (180 * u), (int) (90 * u));
+            flag.draw(canvas);
+        }
+        return new BitmapDrawable(context.getResources(), bitmap);
     }
 
     /**

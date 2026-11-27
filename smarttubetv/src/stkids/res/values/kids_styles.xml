@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- SmartTube Kids color scheme. Backgrounds/shield/loader come from the hero's theme at runtime (KidsTheme): neutral
+<!-- Kideo color scheme. Backgrounds/shield/loader come from the hero's theme at runtime (KidsTheme): neutral
      core, or the built-in optional web hero (red/blue, webs). Not affiliated with any third-party brand. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Kideo core (neutral) palette; the web hero's red/blue are kept below for its own art -->
+    <color name="kids_primary">#1F6F8B</color>
+    <color name="kids_primary_dark">#12355B</color>
+    <color name="kids_accent">#EF6C00</color>
     <color name="kids_red">#D32F2F</color>
     <color name="kids_red_dark">#B71C1C</color>
     <color name="kids_blue">#1565C0</color>
@@ -48,35 +52,35 @@
 
     <style name="App.Theme.Kids.Player" parent="App.Theme.Leanback.Player">
         <item name="cardSelectedBackground">@color/kids_yellow</item>
-        <item name="android:statusBarColor" tools:targetApi="21">@color/kids_red_dark</item>
+        <item name="android:statusBarColor" tools:targetApi="21">@color/kids_primary_dark</item>
         <item name="android:navigationBarColor" tools:targetApi="21">#000000</item>
-        <item name="playbackProgressPrimaryColor">@color/kids_red</item>
+        <item name="playbackProgressPrimaryColor">@color/kids_accent</item>
         <item name="playbackProgressSecondaryColor">@color/light_red</item>
-        <item name="playbackControlsIconHighlightColor">@color/kids_red</item>
+        <item name="playbackControlsIconHighlightColor">@color/kids_accent</item>
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.Kids</item>
-        <item name="shelfBackground">@color/kids_blue_deep</item>
-        <item name="cardDefaultBackground">@color/kids_blue</item>
-        <item name="android:colorAccent" tools:targetApi="21">@color/kids_red</item>
+        <item name="shelfBackground">@color/kids_primary_dark</item>
+        <item name="cardDefaultBackground">@color/kids_primary</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/kids_accent</item>
     </style>
 
     <style name="App.Theme.Kids.Browse" parent="App.Theme.Leanback.Browse">
         <item name="android:windowBackground">@drawable/kids_theme_background</item>
         <!-- Leanback BackgroundManager default background (UriBackgroundManager) -->
         <!-- Headers (side bar) -->
-        <item name="brandColor">@color/kids_red</item>
+        <item name="brandColor">@color/kids_accent</item>
         <!-- Search button -->
         <item name="brandAccentColor">@color/kids_yellow</item>
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.Kids</item>
         <item name="shelfBackground">@drawable/kids_theme_background</item>
-        <item name="cardDefaultBackground">@color/kids_blue</item>
+        <item name="cardDefaultBackground">@color/kids_primary</item>
         <item name="appLogo">@mipmap/app_logo</item>
         <item name="rowHeaderStyle">@style/Widget.Kids.Row.Header</item>
         <item name="headerStyle">@style/Widget.Kids.Header</item>
         <!-- Focused card: yellow info area -->
         <item name="cardSelectedBackground">@color/kids_yellow</item>
-        <item name="android:statusBarColor" tools:targetApi="21">@color/kids_red_dark</item>
-        <item name="android:navigationBarColor" tools:targetApi="21">@color/kids_blue_deep</item>
-        <item name="android:colorAccent" tools:targetApi="21">@color/kids_red</item>
+        <item name="android:statusBarColor" tools:targetApi="21">@color/kids_primary_dark</item>
+        <item name="android:navigationBarColor" tools:targetApi="21">@color/kids_primary_dark</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/kids_accent</item>
     </style>
 
     <!-- First frame on a cold start (starting window): branded splash instead of an empty dark window -->
@@ -85,7 +89,7 @@
     </style>
 
     <style name="App.Theme.Kids.Preferences" parent="App.Theme.Leanback.Preferences">
-        <item name="android:colorPrimary" tools:targetApi="21">@color/kids_blue_dark</item>
-        <item name="android:colorAccent" tools:targetApi="21">@color/kids_red</item>
+        <item name="android:colorPrimary" tools:targetApi="21">@color/kids_primary_dark</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/kids_accent</item>
     </style>
 </resources>
