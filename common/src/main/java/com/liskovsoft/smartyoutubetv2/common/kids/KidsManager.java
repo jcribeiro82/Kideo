@@ -76,7 +76,8 @@ public final class KidsManager {
     private static final String TAG = KidsManager.class.getSimpleName();
     public static final String KIDS_LANG = "pt_PT";
     public static final String KIDS_COUNTRY = "PT";
-    public static final String ALLOW_LIST_FILE_NAME = "smarttubekids_canais.txt";
+    public static final String ALLOW_LIST_FILE_NAME = "kideo_canais.txt";
+    private static final String OLD_ALLOW_LIST_FILE_NAME = "smarttubekids_canais.txt"; // earlier builds (read only)
     public static final long PAUSE_DURATION_MS = 30 * 60 * 1_000;
     private static final String KEY_KIDS_UI_V1 = "kids_ui_v1";
     private static final String KEY_KIDS_UI_V2 = "kids_ui_v2";
@@ -804,7 +805,7 @@ public final class KidsManager {
 
     /**
      * Voice pack (made by tools/voice/gen_voice.py) from Download/voz.zip or Download/voz/ into files/voice/.
-     * It can also be pushed directly: adb push voice/. /data/data/org.smarttube.kids/files/voice/ (debug build: run-as).
+     * It can also be pushed directly: adb push voice/. /data/data/io.github.jcribeiro82.kideo/files/voice/ (debug build: run-as).
      * @return number of imported .ogg phrases
      */
     /**
@@ -1053,7 +1054,7 @@ public final class KidsManager {
     }
 
     /**
-     * @return a readable allow-list file: Download/smarttubekids_canais.txt or the app's external files dir
+     * @return a readable allow-list file: Download/kideo_canais.txt, the app's external files dir, or the old name
      */
     @Nullable
     public static File findAllowListFile(Context context) {
@@ -1126,7 +1127,8 @@ public final class KidsManager {
         File appDir = context.getExternalFilesDir(null);
         return new File[] {
                 download != null ? new File(download, ALLOW_LIST_FILE_NAME) : null,
-                appDir != null ? new File(appDir, ALLOW_LIST_FILE_NAME) : null
+                appDir != null ? new File(appDir, ALLOW_LIST_FILE_NAME) : null,
+                download != null ? new File(download, OLD_ALLOW_LIST_FILE_NAME) : null
         };
     }
 

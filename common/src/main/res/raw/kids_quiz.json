@@ -1,5 +1,5 @@
 {
- "_comment": "SmartTube Kids built-in quiz words (pt-PT). Country packs bring their own quiz.json in this format (see packs/_template).",
+ "_comment": "Kideo built-in quiz words (pt-PT). Country packs bring their own quiz.json in this format (see packs/_template).",
  "letters": "ABCDEFGHIJLMNOPQRSTUVXZ",
  "easyLetters": "AEIOUBCD",
  "count": {

@@ -88,8 +88,9 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
         appendLockCategory(settingsPresenter);
         appendPacksAndConfig(settingsPresenter);
         appendParentTimeout(settingsPresenter);
+        appendAbout(settingsPresenter);
 
-        settingsPresenter.showDialog(withFlag(getContext().getString(R.string.kids_settings_title)), () -> {
+        settingsPresenter.showDialog(withFlag(getContext().getString(R.string.kids_settings_title, com.liskovsoft.smartyoutubetv2.common.kids.KidsStrings.appName(getContext()))), () -> {
             if (mRestartApp) {
                 mRestartApp = false;
                 MessageHelpers.showLongMessage(getContext(), R.string.kids_restart_needed);
@@ -736,6 +737,20 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
     /**
      * Packs (hero, country) and the configuration export/import
      */
+    /**
+     * About: Kideo version, the SmartTube version it is based on, the disclaimer
+     */
+    private void appendAbout(AppDialogPresenter settingsPresenter) {
+        Context context = getContext();
+        int upstreamId = context.getResources().getIdentifier("kids_upstream_version", "string", context.getPackageName());
+        String upstream = upstreamId != 0 ? context.getString(upstreamId) : "?";
+        String about = context.getString(R.string.kids_about, com.liskovsoft.smartyoutubetv2.common.kids.KidsStrings.appName(context),
+                KidsUpdateCheck.currentVersion(context), upstream);
+        List<OptionItem> items = new ArrayList<>();
+        items.add(UiOptionItem.from(about, context.getString(R.string.kids_disclaimer), option -> { }, false));
+        settingsPresenter.appendStringsCategory(about, items);
+    }
+
     private void appendParentTimeout(AppDialogPresenter settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
         int current = com.liskovsoft.smartyoutubetv2.common.kids.KidsParentSession.getTimeoutSec(getContext());
@@ -809,7 +824,7 @@ public class KidsSettingsPresenter extends BasePresenter<Void> {
      * Never automatic: shows what changes, imports only on the parent's confirmation
      */
     private void confirmConfigImport() {
-        File file = KidsConfigIO.getFile();
+        File file = KidsConfigIO.getImportFile();
         if (!file.isFile()) {
             MessageHelpers.showLongMessage(getContext(), R.string.kids_config_import_none);
             return;

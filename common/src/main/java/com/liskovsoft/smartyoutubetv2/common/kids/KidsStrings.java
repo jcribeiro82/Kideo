@@ -24,6 +24,17 @@ public final class KidsStrings {
         return context.getString(resId);
     }
 
+    /**
+     * The app's name (one string resource: app_name of the app module), for texts that mention it
+     */
+    public static String appName(Context context) {
+        try {
+            return String.valueOf(context.getApplicationInfo().loadLabel(context.getPackageManager()));
+        } catch (Exception e) {
+            return "Kids";
+        }
+    }
+
     public static String get(Context context, int resId, Object... args) {
         return String.format(java.util.Locale.getDefault(), get(context, resId), args);
     }

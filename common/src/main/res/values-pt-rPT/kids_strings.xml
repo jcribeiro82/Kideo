@@ -193,7 +193,7 @@
     <string name="kids_config_export_voice">Exportar com as frases da voz</string>
     <string name="kids_config_exported">Guardado: %1$s</string>
     <string name="kids_config_export_error">Não foi possível escrever na pasta Download</string>
-    <string name="kids_config_import">Importar (Download/smarttubekids_config.zip)</string>
+    <string name="kids_config_import">Importar (Download/kideo_config.zip)</string>
     <string name="kids_config_import_none">Nenhum ficheiro de configuração na pasta Download</string>
     <string name="kids_config_import_confirm">Importar e juntar (%1$d definições mudam)</string>
     <string name="kids_config_import_from">Configuração de %1$s</string>
@@ -224,4 +224,6 @@
     <string name="kids_parent_closing">A fechar o modo pais…</string>
     <string name="kids_parent_timeout">Fechar o modo pais após</string>
     <string name="kids_packs_web_hero">Herói das teias (incluído)</string>
+    <string name="kids_about">%1$s %2$s (SmartTube %3$s)</string>
+    <string name="kids_disclaimer">Kideo é um fork não oficial do SmartTube (yuliskov, MIT); não é afiliado ao YouTube/Google.</string>
 </resources>

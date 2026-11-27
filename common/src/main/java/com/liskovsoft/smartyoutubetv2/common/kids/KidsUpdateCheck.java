@@ -19,11 +19,11 @@ import java.util.regex.Pattern;
 
 /**
  * SmartTubeKids update check (parent settings only): asks GitHub Releases for the latest release of
- * jcribeiro82/SmartTube-Kids-PT-PT and shows the version and the link. Never downloads or installs anything,
+ * jcribeiro82/Kideo and shows the version and the link. Never downloads or installs anything,
  * no Google services. Off by default; when on, at most once a day, when the parent opens the settings.
  */
 public final class KidsUpdateCheck {
-    public static final String REPO = "jcribeiro82/SmartTube-Kids-PT-PT";
+    public static final String REPO = "jcribeiro82/Kideo"; // the old repo name redirects
     private static final String API = "https://api.github.com/repos/" + REPO + "/releases/latest";
     private static final String KEY_ENABLED = "kids_update_check";
     private static final String KEY_LAST = "kids_update_last";

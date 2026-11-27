@@ -14,6 +14,9 @@ public class KidsUpdateCheckTest {
         assertTrue(KidsUpdateCheck.compare("32.83", "32.83-kids.1") < 0);
         assertEquals(0, KidsUpdateCheck.compare("v32.83-kids.1", "32.83-kids.1"));
         assertTrue(KidsUpdateCheck.compare("33.0-kids.1", "32.83-kids.1") > 0);
+        assertTrue(KidsUpdateCheck.compare("1.0.1", "1.0.0") > 0); // Kideo versions
+        assertTrue(KidsUpdateCheck.compare("1.10.0", "1.9.3") > 0);
+        assertEquals(0, KidsUpdateCheck.compare("v1.0.0", "1.0.0"));
     }
 
     @Test

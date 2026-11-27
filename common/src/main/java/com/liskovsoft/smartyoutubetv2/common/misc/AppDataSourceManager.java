@@ -45,7 +45,7 @@ public class AppDataSourceManager {
 
         if (KidsData.instance(context).isKidsBuild()) { // SmartTubeKids parent settings
             settingItems.add(new SettingsItem(
-                    context.getString(R.string.kids_settings_title), () -> KidsSettingsPresenter.instance(context).show(), R.drawable.settings_block));
+                    context.getString(R.string.kids_settings_title, com.liskovsoft.smartyoutubetv2.common.kids.KidsStrings.appName(context)), () -> KidsSettingsPresenter.instance(context).show(), R.drawable.settings_block));
         }
 
         settingItems.add(new SettingsItem(

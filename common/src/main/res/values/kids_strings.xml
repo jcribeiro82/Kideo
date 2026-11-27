@@ -193,7 +193,7 @@
     <string name="kids_config_export_voice">Export with the voice clips</string>
     <string name="kids_config_exported">Saved: %1$s</string>
     <string name="kids_config_export_error">Cannot write to Download</string>
-    <string name="kids_config_import">Import (Download/smarttubekids_config.zip)</string>
+    <string name="kids_config_import">Import (Download/kideo_config.zip)</string>
     <string name="kids_config_import_none">No configuration file in Download</string>
     <string name="kids_config_import_confirm">Import and merge (%1$d settings change)</string>
     <string name="kids_config_import_from">Configuration from %1$s</string>
@@ -224,4 +224,6 @@
     <string name="kids_parent_closing">Closing parent mode…</string>
     <string name="kids_parent_timeout">Close parent mode after</string>
     <string name="kids_packs_web_hero">Web hero (built-in)</string>
+    <string name="kids_about">%1$s %2$s (SmartTube %3$s)</string>
+    <string name="kids_disclaimer">Kideo is an unofficial fork of SmartTube (yuliskov, MIT); it is not affiliated with YouTube/Google.</string>
 </resources>

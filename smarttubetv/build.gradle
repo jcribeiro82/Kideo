@@ -131,9 +131,11 @@ android {
             arch = arch != null ? arch : "universal"
 
             def newApkName = sprintf("%s_%s_%s_%s.apk", [project, flavor, version, arch])
-            if (flavor == "kids" && variant.buildType.name == "release") {
-                // SmartTubeKids releases: SmartTube_Kids_PT-PT_32.83-kids.1_armeabi-v7a.apk
-                newApkName = sprintf("SmartTube_Kids_PT-PT_%s_%s.apk", [version, arch])
+            if (flavor == "kids") {
+                // Kideo: <kidsApkBaseName>_1.0.0_universal.apk (debug: <base>_debug_...), see gradle.properties
+                def base = rootProject.findProperty('kidsApkBaseName') ?: 'Kideo'
+                newApkName = variant.buildType.name == "release" ? sprintf("%s_%s_%s.apk", [base, version, arch])
+                        : sprintf("%s_debug_%s_%s.apk", [base, version, arch])
             }
 
             // gradle 4.6 migration
@@ -183,9 +185,11 @@ android {
         // SmartTubeKids: child-safe build (allow-list filter, kids mode on by default).
         // No Google services/Crashlytics, no built-in updater (falls back to the fdroid variant of the libraries).
         stkids {
-            applicationId "org.smarttube.kids"
-            // Kids release number on top of the upstream version, e.g. 32.83-kids.1 (-PkidsRelease=2)
-            versionNameSuffix "-kids." + (project.findProperty('kidsRelease') ?: '1')
+            // Kideo: its own id and version (gradle.properties kideoVersion); the SmartTube version it is based on is
+            // shown in About (string kids_upstream_version)
+            applicationId "io.github.jcribeiro82.kideo"
+            versionName rootProject.findProperty('kideoVersion') ?: '1.0.0'
+            resValue "string", "kids_upstream_version", android.defaultConfig.versionName
             minSdkVersion 21
             targetSdkVersion project.properties.compileSdkVersion
             matchingFallbacks = ['stfdroid', 'ststable']

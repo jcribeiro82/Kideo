@@ -30,7 +30,8 @@ import java.util.zip.ZipOutputStream;
  * picks the file and confirms; the import merges (channels added/updated, favourites added).
  */
 public final class KidsConfigIO {
-    public static final String FILE_NAME = "smarttubekids_config.zip";
+    public static final String FILE_NAME = "kideo_config.zip";
+    private static final String OLD_FILE_NAME = "smarttubekids_config.zip"; // exports of the earlier builds
     private static final long MAX_ENTRY = 2L * 1024 * 1024;
     private static final int MAX_VOICE_FILES = 600;
 
@@ -39,6 +40,20 @@ public final class KidsConfigIO {
 
     public static File getFile() {
         return new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), FILE_NAME);
+    }
+
+    /**
+     * The export to import: kideo_config.zip, else one made by an earlier build (smarttubekids_config.zip)
+     */
+    public static File getImportFile() {
+        File file = getFile();
+        if (!file.isFile()) {
+            File old = new File(file.getParentFile(), OLD_FILE_NAME);
+            if (old.isFile()) {
+                return old;
+            }
+        }
+        return file;
     }
 
     private static SharedPreferences prefs(Context context) {
@@ -170,7 +185,11 @@ public final class KidsConfigIO {
             }
 
             // Packs: activated only if they are installed here
-            activateIfInstalled(context, PackManifest.TYPE_HERO, config.heroPack);
+            if (KidsTheme.WEB_HERO_ID.equals(config.heroPack) || (config.heroPack == null && config.legacyTheme)) {
+                PackManager.activate(context, PackManifest.TYPE_HERO, KidsTheme.WEB_HERO_ID); // built-in web hero (also for old exports)
+            } else {
+                activateIfInstalled(context, PackManifest.TYPE_HERO, config.heroPack);
+            }
             activateIfInstalled(context, PackManifest.TYPE_COUNTRY, config.countryPack);
             KidsManager.applyPacks(context);
             KidsPerf.log("config: imported %d settings, %d new channels, %d clips", config.prefs.size(), added, count);

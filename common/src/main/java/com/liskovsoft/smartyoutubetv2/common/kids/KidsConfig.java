@@ -34,6 +34,8 @@ public final class KidsConfig {
     @Nullable
     public String countryPack;
     public boolean hasVoice;
+    /** Made by a build from before the hero themes (it had the web theme) */
+    public boolean legacyTheme;
 
     public static boolean isExported(String key) {
         if (!key.startsWith("kids_")) {
@@ -72,6 +74,7 @@ public final class KidsConfig {
             root.putOpt("heroPack", heroPack);
             root.putOpt("countryPack", countryPack);
             root.put("voice", hasVoice);
+            root.put("themes", 1); // hero themes exist (see legacyTheme)
             JSONObject prefs = new JSONObject();
             for (Map.Entry<String, Object> entry : this.prefs.entrySet()) {
                 Object value = entry.getValue();
@@ -90,19 +93,20 @@ public final class KidsConfig {
     }
 
     /**
-     * @throws IllegalArgumentException if this isn't a SmartTube Kids config
+     * @throws IllegalArgumentException if this isn't a Kideo config
      */
     public static KidsConfig parse(String json) {
         try {
             JSONObject root = new JSONObject(json);
             if (!APP.equals(root.optString("app")) || root.optInt("format") != FORMAT) {
-                throw new IllegalArgumentException("not a SmartTube Kids configuration");
+                throw new IllegalArgumentException("not a kids configuration file");
             }
             KidsConfig config = new KidsConfig();
             config.created = root.optLong("created");
             config.heroPack = root.has("heroPack") ? root.optString("heroPack", null) : null;
             config.countryPack = root.has("countryPack") ? root.optString("countryPack", null) : null;
             config.hasVoice = root.optBoolean("voice");
+            config.legacyTheme = !root.has("themes");
             JSONObject prefs = root.optJSONObject("prefs");
             for (Iterator<String> keys = prefs != null ? prefs.keys() : null; keys != null && keys.hasNext(); ) {
                 String key = keys.next();

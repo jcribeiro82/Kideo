@@ -47,6 +47,8 @@ public class KidsConfigTest {
         assertFalse(back.prefs.containsKey("app_theme"));
         assertEquals("org.example.hero.rocket", back.heroPack);
         assertTrue(back.hasVoice);
+        assertFalse(back.legacyTheme);
+        assertTrue(KidsConfig.parse("{\"app\":\"smarttube-kids\",\"format\":1}").legacyTheme); // exports of the earlier builds
         assertEquals(42, back.created);
     }
 

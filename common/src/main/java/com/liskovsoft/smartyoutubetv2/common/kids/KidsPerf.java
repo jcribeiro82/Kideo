@@ -94,7 +94,7 @@ public final class KidsPerf {
 
     /**
      * logcat (tag KidsPerf) and filesDir/kids_perf.log (the logcat buffer is small on a 1 GB device):
-     * adb shell run-as org.smarttube.kids cat files/kids_perf.log
+     * adb shell run-as io.github.jcribeiro82.kideo cat files/kids_perf.log
      */
     public static void log(String format, Object... args) {
         String line = String.format(java.util.Locale.ROOT, format, args);

@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# SmartTube Kids PT-PT release build -> dist/:
-#   SmartTube_Kids_PT-PT_<version>_universal.apk   (the one APK published: 32/64-bit ARM and x86)
-#   org.smarttube.kids.country.pt-pt-<v>.zip, ...pt-pt.names-<v>.zip (only if split), ...en-gb-<v>.zip   (pack assets)
+# Kideo release build -> dist/:
+#   Kideo_<version>_universal.apk   (the one APK published: 32/64-bit ARM and x86; version: gradle.properties kideoVersion)
+#   io.github.jcribeiro82.kideo.country.pt-pt-<v>.zip, ...pt-pt.names-<v>.zip (only if split), ...en-gb-<v>.zip   (pack assets)
 #   SHA256SUMS.txt
 #
 # Needs keystore.properties in the repository root (never committed, see .gitignore):
-#   storeFile=C:/Users/me/keys/smarttubekids.jks
+#   storeFile=C:/Users/me/keys/kideo.jks
 #   storePassword=...
-#   keyAlias=smarttubekids
+#   keyAlias=kideo
 #   keyPassword=...
 # Create the keystore once (keep it and the passwords safe: updates must be signed with the same key):
-#   keytool -genkeypair -v -keystore smarttubekids.jks -alias smarttubekids -keyalg RSA -keysize 4096 -validity 10000
+#   keytool -genkeypair -v -keystore kideo.jks -alias kideo -keyalg RSA -keysize 4096 -validity 10000
 #
-# Usage: tools/release/build_release.sh [--abis] [--no-packs] [--no-voice] [kids release number, default 1]
+# Usage: tools/release/build_release.sh [--abis] [--no-packs] [--no-voice]
 #   --abis      also copy the per-ABI APKs (armeabi-v7a, arm64-v8a, x86) to dist/ (local use, not attached to releases)
 #   --no-packs  skip the country packs
 #   --no-voice  build the packs without audio (quick check; a real release has the voice)
@@ -20,16 +20,17 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+# APK base name (one place: gradle.properties kidsApkBaseName)
+BASE="$(sed -n 's/^kidsApkBaseName=//p' "$ROOT/gradle.properties" | tr -d '\r')"
+BASE="${BASE:-Kideo}"
 ABIS=0
 PACKS=1
 VOICE=""
-RELEASE=1
 for arg in "$@"; do
     case "$arg" in
         --abis) ABIS=1 ;;
         --no-packs) PACKS=0 ;;
         --no-voice) VOICE="--no-voice" ;;
-        [0-9]*) RELEASE="$arg" ;;
         *) echo "unknown option: $arg" >&2; exit 2 ;;
     esac
 done
@@ -48,7 +49,7 @@ BUILD="$ROOT/.tools/build.sh"
 if [ ! -x "$BUILD" ]; then
     BUILD="$ROOT/gradlew"
 fi
-"$BUILD" :smarttubetv:assembleStkidsRelease -PkidsRelease="$RELEASE"
+"$BUILD" :smarttubetv:assembleStkidsRelease
 
 OUT="$ROOT/smarttubetv/build/outputs/apk/stkids/release"
 DIST="$ROOT/dist"
@@ -59,7 +60,7 @@ if [ "$ABIS" = 1 ]; then
 fi
 for arch in $ARCHES; do
     found=0
-    for apk in "$OUT"/SmartTube_Kids_PT-PT_*-kids."$RELEASE"_"$arch".apk; do
+    for apk in "$OUT"/"$BASE"_[0-9]*_"$arch".apk; do
         [ -f "$apk" ] || continue
         cp "$apk" "$DIST/"
         found=1
@@ -73,7 +74,7 @@ done
 # Signature check (apksigner from the SDK build-tools, if found)
 APKSIGNER="$(ls -d "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$ROOT/.tools/android-sdk}}"/build-tools/*/apksigner* 2>/dev/null | tail -1 || true)"
 if [ -n "$APKSIGNER" ]; then
-    for apk in "$DIST"/SmartTube_Kids_PT-PT_*-kids."$RELEASE"_*.apk; do
+    for apk in "$DIST"/"$BASE"_[0-9]*_*.apk; do
         "$APKSIGNER" verify "$apk" && echo "signed: $(basename "$apk")"
     done
 fi
@@ -86,6 +87,6 @@ if [ "$PACKS" = 1 ]; then
 fi
 
 cd "$DIST"
-sha256sum SmartTube_Kids_PT-PT_*-kids."$RELEASE"_universal.apk $(ls org.smarttube.kids.*.zip 2>/dev/null) > SHA256SUMS.txt
+sha256sum "$BASE"_[0-9]*_universal.apk $(ls io.github.jcribeiro82.kideo.*.zip 2>/dev/null) > SHA256SUMS.txt
 cat SHA256SUMS.txt
 echo "Done: $DIST - attach the universal APK, the pack zips and SHA256SUMS.txt to the GitHub release (notes: CHANGELOG.md)"

@@ -1,5 +1,5 @@
 {
- "_comment": "SmartTube Kids built-in language data: function words per language (language guess), the pt-PT vs pt-BR markers (a country pack's language.json replaces 'variant'), and row title keywords for the section icons (packs add theirs).",
+ "_comment": "Kideo built-in language data: function words per language (language guess), the pt-PT vs pt-BR markers (a country pack's language.json replaces 'variant'), and row title keywords for the section icons (packs add theirs).",
  "stopWords": {
   "pt": [
    "não",

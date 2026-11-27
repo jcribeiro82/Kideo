@@ -9,7 +9,7 @@ import androidx.annotation.Nullable;
 /**
  * SmartTubeKids screenshots (debuggable builds only): opens one screen with demo data, nothing is saved.
  * <pre>
- * adb shell am start -n org.smarttube.kids/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity \
+ * adb shell am start -n io.github.jcribeiro82.kideo/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity \
  *     --es kids_demo &lt;screen&gt; [--ei kids_demo_exercise 0..5] [--es kids_demo_name Name] [--es kids_demo_hero Hero]
  * </pre>
  * Screens: home, pausa (break; kids_demo_exercise picks the exercise), desafio-&lt;category&gt; (count, fingers, domino,

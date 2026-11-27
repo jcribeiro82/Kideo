@@ -19,8 +19,8 @@ public class PackManifestTest {
             + "\"displayName\":\"Foguete\",\"palette\":{\"primary\":\"#1565C0\",\"secondary\":\"#D32F2F\"},"
             + "\"art\":{\"mark\":\"art/mark.png\",\"hero\":\"art/hero.webp\",\"glove\":\"art/glove.png\","
             + "\"loader\":{\"frames\":[\"art/l0.webp\"]}},\"voice\":{\"pt-PT\":\"voice/pt-PT/\"}}";
-    private static final String COUNTRY = "{\"format\":1,\"type\":\"country\",\"id\":\"org.smarttube.kids.country.pt-pt\","
-            + "\"version\":1,\"name\":\"Portugal\",\"author\":\"SmartTube Kids\",\"licence\":\"MIT\",\"locale\":\"pt-PT\","
+    private static final String COUNTRY = "{\"format\":1,\"type\":\"country\",\"id\":\"io.github.jcribeiro82.kideo.country.pt-pt\","
+            + "\"version\":1,\"name\":\"Portugal\",\"author\":\"Kideo\",\"licence\":\"MIT\",\"locale\":\"pt-PT\","
             + "\"displayName\":\"Português (Portugal)\",\"content\":{\"hl\":\"pt-PT\",\"gl\":\"PT\"},\"strings\":\"strings.json\","
             + "\"quiz\":\"quiz.json\",\"allowlist\":\"allowlist.txt\",\"language\":\"language.json\","
             + "\"voice\":{\"phrases\":\"phrases.txt\",\"clips\":\"voice/\",\"generator\":{\"engine\":\"edge-tts\","
