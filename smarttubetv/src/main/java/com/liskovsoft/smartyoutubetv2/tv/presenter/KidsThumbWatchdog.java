@@ -12,12 +12,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.Map;
 import java.util.WeakHashMap;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
  * SmartTubeKids: a card thumbnail that Glide doesn't deliver within 8 s (seen on fresh installs of Android 5: requests
@@ -27,7 +23,6 @@ import java.util.concurrent.Executors;
 final class KidsThumbWatchdog {
     private static final long WAIT_MS = 8_000;
     private static final Handler sHandler = new Handler(Looper.getMainLooper());
-    private static final ExecutorService sFetch = Executors.newFixedThreadPool(2);
     // card image view -> the video it should show (until Glide delivers)
     private static final Map<ImageView, String> sPending = new WeakHashMap<>();
     private static int sLogged;
@@ -49,7 +44,8 @@ final class KidsThumbWatchdog {
                 }
             }
             log("thumb: %s no Glide result in %d s, loading without Glide", videoId, WAIT_MS / 1000);
-            sFetch.execute(() -> fetch(view, videoId, saved, url, width, height));
+            dumpThreadsOnce();
+            new Thread(() -> fetch(view, videoId, saved, url, width, height), "KidsThumb-" + videoId).start();
         }, WAIT_MS);
     }
 
@@ -95,35 +91,82 @@ final class KidsThumbWatchdog {
         }
     }
 
+    private static okhttp3.OkHttpClient sClient;
+
+    /**
+     * The app's OkHttp client (same DNS/IPv4 preference and TLS as the channel requests), 5 s connect / 10 s read
+     */
+    private static synchronized okhttp3.OkHttpClient client() {
+        if (sClient == null) {
+            sClient = com.liskovsoft.sharedutils.okhttp.OkHttpManager.instance().getClient().newBuilder()
+                    .connectTimeout(5, java.util.concurrent.TimeUnit.SECONDS)
+                    .readTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
+                    .build();
+        }
+        return sClient;
+    }
+
     private static void download(String url, File target) throws Exception {
         target.getParentFile().mkdirs();
         File tmp = new File(target.getPath() + ".part");
-        HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
-        connection.setConnectTimeout(10_000);
-        connection.setReadTimeout(15_000);
+        long start = System.currentTimeMillis();
+        log("thumb: fetch start %s", url);
+        okhttp3.Response response = client().newCall(new okhttp3.Request.Builder().url(url).build()).execute();
         try {
-            if (connection.getResponseCode() != 200) {
-                throw new IllegalStateException("HTTP " + connection.getResponseCode());
+            log("thumb: fetch HTTP %d in %d ms", response.code(), System.currentTimeMillis() - start);
+            if (!response.isSuccessful() || response.body() == null) {
+                throw new IllegalStateException("HTTP " + response.code());
             }
-            InputStream is = connection.getInputStream();
+            InputStream is = response.body().byteStream();
             OutputStream os = new FileOutputStream(tmp);
+            long bytes = 0;
             try {
                 byte[] buffer = new byte[8192];
                 int read;
                 while ((read = is.read(buffer)) > 0) {
                     os.write(buffer, 0, read);
+                    bytes += read;
                 }
             } finally {
                 os.close();
                 is.close();
             }
+            log("thumb: fetch %d bytes", bytes);
             if (!tmp.renameTo(target)) {
                 throw new IllegalStateException("rename");
             }
         } finally {
-            connection.disconnect();
+            response.close();
             tmp.delete();
         }
+    }
+
+    private static boolean sDumped;
+
+    /**
+     * Where Glide's threads are (once): name, state and top frames of the glide/source/disk/pool/OkHttp threads
+     */
+    private static void dumpThreadsOnce() {
+        if (sDumped) {
+            return;
+        }
+        sDumped = true;
+        StringBuilder out = new StringBuilder();
+        for (Map.Entry<Thread, StackTraceElement[]> entry : Thread.getAllStackTraces().entrySet()) {
+            String name = entry.getKey().getName();
+            String lower = name.toLowerCase(java.util.Locale.ROOT);
+            if (!(lower.contains("glide") || lower.contains("source") || lower.contains("disk") || lower.contains("pool")
+                    || lower.contains("okhttp") || lower.contains("kidsthumb"))) {
+                continue;
+            }
+            out.append(" | ").append(name).append(' ').append(entry.getKey().getState());
+            StackTraceElement[] stack = entry.getValue();
+            for (int i = 0; i < Math.min(4, stack.length); i++) {
+                out.append(" < ").append(stack[i].getClassName().replaceAll("^.*\\.", "")).append('.').append(stack[i].getMethodName())
+                        .append(':').append(stack[i].getLineNumber());
+            }
+        }
+        KidsPerf.log("thumb: threads%s", out.toString());
     }
 
     private static void log(String format, Object... args) {

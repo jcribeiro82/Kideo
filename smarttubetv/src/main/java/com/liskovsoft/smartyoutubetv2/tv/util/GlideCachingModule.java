@@ -38,4 +38,16 @@ public class GlideCachingModule extends AppGlideModule {
             builder.setBitmapPool(new com.bumptech.glide.load.engine.bitmap_recycle.LruBitmapPool(calculator.getBitmapPoolSize()));
         }
     }
+
+    /**
+     * SmartTubeKids: images over the app's OkHttp client (see KidsOkHttpGlideLoader); upstream keeps Glide's default
+     */
+    @Override
+    public void registerComponents(@androidx.annotation.NonNull Context context, @androidx.annotation.NonNull com.bumptech.glide.Glide glide,
+                                   @androidx.annotation.NonNull com.bumptech.glide.Registry registry) {
+        if (context.getResources().getBoolean(com.liskovsoft.smartyoutubetv2.tv.R.bool.kids_build)) {
+            registry.replace(com.bumptech.glide.load.model.GlideUrl.class, java.io.InputStream.class,
+                    new KidsOkHttpGlideLoader.Factory(com.liskovsoft.sharedutils.okhttp.OkHttpManager.instance().getClient()));
+        }
+    }
 }
