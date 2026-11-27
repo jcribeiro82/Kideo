@@ -1,2 +1,3 @@
 # SmartTubeKids: shell scripts must keep LF (bash fails on CRLF)
 *.sh text eol=lf
+tools/kids_art/kideo_wordmark.txt text eol=lf
