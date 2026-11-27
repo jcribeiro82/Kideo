@@ -982,6 +982,7 @@ public final class KidsManager {
             return;
         }
         sGreeted = true;
+        KidsPerf.log("home: rows shown%s", KidsDemo.isActive() ? " (demo ready)" : ""); // screenshots wait for this line
         Utils.post(() -> {
             // The hero greets with a few sentences and movements (KidsChatter); "Só o essencial": the short hello
             android.app.Activity home = KidsFun.getHomeActivity();

@@ -201,6 +201,26 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
                 == com.liskovsoft.smartyoutubetv2.common.kids.KidsData.SEARCH_HIDDEN) {
             hide(mSearchOrbView);
         }
+        if (mKidsGreeting != null && mGlobalClock != null && getWidth() > 0 && !kidsClockFits()) {
+            hide(mGlobalClock);
+            hide(mGlobalDate);
+        }
+    }
+
+    /**
+     * The clock fits right of the centred greeting and left of the logo (measured, not toggled)
+     */
+    private boolean kidsClockFits() {
+        CharSequence text = mKidsGreeting.getText();
+        float greeting = text != null ? mKidsGreeting.getPaint().measureText(text.toString()) : 0;
+        greeting = Math.min(greeting, getResources().getDisplayMetrics().widthPixels * 0.4f);
+        mGlobalClock.measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+        int clock = mGlobalClock.getMeasuredWidth();
+        View badge = findViewById(R.id.title_badge);
+        int logo = badge != null ? badge.getWidth() : 0;
+        float gap = 24 * getResources().getDisplayMetrics().density;
+        float available = getWidth() / 2f - greeting / 2f - logo - gap;
+        return clock <= available;
     }
 
     private static void hide(@androidx.annotation.Nullable View view) {
@@ -400,21 +420,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
             boolean orb = mSearchOrbView != null && mSearchOrbView.getVisibility() == View.VISIBLE && mSearchOrbView.getWidth() > 0;
             mKidsAlbum.setTranslationX(orb ? mSearchOrbView.getRight() + gap - mKidsAlbum.getLeft() : 0);
         }
-        if (mKidsGreeting == null || mGlobalClock == null || !mIsGlobalClockEnabled) {
-            return;
-        }
-        android.graphics.Rect greeting = new android.graphics.Rect();
-        android.graphics.Rect clock = new android.graphics.Rect();
-        mGlobalClock.setVisibility(View.VISIBLE); // measure in place, then decide
-        if (mKidsGreeting.getGlobalVisibleRect(greeting) && mGlobalClock.getGlobalVisibleRect(clock)) {
-            int gap = (int) (12 * getResources().getDisplayMetrics().density);
-            greeting.inset(-gap, 0);
-            boolean overlap = android.graphics.Rect.intersects(greeting, clock);
-            mGlobalClock.setVisibility(overlap ? View.GONE : View.VISIBLE);
-            if (mGlobalDate != null) {
-                mGlobalDate.setVisibility(overlap ? View.GONE : View.VISIBLE);
-            }
-        }
+        kidsEnforceButtons(); // the clock hides when it can't fit beside the greeting
     }
 
     @Override

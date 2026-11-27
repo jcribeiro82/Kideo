@@ -67,7 +67,7 @@
         <item name="android:windowBackground">@drawable/kids_theme_background</item>
         <!-- Leanback BackgroundManager default background (UriBackgroundManager) -->
         <!-- Headers (side bar) -->
-        <item name="brandColor">@color/kids_accent</item>
+        <item name="brandColor">@color/kids_primary_dark</item>
         <!-- Search button -->
         <item name="brandAccentColor">@color/kids_yellow</item>
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.Kids</item>

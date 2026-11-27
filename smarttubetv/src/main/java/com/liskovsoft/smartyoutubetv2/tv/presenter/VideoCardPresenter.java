@@ -208,9 +208,31 @@ public class VideoCardPresenter extends LongClickPresenter {
             return;
         }
 
+        Object thumbModel = ClickbaitRemover.updateThumbnail(video, mThumbQuality);
+        if (KidsManager.isKidsUiEnabled()) { // SmartTubeKids: the saved thumbnail file if any, else the URL
+            java.io.File saved = video.videoId != null
+                    ? new java.io.File(new java.io.File(new java.io.File(context.getFilesDir(), "kids_home"), "thumbs"), video.videoId + ".jpg") : null;
+            String decision;
+            if (saved != null && saved.length() > 0) {
+                thumbModel = saved;
+                decision = "local";
+            } else if (thumbModel instanceof String && ((String) thumbModel).startsWith("/")) { // a saved path that is gone
+                thumbModel = video.videoId != null ? "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg" : null;
+                decision = "url (file gone)";
+            } else {
+                if (thumbModel == null && video.videoId != null) {
+                    thumbModel = "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg";
+                }
+                decision = thumbModel != null ? "url" : "skip";
+            }
+            if (sKidsThumbDecisions++ < 20) {
+                com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("thumb: %s %s %s", video.videoId, decision, thumbModel);
+            }
+        }
+
         Glide.with(context)
                 //.asBitmap() // disable animation (webp, gif)
-                .load(ClickbaitRemover.updateThumbnail(video, mThumbQuality))
+                .load(thumbModel)
                 //.placeholder(mDefaultCardImage)
                 .apply(ViewUtil.glideOptions())
                 // improve image compression on low end devices
@@ -298,6 +320,8 @@ public class VideoCardPresenter extends LongClickPresenter {
     }
 
     private static int sKidsThumbFailures;
+    private static int sKidsThumbDecisions;
+    private static int sKidsThumbReady;
     private final RequestListener<Drawable> mErrorListener = new RequestListener<Drawable>() {
         @Override
         public boolean onLoadFailed(@Nullable GlideException e, Object model, Target<Drawable> target, boolean isFirstResource) {
@@ -311,6 +335,10 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         @Override
         public boolean onResourceReady(Drawable resource, Object model, Target<Drawable> target, DataSource dataSource, boolean isFirstResource) {
+            if (KidsManager.isKidsUiEnabled() && sKidsThumbReady++ < 5) {
+                com.liskovsoft.smartyoutubetv2.common.kids.KidsPerf.log("thumb: ready %s (%s, %dx%d)", model, dataSource,
+                        resource.getIntrinsicWidth(), resource.getIntrinsicHeight());
+            }
             return false;
         }
     };
