@@ -1,4 +1,4 @@
-# SmartTube Kids PT-PT - frases da voz do herói (pt-PT)
+# Kideo - frases da voz do herói (pt-PT)
 # Formato: chave | frase genérica | frase com nomes (opcional: {nome} = criança, {heroi} = herói) | @voz=predefinição (opcional)
 # Vozes: heroi (Duarte) em todas as frases; outras predefinições (ex.: treinadora) existem no gerador
 # Cada frase é sintetizada inteira (sem juntar bocados). As frases com nomes geram <chave>__nome.ogg.

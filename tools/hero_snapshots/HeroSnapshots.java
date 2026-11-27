@@ -15,7 +15,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 
 /**
- * SmartTube Kids PT-PT - renders the hero poses with the app's own rig/painter (pure Java) through AWT.
+ * Kideo - renders the hero poses with the app's own rig/painter (pure Java) through AWT.
  * Frames are 1280x800 (the tablet in landscape), hero area = 55% of the width like the break screen.
  *
  *   sh tools/hero_snapshots/run.sh     (writes build/hero-snapshots/*.png)

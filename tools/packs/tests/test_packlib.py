@@ -22,7 +22,7 @@ def fixture(name):
 
 UTC = datetime.timezone.utc
 
-SAMPLE_LIST = """# SmartTube Kids - test list
+SAMPLE_LIST = """# Kideo - test list
 # Format: ID | name | notes
 
 # Confirmados PT-PT

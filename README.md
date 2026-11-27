@@ -1,20 +1,22 @@
-# SmartTube Kids PT-PT
+# Kideo — vídeos para crianças, baseado no SmartTube
 
-> **English summary.** SmartTube Kids is an unofficial, child-safe build of [SmartTube](https://github.com/yuliskov/SmartTube)
+> **English summary.** Kideo (kids + video) is an unofficial, child-safe fork of [SmartTube](https://github.com/yuliskov/SmartTube)
 > for Android tablets and TV boxes (Android 5.0+). Children only see videos from channels their parents approved,
 > with a friendly original hero who talks, plays learning challenges, calls movement breaks and says goodbye when screen
 > time is over. Made for a Portuguese child on a 2015 tablet (1 GB RAM, Android 5), it works offline with saved videos,
 > needs no Google account or Google services, has no analytics, and keeps names on the device. The interface, quiz,
 > hero phrases and channel lists come from **country packs** (built-in: Portugal; example: English UK), so anyone can
 > make one for their language. Download the single **universal APK** from
-> [Releases](https://github.com/jcribeiro82/SmartTube-Kids-PT-PT/releases).
+> [Releases](https://github.com/jcribeiro82/Kideo/releases).
 
 Versão do SmartTube pensada para crianças pequenas: **só canais aprovados pelos pais**, um **herói original** que fala
 com a criança, desafios de aprender, pausas para mexer, tempo de ecrã e hora de dormir. Feita para equipamentos
 modestos (Alcatel Pixi 3 (10): Android 5.0.1, 1 GB de RAM, sem Google Play Services).
 
-> Fork **não oficial**. Não é afiliado, patrocinado nem aprovado pelo YouTube/Google, pelo autor do SmartTube, nem pela
-> Marvel/Disney ou qualquer outro titular de personagens. YouTube é uma marca da Google LLC.
+> Kideo é um fork não oficial do SmartTube (yuliskov, MIT); não é afiliado ao YouTube/Google. Também não é afiliado,
+> patrocinado nem aprovado pelo autor do SmartTube, nem pela Marvel/Disney ou qualquer outro titular de personagens.
+> YouTube é uma marca da Google LLC. A versão do Kideo (ex.: 1.0.0) e a do SmartTube em que se baseia (ex.: 32.83)
+> aparecem em *Definições → Kideo (pais) → Acerca*.
 
 ## Capturas de ecrã
 
@@ -50,11 +52,13 @@ modestos (Alcatel Pixi 3 (10): Android 5.0.1, 1 GB de RAM, sem Google Play Servi
 
 ## Descarregar e instalar
 
-1. Em [Releases](https://github.com/jcribeiro82/SmartTube-Kids-PT-PT/releases) descarregar
-   **`SmartTube_Kids_PT-PT_<versão>_universal.apk`**. É um único APK que funciona em tablets e telemóveis ARM de
+1. Em [Releases](https://github.com/jcribeiro82/Kideo/releases) descarregar
+   **`Kideo_<versão>_universal.apk`**. É um único APK que funciona em tablets e telemóveis ARM de
    32 e 64 bits (incluindo Android 5) e em x86 (emuladores, algumas boxes). Pode verificar com `SHA256SUMS.txt`.
 2. Permitir "instalar apps desconhecidas" para o navegador/gestor de ficheiros e abrir o APK.
-3. Instala-se ao lado do SmartTube normal (pacote `org.smarttube.kids`).
+3. Instala-se ao lado do SmartTube normal (pacote `io.github.jcribeiro82.kideo`).
+4. Quem tinha uma versão de teste anterior (pacote `org.smarttube.kids`): nessa versão, *Exportar configuração*;
+   instalar o Kideo e *Importar* (`Download/smarttubekids_config.zip` também é lido); depois desinstalar a antiga.
 
 ## Primeira utilização
 
@@ -65,10 +69,10 @@ modestos (Alcatel Pixi 3 (10): Android 5.0.1, 1 GB de RAM, sem Google Play Servi
 
 ## Para os pais
 
-*Definições → SmartTube Kids (pais)*, com PIN: modo do filtro, canais (adicionar por ID/URL, importar/exportar a lista
-`Download/smarttubekids_canais.txt` no formato dos pacotes), línguas permitidas, nomes e voz, tempo de ecrã e hora de
+*Definições → Kideo (pais)*, com PIN: modo do filtro, canais (adicionar por ID/URL, importar/exportar a lista
+`Download/kideo_canais.txt` no formato dos pacotes), línguas permitidas, nomes e voz, tempo de ecrã e hora de
 dormir, desafios, diversão, vídeos guardados, modo bloqueado, **Pacotes**, **Exportar / importar configuração**
-(`Download/smarttubekids_config.zip`), **Atualizações**.
+(`Download/kideo_config.zip`), **Atualizações**.
 
 ## Pacotes
 
@@ -128,17 +132,18 @@ conta e risco.
 Requisitos: JDK 17, Android SDK (`platforms;android-34`, `build-tools;30.0.3`). Ramo `kids` com submódulos:
 
 ```sh
-git clone --recurse-submodules -b kids https://github.com/jcribeiro82/SmartTube-Kids-PT-PT.git
+git clone --recurse-submodules -b kids https://github.com/jcribeiro82/Kideo.git
 .tools/build.sh :smarttubetv:assembleStkidsDebug      # Git Bash; ou gradlew com JAVA_HOME e local.properties
 ```
 
-- **Release assinada**: criar a chave uma vez (`keytool -genkeypair -v -keystore smarttubekids.jks -alias smarttubekids
+- **Release assinada**: criar a chave uma vez (`keytool -genkeypair -v -keystore kideo.jks -alias kideo
   -keyalg RSA -keysize 4096 -validity 10000`) e um `keystore.properties` na raiz (`storeFile`, `storePassword`,
-  `keyAlias`, `keyPassword`; nunca vai para o git). Depois `tools/release/build_release.sh [n]` → `dist/` com o APK
-  universal `SmartTube_Kids_PT-PT_<versão>-kids.<n>_universal.apk`, os pacotes (pt-PT, nomes, en-GB) e
+  `keyAlias`, `keyPassword`; nunca vai para o git). Versão e nome do APK: `kideoVersion` e `kidsApkBaseName` em
+  `gradle.properties`. Depois `tools/release/build_release.sh` → `dist/` com o APK
+  universal `Kideo_<versão>_universal.apk`, os pacotes (pt-PT, nomes, en-GB) e
   `SHA256SUMS.txt` (`--abis` também copia os APK por arquitetura, para uso local). Notas: [CHANGELOG.md](CHANGELOG.md).
 - Testes: `gradlew :common:testStfdroidDebugUnitTest --tests "*Kids*"` e `python -m unittest discover tools/packs/tests`.
-- Capturas de ecrã (só builds de depuração): `adb shell am start -n org.smarttube.kids/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity --es kids_demo <ecrã>`
+- Capturas de ecrã (só builds de depuração): `adb shell am start -n io.github.jcribeiro82.kideo/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity --es kids_demo <ecrã>`
   (ver `KidsDemo.java`).
 
 ## Contribuir
@@ -149,10 +154,10 @@ Listas de canais e pacotes de país: [CONTRIBUTING-packs.md](CONTRIBUTING-packs.
 ## Créditos e licenças
 
 - **SmartTube** © 2020-presente yuliskov e contribuidores, licença MIT ([LICENSE](LICENSE)); README original em
-  [README_SMARTTUBE.md](README_SMARTTUBE.md). O SmartTube Kids é um trabalho derivado sob a mesma licença MIT.
+  [README_SMARTTUBE.md](README_SMARTTUBE.md). O Kideo é um trabalho derivado sob a mesma licença MIT (fork não oficial; não é afiliado ao YouTube/Google).
 - Submódulos (`MediaServiceCore`, `SharedModules`) e bibliotecas (ExoPlayer, OkHttp, etc.) com as respetivas licenças.
 - Tipos de letra: Fredoka (SIL OFL 1.1), Luckiest Guy (Apache 2.0) — `tools/fonts/`.
 - Voz: Microsoft Edge TTS (via o protocolo do [edge-tts](https://github.com/rany2/edge-tts)); efeito inspirado no
   "Change gender" do [Praat](https://www.fon.hum.uva.nl/praat/) (usado no gerador via
   [Parselmouth](https://github.com/YannickJadoul/Parselmouth)).
-- Herói, ícones e ilustrações: originais deste projeto.
+- Herói, ícones e ilustrações: originais deste projeto; a palavra "Kideo" do logótipo usa a Fredoka (OFL).

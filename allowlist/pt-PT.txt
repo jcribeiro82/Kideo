@@ -1,4 +1,4 @@
-# SmartTube Kids - canais aprovados (português de Portugal)
+# Kideo - canais aprovados (português de Portugal)
 # Formato: ID do canal | nome | notas (IDs extra separados por vírgula = canais VEVO/Topic do mesmo artista; "- " no início = desativado)
 # Verificado a 2026-11-24 pelos títulos dos vídeos recentes.
 

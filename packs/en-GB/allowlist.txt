@@ -1,4 +1,4 @@
-# SmartTube Kids - approved channels (English, United Kingdom): channels that TEACH English to young children
+# Kideo - approved channels (English, United Kingdom): channels that TEACH English to young children
 # Format: channel ID[,alias IDs] | name | notes. "- " at the start = disabled (shown to parents, unticked).
 # A single "# comment" line right above the channels is the section (row) title; a ":" or " - " cuts it short.
 # Checked on 2026-11-26 with tools/packs/find_channels.py (RSS: the 15 latest titles of each channel).

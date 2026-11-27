@@ -3,11 +3,11 @@ https://creativecommons.org/licenses/by/4.0/
 
 This pack's data (channel list and notes, quiz words, phrases, language markers, names list, texts) is shared
 under CC BY 4.0: you may copy, adapt and share it, also commercially, if you give credit to
-"SmartTube Kids contributors", link to the licence and say what you changed.
+"Kideo contributors", link to the licence and say what you changed.
 
 Not covered by this licence:
 - The YouTube channels, videos, titles and thumbnails listed or referenced belong to their owners. The pack only
   lists channel ids and short notes; it contains no video content.
 - Voice clips, when present, were generated with a text-to-speech service (edge-tts). Their terms of use are those
-  of the speech service; they are provided for personal, non-commercial use in SmartTube Kids only.
+  of the speech service; they are provided for personal, non-commercial use in Kideo only.
 - Names of people or characters in channel names are trademarks of their owners.

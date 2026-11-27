@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SmartTube Kids - shared helpers for the pack tools (find_channels.py, verify_list.py, build_pack.py).
+Kideo - shared helpers for the pack tools (find_channels.py, verify_list.py, build_pack.py).
 
 Pure parsing functions (unit tested on fixtures, no network):
   - allow-list text format: parse / format, same semantics as AllowedChannelData.parseText (Java)
@@ -1052,7 +1052,7 @@ def decide(flags, min_titles=10):
 # Network (standard library only, no API key). Keep everything above free of network access.
 # ---------------------------------------------------------------------------------------------------------------
 
-USER_AGENT = "SmartTubeKids-packs/1.0"
+USER_AGENT = "Kideo-packs/1.0"
 DELAY = 1.0
 _last_request = [0.0]
 

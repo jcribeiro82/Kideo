@@ -1,4 +1,4 @@
-# SmartTube Kids - hero voice phrases (English, United Kingdom)
+# Kideo - hero voice phrases (English, United Kingdom)
 # Format: key | generic phrase | phrase with names (optional: {nome} = child, {heroi} = hero) | @voz=preset (optional)
 # The keys are the same as tools/voice/phrases.txt (pt-PT master): the app looks clips up by key, whatever the language.
 # Each phrase is synthesised whole. Phrases with names make <key>__nome.ogg (names library / personal voice pack).

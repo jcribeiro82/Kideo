@@ -1,16 +1,16 @@
 # Changelog
 
-Release notes of SmartTube Kids PT-PT (versions `<SmartTube version>-kids.<n>`). Copy the section of a release into
-its GitHub release notes.
+Release notes of Kideo (`major.minor.patch`; the SmartTube version it is based on is given in each release).
+Copy the section of a release into its GitHub release notes.
 
 ## Template
 
 ```markdown
-## <version> (<YYYY-MM-DD>)
+## <version> (<YYYY-MM-DD>) — based on SmartTube <upstream version>
 
-**Download:** `SmartTube_Kids_PT-PT_<version>_universal.apk` (one APK for 32/64-bit ARM and x86, Android 5.0+).
+**Download:** `Kideo_<version>_universal.apk` (one APK for 32/64-bit ARM and x86, Android 5.0+).
 Check it with `SHA256SUMS.txt`. Packs (optional, import from Download in Pacotes):
-`org.smarttube.kids.country.pt-pt-<v>.zip` (with the names library), `org.smarttube.kids.country.en-gb-<v>.zip`.
+`io.github.jcribeiro82.kideo.country.pt-pt-<v>.zip` (with the names library), `io.github.jcribeiro82.kideo.country.en-gb-<v>.zip`.
 
 ### Novidades / New
 - ...
@@ -19,13 +19,14 @@ Check it with `SHA256SUMS.txt`. Packs (optional, import from Download in Pacotes
 - ...
 
 ### Notas / Notes
-- Unofficial fork of SmartTube, not affiliated with YouTube/Google. The on-device voice uses Microsoft's unofficial
+- Kideo é um fork não oficial do SmartTube (yuliskov, MIT); não é afiliado ao YouTube/Google. The on-device voice uses Microsoft's unofficial
   read-aloud service (may stop working).
 ```
 
-## 32.83-kids.1 (unreleased)
+## 1.0.0 (unreleased) — based on SmartTube 32.83
 
-First public release.
+First public release (formerly tested as "SmartTube Kids PT-PT", package `org.smarttube.kids`;
+move the settings with Export/Import configuration).
 
 ### Novidades / New
 - Only parent-approved channels (strict mode by default), kids Home with one row per section, favourites, sticker album.

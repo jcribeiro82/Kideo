@@ -1,4 +1,4 @@
-# SmartTube Kids - approved channels (Language, Country)
+# Kideo - approved channels (Language, Country)
 # Format, one channel per line:
 #   CHANNEL_ID[,ALIAS_ID...] | name | notes
 # - CHANNEL_ID is the "UC..." id (24 characters). Extra ids after a comma are aliases of the same artist/show

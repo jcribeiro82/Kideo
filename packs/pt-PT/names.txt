@@ -1,4 +1,4 @@
-# SmartTube Kids - biblioteca de nomes (pt-PT): os nomes próprios mais registados em Portugal nos últimos anos.
+# Kideo - biblioteca de nomes (pt-PT): os nomes próprios mais registados em Portugal nos últimos anos.
 # Fonte: listas anuais dos nomes mais dados a recém-nascidos (IRN / Registo Civil, 2019-2024, divulgadas na imprensa),
 # compiladas à mão; a ordem é aproximada (meninas e meninos intercalados por blocos). Rever com a lista mais recente.
 # Formato: um nome por linha; opcional "Nome | como se diz" (grafia para a voz, quando a voz pronuncia mal).

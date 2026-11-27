@@ -1,4 +1,4 @@
-# SmartTube Kids PT-PT
+# Kideo
 
 Versão do [SmartTube](https://github.com/yuliskov/SmartTube) pensada para uma criança portuguesa. Os vídeos vêm só de canais aprovados pelos pais, e existe um filtro de idioma (pt-PT por omissão).
 Foi pensada para equipamentos modestos, como o Alcatel Pixi 3 (10): Android 5.0.1, armeabi-v7a, 1 GB de RAM e sem Google Play Services.
@@ -10,7 +10,7 @@ Foi pensada para equipamentos modestos, como o Alcatel Pixi 3 (10): Android 5.0.
 ## Funcionalidades
 
 - **Identidade própria**:
-  - Flavor `stkids`, com o pacote `org.smarttube.kids` e o nome "SmartTube Kids". Pode ser instalada ao lado do SmartTube normal.
+  - Flavor `stkids`, com o pacote `io.github.jcribeiro82.kideo` e o nome "Kideo". Pode ser instalada ao lado do SmartTube normal.
   - Sem Firebase/Crashlytics e sem Google Play Services.
   - O atualizador automático está desligado; de outro modo ofereceria a "atualização" para o SmartTube normal.
 - **Lista de canais permitidos**:
@@ -33,7 +33,7 @@ Foi pensada para equipamentos modestos, como o Alcatel Pixi 3 (10): Android 5.0.
   - Comando remoto e "ver na TV" desligados.
   - **Início = vídeos recentes dos canais permitidos** (feed RSS, sem conta Google).
 - **Língua**: `hl=pt-PT`, `gl=PT` forçados (pode desligar-se). A interface também fica em pt-PT.
-- **Definições dos pais** em *Definições → SmartTube Kids (pais)*, protegidas por PIN. Se ainda não houver PIN, o primeiro acesso pede para o criar. O PIN é a palavra-passe das definições do SmartTube, por isso passa a proteger todas as definições.
+- **Definições dos pais** em *Definições → Kideo (pais)*, protegidas por PIN. Se ainda não houver PIN, o primeiro acesso pede para o criar. O PIN é a palavra-passe das definições do SmartTube, por isso passa a proteger todas as definições.
 - **Predefinições para equipamentos fracos**:
   - Qualidade máxima 480p em AVC/H.264 (descodificação por hardware).
   - Buffer baixo.
@@ -269,7 +269,7 @@ UCxxxxxxxxxxxxxxxxxxxxxx # Nome do canal
 https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-- Importar: copiar o ficheiro para `Download/smarttubekids_canais.txt` no tablet (ou para `Android/data/org.smarttube.kids/files/`) e escolher *Canais permitidos → Importar*.
+- Importar: copiar o ficheiro para `Download/kideo_canais.txt` no tablet (ou para `Android/data/io.github.jcribeiro82.kideo/files/`) e escolher *Canais permitidos → Importar*.
 - Exportar: grava no mesmo sítio.
 - Os URLs `@handle` ainda **não** são aceites, porque precisam de uma pesquisa online (está em TODO). Use o ID `UC…`, que aparece em *Partilhar → Copiar ligação* na página do canal, ou numa ferramenta de "channel ID".
 
@@ -289,7 +289,7 @@ git submodule update --init --recursive
 ```sh
 # Git Bash. O script usa o JDK 17 instalado (ou o portátil em .tools/) e o SDK portátil em .tools/
 .tools/build.sh :smarttubetv:assembleStkidsDebug
-# APK: smarttubetv/build/outputs/apk/stkids/debug/SmartTube_kids_<versão>-kids.1_armeabi-v7a.apk
+# APK: smarttubetv/build/outputs/apk/stkids/debug/Kideo_debug_<versão>_armeabi-v7a.apk
 ```
 
 Para compilar sem o script: definir `JAVA_HOME` (JDK 17), criar `local.properties` com `sdk.dir=C\:/caminho/para/android-sdk` e correr `gradlew :smarttubetv:assembleStkidsDebug`.
@@ -300,7 +300,7 @@ Para a versão release assinada: `tools/release/build_release.sh` (ver README.md
 
 Está **desligado por omissão**: no tablet, a criança também precisa de abrir outras apps, como jogos. Faz mais sentido no telemóvel de um dos pais.
 
-- Liga-se em *SmartTube Kids (pais) → Bloquear na app ao abrir* (ou *Bloquear na app agora*). Sai-se com *Sair do modo bloqueado*.
+- Liga-se em *Kideo (pais) → Bloquear na app ao abrir* (ou *Bloquear na app agora*). Sai-se com *Sair do modo bloqueado*.
 - **Sem device owner** (o caso normal), usa-se a afixação de ecrã do Android: o sistema pede confirmação. Para desafixar, mantêm-se premidos *Voltar + Vista geral*. O Android só pede o PIN do dispositivo se essa opção estiver ligada em *Definições → Segurança → Afixação de ecrã*.
 - **Limitação técnica**: o lock task prende o utilizador numa só *task*, mas o SmartTube abre cada ecrã na sua própria task (`singleInstance`). Por isso a opção só fica disponível:
   - na compilação de **tarefa única**: `.tools/build.sh :smarttubetv:assembleStkidsDebug -PkidsSingleTask`. Esta compilação muda o `launchMode` das atividades para `singleTask` (ver `smarttubetv/src/stkids/singletask/AndroidManifest.xml`). Altera a navegação interna e **tem de ser testada no aparelho**;
@@ -308,12 +308,12 @@ Está **desligado por omissão**: no tablet, a criança também precisa de abrir
 - **Device owner (opcional, só para quem quer um quiosque a sério)**:
 
   ```sh
-  adb shell dpm set-device-owner org.smarttube.kids/com.liskovsoft.smartyoutubetv2.common.kids.KidsDeviceAdminReceiver
+  adb shell dpm set-device-owner io.github.jcribeiro82.kideo/com.liskovsoft.smartyoutubetv2.common.kids.KidsDeviceAdminReceiver
   ```
 
   - Só funciona se o aparelho **não tiver contas** configuradas (Google ou outras) e não houver outro device owner. Normalmente isto exige remover as contas antes, ou fazer uma reposição de fábrica.
   - Com device owner, a app fica autorizada (`setLockTaskPackages`): bloqueia sem pedir confirmação e os botões do sistema não a desafixam.
-  - Enquanto for device owner, a app **não pode ser desinstalada**. Para a retirar: *SmartTube Kids (pais) → Remover device owner*, que chama `clearDeviceOwnerApp()`, e depois desinstalar normalmente.
+  - Enquanto for device owner, a app **não pode ser desinstalada**. Para a retirar: *Kideo (pais) → Remover device owner*, que chama `clearDeviceOwnerApp()`, e depois desinstalar normalmente.
   - Nada na app exige device owner.
 
 ## Arranque lento dos vídeos (40–60 s no Pixi 3)
@@ -365,6 +365,6 @@ brilhos) e errado ("uh-oh" suave). Para os ouvir num computador: `sh tools/sfx_p
 
 ## Licença e créditos
 
-O SmartTube é © 2020-presente **yuliskov** e está distribuído sob a **licença MIT** (ver [`LICENSE`](./LICENSE), mantida sem alterações). O SmartTube Kids é um trabalho derivado e está sob a mesma licença MIT. O aviso de copyright e de licença original tem de acompanhar todas as cópias.
+O SmartTube é © 2020-presente **yuliskov** e está distribuído sob a **licença MIT** (ver [`LICENSE`](./LICENSE), mantida sem alterações). O Kideo é um trabalho derivado e está sob a mesma licença MIT. O aviso de copyright e de licença original tem de acompanhar todas as cópias.
 Os submódulos (`MediaServiceCore`, `SharedModules`) e as bibliotecas incluídas (ExoPlayer, J2V8, etc.) mantêm as respetivas licenças.
 Créditos: yuliskov e todos os contribuidores do SmartTube.

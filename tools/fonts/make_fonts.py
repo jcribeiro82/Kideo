@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SmartTube Kids PT-PT - bundled fonts (kids build only: smarttubetv/src/stkids/assets/fonts/).
+Kideo - bundled fonts (kids build only: smarttubetv/src/stkids/assets/fonts/).
 
 Downloads the fonts from the official google/fonts repository, makes static instances of the
 variable Fredoka (SemiBold 600 and Bold 700, width 100) and subsets every font to

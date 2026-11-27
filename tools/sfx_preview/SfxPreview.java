@@ -8,7 +8,7 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 
 /**
- * SmartTube Kids PT-PT - writes the app's synthesised sound effects (same code as the app) to WAV files, to listen
+ * Kideo - writes the app's synthesised sound effects (same code as the app) to WAV files, to listen
  * to them on a computer:  sh tools/sfx_preview/run.sh   ->  build/sfx-preview/*.wav
  */
 public class SfxPreview {

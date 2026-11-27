@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SmartTube Kids PT-PT - hero voice pack generator (pt-PT neural voice via edge-tts + optional Praat effect).
+Kideo - hero voice pack generator (pt-PT neural voice via edge-tts + optional Praat effect).
 
 Every phrase in phrases.txt is synthesised as ONE whole sentence (no concatenation):
   key | generic phrase | phrase with {nome}/{heroi} (optional) | @voz=<preset> (optional, any column after the 2nd)
@@ -31,7 +31,7 @@ Usage:
   python gen_voice.py --named-only --name Rita --out DIR/names/rita     # names library (tools/packs/build_pack.py)
 
 Put the pack on the device (debug build):
-  adb push tools/voice/out/pack /sdcard/Download/voz      (then Settings -> SmartTube Kids -> Importar pack de voz)
+  adb push tools/voice/out/pack /sdcard/Download/voz      (then Settings -> Kideo -> Importar pack de voz)
 
 NOTE: the generated audio isn't committed (the licence of the speech service is unclear); the output folders are gitignored.
 NOTE: Android 5 can't play Opus inside .ogg, so the clips are Ogg Vorbis (mono, small).
@@ -225,7 +225,7 @@ def parse_presets(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="SmartTube Kids PT-PT voice pack generator")
+    parser = argparse.ArgumentParser(description="Kideo voice pack generator")
     parser.add_argument("--name", default="", help="child's name (only goes into the local pack)")
     parser.add_argument("--hero", default="Herói", help="hero's name")
     parser.add_argument("--preset", action="append", help="voice preset nome=VOZ,RATE,PITCH[,EFFECT] (repeatable)")

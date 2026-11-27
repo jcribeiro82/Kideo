@@ -1,4 +1,4 @@
-# SmartTube Kids - hero voice phrases (<language>)
+# Kideo - hero voice phrases (<language>)
 # Format: key | generic phrase | phrase with names (optional: {nome} = child, {heroi} = hero) | @voz=preset (optional)
 # Translate the phrases, keep the KEYS: the app looks clips up by key in every language (see tools/voice/phrases.txt
 # for the full list). quiz.json words need q_comeca_<clip> lines. Write numbers and letters as they are said.

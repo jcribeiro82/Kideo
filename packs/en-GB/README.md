@@ -6,7 +6,7 @@ of channels that **teach English to young children** (phonics, alphabet, numbers
 
 | File | What |
 |---|---|
-| `manifest.json` | id `org.smarttube.kids.country.en-gb`, hl/gl `en-GB`/`GB`, voice `en-GB-MaisieNeural` (a child voice, so no effect) |
+| `manifest.json` | id `io.github.jcribeiro82.kideo.country.en-gb`, hl/gl `en-GB`/`GB`, voice `en-GB-MaisieNeural` (a child voice, so no effect) |
 | `allowlist.txt` | official teaching channels, in four rows; disabled lines (`- `) explain why |
 | `quiz.json` | alphabet (26 letters), number words, count objects, first-letter words, colours, shapes, animals |
 | `phrases.txt` | the hero's phrases in British English, same keys as `tools/voice/phrases.txt` |

@@ -1,7 +1,7 @@
 # Pacote de país pt-PT (Português de Portugal)
 
 Fonte do pacote de país incluído na app. `tools/packs/build_pack.py packs/pt-PT` gera o zip
-(`org.smarttube.kids.country.pt-pt-<versão>.zip`).
+(`io.github.jcribeiro82.kideo.country.pt-pt-<versão>.zip`).
 
 | Ficheiro | O quê |
 |---|---|
