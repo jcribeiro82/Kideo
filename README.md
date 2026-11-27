@@ -146,6 +146,26 @@ git clone --recurse-submodules -b kids https://github.com/jcribeiro82/Kideo.git
 - Capturas de ecrã (só builds de depuração): `adb shell am start -n io.github.jcribeiro82.kideo/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity --es kids_demo <ecrã>`
   (ver `KidsDemo.java`).
 
+### Checklist de instalação limpa (antes de cada release)
+
+Desinstalar (`adb uninstall io.github.jcribeiro82.kideo`), instalar o APK novo e verificar, num tablet 1280x800 e num
+telemóvel:
+
+1. Arranque: ecrã inicial neutro (escudo + "Kideo"), escolha de país/língua (pré-selecionada pela língua do
+   equipamento), nome da criança.
+2. Barra de cima: **um** só botão do álbum (estrela) à esquerda, sem botão de conta nem de língua, sem pesquisa (a não
+   ser que os pais a liguem); saudação centrada, sem tocar no relógio (o relógio esconde-se se não couber); logótipo
+   com o escudo, "Kideo" legível e a bandeira + código do país por baixo.
+3. Primeiro Início: linhas com vários vídeos logo à partida (fotografia do Início do pacote do país), títulos dos
+   cartões a começar no início (sem texto a deslizar), depois atualizados pela rede.
+4. Tocar num vídeo: o herói e os balões aparecem logo (nunca ecrã preto) até o vídeo começar.
+5. Desafios (contar, dedos, dominó), pausa, álbum, adeus, vídeo bloqueado: tema neutro, herói grande, voz.
+6. Pais: segurar o logótipo 3 s, PIN, menus fecham-se sozinhos (15 s; modo pais 60 s); *Pacotes* → "Herói das
+   teias" muda fundo/escudo/carregamento para o tema das teias.
+7. Ecrãs para o README: `adb shell am start -n io.github.jcribeiro82.kideo/com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity
+   --es kids_demo <home|pausa|desafio-count|desafio-fingers|desafio-domino|album|adeus|bloqueado|pais>
+   --es kids_demo_name José --es kids_demo_hero Herói` (builds de depuração).
+
 ## Contribuir
 
 Listas de canais e pacotes de país: [CONTRIBUTING-packs.md](CONTRIBUTING-packs.md) e o formulário
