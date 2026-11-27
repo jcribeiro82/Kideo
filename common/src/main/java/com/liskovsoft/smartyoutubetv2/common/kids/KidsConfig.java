@@ -36,6 +36,9 @@ public final class KidsConfig {
     public boolean hasVoice;
     /** Made by a build from before the hero themes (it had the web theme) */
     public boolean legacyTheme;
+    /** "export_old_app" when made by tools/migrate/export_old_app.py */
+    @Nullable
+    public String migration;
 
     public static boolean isExported(String key) {
         if (!key.startsWith("kids_")) {
@@ -107,6 +110,7 @@ public final class KidsConfig {
             config.countryPack = root.has("countryPack") ? root.optString("countryPack", null) : null;
             config.hasVoice = root.optBoolean("voice");
             config.legacyTheme = !root.has("themes");
+            config.migration = root.has("migration") ? root.optString("migration", null) : null;
             JSONObject prefs = root.optJSONObject("prefs");
             for (Iterator<String> keys = prefs != null ? prefs.keys() : null; keys != null && keys.hasNext(); ) {
                 String key = keys.next();

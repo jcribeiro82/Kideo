@@ -226,4 +226,8 @@
     <string name="kids_packs_web_hero">Herói das teias (incluído)</string>
     <string name="kids_about">%1$s %2$s (SmartTube %3$s)</string>
     <string name="kids_disclaimer">Kideo é um fork não oficial do SmartTube (yuliskov, MIT); não é afiliado ao YouTube/Google.</string>
+    <string name="kids_setup_import_found">Configuração encontrada</string>
+    <string name="kids_setup_import_summary">Criança: %1$s · %2$d definições · de %3$s. Importar?</string>
+    <string name="kids_setup_import">Importar configuração encontrada</string>
+    <string name="kids_setup_not_now">Agora não</string>
 </resources>

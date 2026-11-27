@@ -64,6 +64,61 @@ public final class KidsSetup {
         if (!isPending(activity) || activity.isFinishing()) {
             return false;
         }
+        if (offerFoundConfig(activity)) {
+            return true;
+        }
+        showCountry(activity);
+        return true;
+    }
+
+    /**
+     * Fresh install with a configuration zip in Download (an export, or tools/migrate/export_old_app.py) and no PIN
+     * yet: one tap imports it (nothing to protect yet); then the parent creates a PIN (or later).
+     */
+    private static boolean offerFoundConfig(Activity activity) {
+        Context context = activity.getApplicationContext();
+        if (com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData.instance(context).getSettingsPassword() != null) {
+            return false; // once a PIN exists, imports stay in the parent settings
+        }
+        java.io.File file = KidsConfigIO.getImportFile();
+        KidsConfig config;
+        try {
+            config = file.isFile() ? KidsConfigIO.peek(file) : null;
+        } catch (Exception e) {
+            config = null;
+        }
+        if (config == null) {
+            return false;
+        }
+        Object child = config.prefs.get("kids_child_name");
+        String summary = activity.getString(R.string.kids_setup_import_summary, child != null && !"".equals(child) ? child : "-",
+                config.prefs.size(), java.text.DateFormat.getDateInstance().format(new java.util.Date(config.created)));
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.kids_setup_import_found)
+                .setMessage(summary)
+                .setCancelable(false)
+                .setPositiveButton(R.string.kids_setup_import, (dialog, which) -> {
+                    try {
+                        KidsConfigIO.importMerge(context, file, true);
+                        AppPrefs.instance(context).putBoolean(KEY_PENDING, false);
+                        MessageHelpers.showLongMessage(context, R.string.kids_restart_needed);
+                        if (com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData.instance(context).getSettingsPassword() == null) {
+                            KidsManager.checkParentPin(activity, () -> { }); // create the PIN now (Cancel = later)
+                        }
+                    } catch (Exception e) {
+                        MessageHelpers.showLongMessage(context, context.getString(R.string.kids_config_import_error, e.getMessage()));
+                        showCountry(activity);
+                    }
+                })
+                .setNegativeButton(R.string.kids_setup_not_now, (dialog, which) -> showCountry(activity))
+                .show();
+        return true;
+    }
+
+    private static void showCountry(Activity activity) {
+        if (activity.isFinishing()) {
+            return;
+        }
         Context context = activity.getApplicationContext();
         List<Choice> choices = new ArrayList<>();
         choices.add(new Choice(context.getString(R.string.kids_packs_builtin_country), null, "pt-PT"));
@@ -100,7 +155,6 @@ public final class KidsSetup {
                     askName(activity);
                 })
                 .show();
-        return true;
     }
 
     private static void apply(Context context, Choice choice) {

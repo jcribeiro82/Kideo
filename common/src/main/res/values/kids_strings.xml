@@ -226,4 +226,8 @@
     <string name="kids_packs_web_hero">Web hero (built-in)</string>
     <string name="kids_about">%1$s %2$s (SmartTube %3$s)</string>
     <string name="kids_disclaimer">Kideo is an unofficial fork of SmartTube (yuliskov, MIT); it is not affiliated with YouTube/Google.</string>
+    <string name="kids_setup_import_found">Configuration found</string>
+    <string name="kids_setup_import_summary">Child: %1$s · %2$d settings · from %3$s. Import it?</string>
+    <string name="kids_setup_import">Import the configuration found</string>
+    <string name="kids_setup_not_now">Not now</string>
 </resources>

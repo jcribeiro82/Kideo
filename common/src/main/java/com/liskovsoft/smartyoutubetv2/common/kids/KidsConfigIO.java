@@ -125,6 +125,14 @@ public final class KidsConfigIO {
      * @return the number of channels added
      */
     public static int importMerge(Context context, File file) throws Exception {
+        return importMerge(context, file, false);
+    }
+
+    /**
+     * @param firstRun the first-run import of a fresh install: a parent PIN copied by tools/migrate/export_old_app.py
+     *                 (--include-pin) is applied, only if this device has no PIN yet
+     */
+    public static int importMerge(Context context, File file, boolean firstRun) throws Exception {
         ZipFile zip = new ZipFile(file);
         int added;
         try {
@@ -192,11 +200,40 @@ public final class KidsConfigIO {
             }
             activateIfInstalled(context, PackManifest.TYPE_COUNTRY, config.countryPack);
             KidsManager.applyPacks(context);
-            KidsPerf.log("config: imported %d settings, %d new channels, %d clips", config.prefs.size(), added, count);
+            boolean pin = firstRun && applyMigratedPin(context, zip, config);
+            KidsPerf.log("config: imported %d settings, %d new channels, %d clips, PIN %s", config.prefs.size(), added, count,
+                    pin ? "kept" : "not included"); // never the PIN itself
         } finally {
             zip.close();
         }
         return added;
+    }
+
+    /**
+     * The old app's PIN as it stored it (same GeneralData format in both builds), only from the migration script and
+     * only when there is no PIN here yet. Never logged.
+     */
+    private static boolean applyMigratedPin(Context context, ZipFile zip, KidsConfig config) {
+        if (!"export_old_app".equals(config.migration)) {
+            return false;
+        }
+        com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData general =
+                com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData.instance(context);
+        if (general.getSettingsPassword() != null) {
+            return false;
+        }
+        try {
+            String json = text(zip, "migration/pin.json");
+            String token = json != null ? new org.json.JSONObject(json).optString("settingsPasswordToken", null) : null;
+            String pin = com.liskovsoft.sharedutils.helpers.Helpers.parseStr(token);
+            if (pin == null || pin.isEmpty()) {
+                return false;
+            }
+            general.setSettingsPassword(pin);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private static void activateIfInstalled(Context context, String type, @Nullable String id) {

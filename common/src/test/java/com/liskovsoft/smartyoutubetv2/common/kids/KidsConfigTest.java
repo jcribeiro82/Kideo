@@ -48,6 +48,8 @@ public class KidsConfigTest {
         assertEquals("org.example.hero.rocket", back.heroPack);
         assertTrue(back.hasVoice);
         assertFalse(back.legacyTheme);
+        assertEquals(null, back.migration); // the in-app export is never a PIN migration
+        assertEquals("export_old_app", KidsConfig.parse("{\"app\":\"smarttube-kids\",\"format\":1,\"migration\":\"export_old_app\"}").migration);
         assertTrue(KidsConfig.parse("{\"app\":\"smarttube-kids\",\"format\":1}").legacyTheme); // exports of the earlier builds
         assertEquals(42, back.created);
     }
