@@ -117,6 +117,14 @@ public final class PackManager {
     }
 
     /**
+     * A part of a country's names library (id ...names or ...names-N): installed, never chosen as the country
+     */
+    public static boolean isNamesPack(Pack pack) {
+        String id = pack.manifest.id;
+        return id.endsWith(".names") || id.matches(".*\\.names-[0-9]+");
+    }
+
+    /**
      * The active hero pack, or null for the built-in hero
      */
     @Nullable

@@ -269,6 +269,29 @@ def entry_size(source):
     return len(source) if isinstance(source, bytes) else os.path.getsize(source)
 
 
+NAMES_MAX_ENTRIES = packlib.MAX_ENTRIES - 100  # room for the manifest and licence
+
+
+def split_names(names_files, max_bytes):
+    """names/<name>/... clips grouped by name into parts within the entry and size limits"""
+    by_name = {}
+    for path, source in sorted(names_files.items()):
+        by_name.setdefault(path.split("/")[1], {})[path] = source
+    chunks, current, entries, size = [], {}, 0, 0
+    for name in sorted(by_name):
+        clips = by_name[name]
+        clip_size = sum(entry_size(s) for s in clips.values())
+        if current and (entries + len(clips) > NAMES_MAX_ENTRIES or size + clip_size > max_bytes):
+            chunks.append(current)
+            current, entries, size = {}, 0, 0
+        current.update(clips)
+        entries += len(clips)
+        size += clip_size
+    if current:
+        chunks.append(current)
+    return chunks
+
+
 def write_zip(path, files):
     """Stable order, fixed timestamps; audio stored (already compressed), text deflated."""
     with zipfile.ZipFile(path, "w") as z:
@@ -361,31 +384,44 @@ def main():
         main_zip = os.path.join(args.out, f"{manifest['id']}-{manifest['version']}.zip")
         all_files = dict(files)
         all_files.update(names_files)
-        pre = packlib.check_zip_entries([(n, entry_size(s)) for n, s in all_files.items()], manifest["type"])
+        pre = packlib.check_zip_entries([(n, entry_size(s)) for n, s in files.items()], manifest["type"])
         if pre:
             raise BuildError("\n  ".join(["zip entries:"] + pre))
 
-        size = write_zip(main_zip, all_files)
-        names_zip = None
-        if names_files and size > args.split_mb * 1024 * 1024:
-            print(f"main zip would be {mb(size)} (> {args.split_mb:g} MB): the names library goes into its own zip")
+        names_zips = []
+        fits = (len(all_files) <= NAMES_MAX_ENTRIES and not packlib.check_zip_entries(
+            [(n, entry_size(s)) for n, s in all_files.items()], manifest["type"]))
+        size = write_zip(main_zip, all_files) if fits else 0
+        if names_files and (not fits or size > args.split_mb * 1024 * 1024):
+            # The names library in parts (whole names, each part within the app's limits: entries and size); the
+            # app looks for a name in every installed names part of the active language
             size = write_zip(main_zip, files)
-            names_manifest = {
-                "format": 1, "type": "country", "id": manifest["id"] + ".names", "version": manifest["version"],
-                "name": manifest["name"] + " (names)", "author": manifest["author"], "licence": manifest["licence"],
-                "credits": manifest.get("credits", ""), "locale": manifest["locale"],
-                "displayName": manifest["displayName"], "names": manifest.get("names") or "names/",
-            }
-            packlib.validate_manifest(names_manifest)
-            extra = {"manifest.json": json.dumps(names_manifest, ensure_ascii=False, indent=2).encode("utf-8")}
-            extra.update({n: s for n, s in files.items() if n.lower().startswith(("license", "licence"))})
-            extra.update(names_files)
-            names_zip = os.path.join(args.out, f"{manifest['id']}-names-{manifest['version']}.zip")
-            write_zip(names_zip, extra)
+            chunks = split_names(names_files, args.split_mb * 1024 * 1024)
+            print(f"names library: {len(names_files)} clips in {len(chunks)} part(s)")
+            for index, chunk in enumerate(chunks, 1):
+                part = f"{index}" if len(chunks) > 1 else ""
+                names_manifest = {
+                    "format": 1, "type": "country", "id": manifest["id"] + ".names" + (f"-{part}" if part else ""),
+                    "version": manifest["version"],
+                    "name": manifest["name"] + f" (names{' ' + part + '/' + str(len(chunks)) if part else ''})",
+                    "author": manifest["author"], "licence": manifest["licence"],
+                    "credits": manifest.get("credits", ""), "locale": manifest["locale"],
+                    "displayName": manifest["displayName"], "names": manifest.get("names") or "names/",
+                }
+                packlib.validate_manifest(names_manifest)
+                extra = {"manifest.json": json.dumps(names_manifest, ensure_ascii=False, indent=2).encode("utf-8")}
+                extra.update({n: s for n, s in files.items() if n.lower().startswith(("license", "licence"))})
+                extra.update(chunk)
+                path = os.path.join(args.out, f"{manifest['id']}-names{'-' + part if part else ''}-{manifest['version']}.zip")
+                write_zip(path, extra)
+                names_zips.append(path)
+        elif not fits:
+            raise BuildError("\n  ".join(["zip entries:"] + packlib.check_zip_entries(
+                [(n, entry_size(s)) for n, s in all_files.items()], manifest["type"])))
 
         problems = validate_zip(main_zip, manifest["type"])
-        if names_zip:
-            problems += validate_zip(names_zip, manifest["type"])
+        for path in names_zips:
+            problems += validate_zip(path, manifest["type"])
         if problems:
             raise BuildError("\n  ".join(["the zip does not pass the app's import checks:"] + problems))
     except (BuildError, packlib.ManifestError) as e:
@@ -398,8 +434,8 @@ def main():
         return f"{path}: {mb(os.path.getsize(path))}, {len(infos)} entries ({audio} audio clips)"
 
     print("OK " + summary(main_zip))
-    if names_zip:
-        print("OK " + summary(names_zip))
+    for path in names_zips:
+        print("OK " + summary(path))
 
 
 if __name__ == "__main__":

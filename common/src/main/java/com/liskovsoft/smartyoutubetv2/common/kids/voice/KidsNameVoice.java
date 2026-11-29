@@ -255,13 +255,28 @@ public final class KidsNameVoice {
      */
     @Nullable
     private static File libraryFor(Context context, KidsData data) {
-        PackManager.Pack country = PackManager.country(context);
-        File root = country != null ? country.file("names") : new File(context.getFilesDir(), "packs/names");
         if (!data.isDefaultHeroName()) {
             return null;
         }
-        File dir = new File(root, KidsNamePhrases.normalise(data.getChildNameSay()));
-        return dir.isDirectory() ? dir : null;
+        String name = KidsNamePhrases.normalise(data.getChildNameSay());
+        PackManager.Pack country = PackManager.country(context);
+        if (country != null) {
+            File dir = new File(country.file("names"), name);
+            if (dir.isDirectory()) {
+                return dir;
+            }
+        }
+        // Names packs (the library in parts, e.g. ...pt-pt.names-1): any installed one of the active language
+        String locale = country != null ? country.manifest.locale : "pt-PT";
+        for (PackManager.Pack pack : PackManager.list(context, "country")) {
+            if (locale.equals(pack.manifest.locale) && PackManager.isNamesPack(pack)) {
+                File dir = new File(pack.file("names"), name);
+                if (dir.isDirectory()) {
+                    return dir;
+                }
+            }
+        }
+        return null;
     }
 
     @Nullable

@@ -62,6 +62,9 @@ public final class KidsPacksPresenter {
                     com.liskovsoft.smartyoutubetv2.common.kids.KidsTheme.WEB_HERO_ID.equals(active)));
         }
         for (PackManager.Pack pack : PackManager.list(mContext, type)) {
+            if (PackManager.isNamesPack(pack)) {
+                continue; // names library parts: used by the voice, not a country to choose
+            }
             options.add(UiOptionItem.from(pack.manifest.name, pack.manifest.displayName,
                     option -> select(type, pack.manifest.id), pack.manifest.id.equals(active)));
         }

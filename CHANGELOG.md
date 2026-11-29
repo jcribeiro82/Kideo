@@ -10,7 +10,9 @@ Copy the section of a release into its GitHub release notes.
 
 **Download:** `Kideo_<version>_universal.apk` (one APK for 32/64-bit ARM and x86, Android 5.0+).
 Check it with `SHA256SUMS.txt`. Packs (optional, import from Download in Pacotes):
-`io.github.jcribeiro82.kideo.country.pt-pt-<v>.zip` (with the names library), `io.github.jcribeiro82.kideo.country.en-gb-<v>.zip`.
+`io.github.jcribeiro82.kideo.country.pt-pt-<v>.zip`, the names library in parts
+`io.github.jcribeiro82.kideo.country.pt-pt-names-<n>-<v>.zip` (import all of them; the hero then says the ~200
+commonest names without generating them), `io.github.jcribeiro82.kideo.country.en-gb-<v>.zip`.
 
 ### Novidades / New
 - ...

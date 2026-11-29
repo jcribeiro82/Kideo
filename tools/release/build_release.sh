@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Kideo release build -> dist/:
 #   Kideo_<version>_universal.apk   (the one APK published: 32/64-bit ARM and x86; version: gradle.properties kideoVersion)
-#   io.github.jcribeiro82.kideo.country.pt-pt-<v>.zip, ...pt-pt.names-<v>.zip (only if split), ...en-gb-<v>.zip   (pack assets)
+#   io.github.jcribeiro82.kideo.country.pt-pt-<v>.zip, ...pt-pt-names-<n>-<v>.zip (names library in parts within the
+#   import limits), ...en-gb-<v>.zip   (pack assets)
 #   SHA256SUMS.txt
 #
 # Needs keystore.properties in the repository root (never committed, see .gitignore):

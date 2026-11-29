@@ -393,3 +393,24 @@ class NamesTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SplitNamesTest(unittest.TestCase):
+    def test_parts_keep_whole_names_within_limits(self):
+        import importlib.util, os
+        spec = importlib.util.spec_from_file_location(
+            "build_pack", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "build_pack.py"))
+        build_pack = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(build_pack)
+        files = {}
+        for n in range(199):
+            for k in range(28):
+                files[f"names/name{n:03d}/key{k}__nome.ogg"] = b"x" * 1000
+        chunks = build_pack.split_names(files, 30 * 1024 * 1024)
+        self.assertEqual(sum(len(c) for c in chunks), len(files))
+        for chunk in chunks:
+            self.assertLessEqual(len(chunk), build_pack.NAMES_MAX_ENTRIES)
+            names = {p.split("/")[1] for p in chunk}
+            for other in chunks:
+                if other is not chunk:
+                    self.assertFalse(names & {p.split("/")[1] for p in other})  # a name is never split

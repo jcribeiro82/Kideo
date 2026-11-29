@@ -82,7 +82,9 @@ rules as `tools/packs/build_pack.py`. Design: [`docs/PACKS.md`](docs/PACKS.md).
 one per line, optionally `Name | how to say it`. `build_pack.py` generates, for every name, only the phrases with
 `{nome}` into `names/<normalised>/<key>__nome.ogg` (`José` -> `jose`, `Ana Rita` -> `ana_rita`), so the hero can say
 the child's name without the parents recording anything. Use `--names-limit N` while testing. When the main zip
-would be over ~30 MB, the names go into a separate `<id>-names-<version>.zip` that is imported on its own. A pack
+would be over ~30 MB or 2000 entries, the names go into parts `<id>-names-<n>-<version>.zip` (whole names, each part
+within the import limits, ids `<id>.names-<n>`); each part is imported on its own and the app looks for a name in all
+installed parts of the active language (they are not offered as countries). A pack
 without `names.txt` uses on-device name generation only.
 
 ## Voice generation
@@ -101,7 +103,7 @@ committed to the repository.
 
 | Item | Limit |
 |---|---|
-| Zip | 60 MB (country), 40 MB (hero); names split out above ~30 MB |
+| Zip | 60 MB (country), 40 MB (hero), 2000 entries; the names library is split into parts above ~30 MB or 2000 entries |
 | Entries | 2000, relative paths only (no `..`, no absolute paths, no `\`) |
 | File types | `.json .txt .webp .png .ogg .mp3` and `LICENSE*`/`LICENCE*` |
 | Text/JSON | 512 KB per file, UTF-8 |
