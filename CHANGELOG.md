@@ -25,7 +25,7 @@ commonest names without generating them), `io.github.jcribeiro82.kideo.country.e
   read-aloud service (may stop working).
 ```
 
-## 1.0.0 (unreleased) — based on SmartTube 32.83
+## 1.0.0 (2026-11-29) — based on SmartTube 32.83
 
 First public release (formerly tested as "SmartTube Kids PT-PT", package `org.smarttube.kids`;
 move the settings with Export/Import configuration).
